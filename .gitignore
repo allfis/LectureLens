@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+.secret_key
+*.db
+*.db-shm
+*.db-wal
+.pytest_cache/
+.venv/
+venv/
+uploads/
+bundles/
+*.pem
+*.pt
+secrets/

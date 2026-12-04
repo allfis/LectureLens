@@ -1,0 +1,10 @@
+# OPTIONAL heavy models, for a PC with enough RAM (an NVIDIA GPU is strongly recommended).
+# Without these, use the GPU worker (gpu_worker/) on Colab: ASR_BACKEND=remote.
+-r requirements.txt
+faster-whisper>=1.0.0          # ASR_BACKEND=faster_whisper (your fine-tuned Whisper, CTranslate2 format)
+ultralytics>=8.1.0             # YOLOv8-seg teacher mask for whiteboard lectures (KEYFRAME_TEACHER_MASK=yolo)
+transformers>=4.51.0           # ASR_BACKEND=hf_transformers / SUMMARY_BACKEND=hf_local
+accelerate>=0.30.0
+torch                          # install the CUDA build from pytorch.org for GPU
+bitsandbytes>=0.43.0; platform_system == "Linux"   # 4-bit Qwen3 like the Colab notebook
+bert-score>=0.3.13             # BERTScore in the Evaluation page
