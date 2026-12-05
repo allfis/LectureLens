@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signup Portal — LectureLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#ecf8f1;--card:#fff;--line:#c3dfd0;--tx:#0f2a24;--mut:#48645a;--a:#0d9488}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 75% 20%,#34d39955,transparent),var(--bg);color:var(--tx);font:16px/1.6 'Plus Jakarta Sans','Hind Siliguri',sans-serif}
+.box{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:40px;box-shadow:0 12px 40px rgba(13,90,70,.1)}
+a{color:inherit;text-decoration:none}.logo{font-weight:800;font-size:24px;display:block;margin-bottom:24px;text-align:center}.logo i{color:var(--a);font-style:normal}
+h1{font-size:28px;line-height:1.2;margin-bottom:8px;text-align:center}.s{color:var(--mut);font-size:16px;margin-bottom:32px;text-align:center}
+.roles{display:flex;flex-direction:column;gap:16px}
+.role-card{display:flex;align-items:center;padding:20px;border-radius:16px;border:2px solid var(--line);transition:all 0.2s;background:var(--bg)}
+.role-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06)}
+.role-card.student{border-color:#bae6fd;background:#f0f9ff} .role-card.student:hover{border-color:#38bdf8;box-shadow:0 8px 24px rgba(2,132,199,.15)}
+.role-card.teacher{border-color:#ddd6fe;background:#f5f3ff} .role-card.teacher:hover{border-color:#a78bfa;box-shadow:0 8px 24px rgba(124,58,237,.15)}
+.role-card.admin{border-color:#374151;background:#111827;color:#f9fafb} .role-card.admin:hover{border-color:#f59e0b;box-shadow:0 8px 24px rgba(245,158,11,.2)}
+.role-icon{font-size:32px;margin-right:20px}
+.role-info h2{font-size:18px;margin-bottom:4px}
+.role-info p{font-size:14px;color:var(--mut)}
+.role-card.admin .role-info p{color:#9ca3af}
+.alt{text-align:center;margin-top:32px;font-size:15px;color:var(--mut)}.alt a{color:var(--a);font-weight:600}
+</style></head>
+<body><main class="box"><a class="logo" href="/">Lecture<i>Lens</i></a><h1>Create your account</h1><p class="s">Select your role to register.</p>
+<div class="roles">
+<a href="/auth/student/signup" class="role-card student"><div class="role-icon">🎓</div><div class="role-info"><h2>Student Account</h2><p>Sign up to view lectures and take notes.</p></div></a>
+<a href="/auth/teacher/signup" class="role-card teacher"><div class="role-icon">👨‍🏫</div><div class="role-info"><h2>Teacher Account</h2><p>Sign up to organize your course materials.</p></div></a>
+<a href="/auth/admin/signup" class="role-card admin"><div class="role-icon">🛡️</div><div class="role-info"><h2>Admin Account</h2><p>Sign up with your administrator access key.</p></div></a>
+</div>
+<p class="alt">Already have an account? <a href="/auth/login">Login</a></p></main>
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+if(Auth.me())location.replace(Auth.home());
+</script></body></html>

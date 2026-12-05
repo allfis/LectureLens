@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learn - LectureLens</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+    <style>
+      html.embed .top { display: none !important; }
+      html.embed body { background: transparent; }
+      html.embed .shell { padding: 4px; max-width: none; }
+      :root { --ink:#102a2b; --muted:#55716d; --bg:#edf8f3; --paper:#fff; --line:#c8e0d5; --teal:#087f78; --red:#bd3d45; --shadow:0 12px 30px #174c3d14; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:linear-gradient(135deg,#edf8f3,#f7fbf8); color:var(--ink); font:15px/1.55 "Plus Jakarta Sans","Hind Siliguri",sans-serif; }
+      a { color: var(--teal); }
+      .shell { max-width: 1180px; margin: auto; padding: 18px; }
+      .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+      .brand { color:var(--ink); font-size:21px; font-weight:800; text-decoration:none; }
+      .brand i { font-style:normal; color:var(--teal); }
+      .nav { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:14px; }
+      .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+      .tab { border:1px solid var(--line); background:#fff; border-radius:20px; padding:7px 14px; cursor:pointer; font:inherit; color:var(--ink); }
+      .tab.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+      .panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow); margin-bottom:14px; }
+      .split { display:grid; grid-template-columns: 260px minmax(0,1fr); gap:14px; align-items:start; }
+      h2 { margin:0 0 10px; font-size:16px; }
+      h3 { margin:0; font-size:15px; }
+      .meta { color:var(--muted); font-size:13px; }
+      .btn { border:0; border-radius:9px; padding:9px 13px; background:var(--teal); color:#fff; font:700 13px inherit; cursor:pointer; }
+      .btn.alt { background:#e5f3ed; color:var(--teal); }
+      .btn.danger { background:#fff0f0; color:var(--red); }
+      .btn:disabled { opacity:.5; cursor:not-allowed; }
+      input, select, textarea { border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:14px; background:#fff; color:var(--ink); max-width:100%; }
+      textarea { width:100%; min-height:60px; }
+      .stack { display:grid; gap:8px; }
+      .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .msg { min-height:18px; font-size:13px; margin:6px 0 0; }
+      .msg.bad { color:var(--red); } .msg.ok { color:var(--teal); }
+      .item { display:block; width:100%; text-align:left; border:1px solid var(--line); background:#fbfefc; border-radius:10px; padding:8px; margin-bottom:6px; cursor:pointer; font:inherit; color:var(--ink); }
+      .item.active { border-color:var(--teal); background:#e5f3ed; }
+      .seg { display:grid; grid-template-columns: 70px 1fr; gap:10px; padding:7px 4px; border-bottom:1px solid #eef6f2; cursor:pointer; }
+      .seg:hover { background:#f5fbf8; }
+      .seg b { color:var(--teal); font-variant-numeric: tabular-nums; }
+      .scroll { max-height: 300px; overflow:auto; }
+      .q { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
+      .q.right { border-color:#7fc9a7; background:#f1fbf5; }
+      .q.wrong { border-color:#e8a0a6; background:#fff5f6; }
+      .opt { display:block; padding:4px 0; }
+      .badge { display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:20px; background:#e5f3ed; color:var(--teal); text-transform:uppercase; }
+      .badge.mock { background:#fff0f0; color:var(--red); }
+      .cards { display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+      .card { border:1px solid var(--line); border-radius:12px; padding:12px; background:#fbfefc; }
+      .card b { display:block; font-size:24px; color:var(--teal); }
+      .hidden { display:none !important; }
+      .frames-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+      .frames-strip figure{margin:0;flex:0 0 170px;font-size:11px;color:var(--muted);cursor:pointer}
+      .frames-strip img{width:170px;height:104px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+      video { width:100%; border-radius:12px; background:#000; }
+      @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <!--SERVER_USER--><script>(function(){var me=window.__ME__;if(me&&me.role==='student'&&top===window&&!/[?&]embed=1/.test(location.search))location.replace('/dashboard#/assistant');})();</script>
+    <div class="shell">
+      <header class="top">
+        <a class="brand" href="/learn">Lecture<i>Lens</i> Learn</a>
+        <nav class="nav">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/studio">Lecture Studio</a>
+          <a href="/meeting">Meetings</a>
+          <a href="/community">Community</a>
+          <span class="meta" id="whoami"></span>
+        </nav>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="lectures" type="button">Lectures</button>
+                <button class="tab" data-tab="search" type="button">Search</button>
+        <button class="tab" data-tab="analytics" type="button">Progress</button>
+      </div>
+
+      <!-- Lectures: player, transcript, notes, Q&A -->
+      <section id="tab-lectures" class="split">
+        <aside class="panel">
+          <h2>Lectures</h2>
+          <div id="lectureList"><span class="meta">Loading...</span></div>
+        </aside>
+        <main>
+          <section class="panel" id="lecturePanel">
+            <h3 id="lectureTitle">Choose a lecture</h3>
+            <p class="meta" id="lectureInfo"></p>
+            <div id="playerBox" class="hidden" style="margin-top:8px">
+              <video id="player" controls preload="metadata"></video>
+            </div>
+            <div id="ownerTools" class="hidden" style="margin-top:12px; border-top:1px solid var(--line); padding-top:10px">
+              <div class="row">
+                <label class="meta">Transcript file (.srt, .vtt, .txt)
+                  <input id="importFile" type="file" accept=".srt,.vtt,.txt,text/plain" />
+                </label>
+                <button class="btn" id="importGo" type="button">Import transcript</button>
+              </div>
+              <div class="row" style="margin-top:8px">
+                <label class="meta">Lecture recording (audio or video)
+                  <input id="sttFile" type="file" accept="audio/*,video/*" />
+                </label>
+                <button class="btn alt" id="sttGo" type="button">Transcribe recording</button>
+              </div>
+              <div class="row" style="margin-top:8px">
+                <label class="meta">Pipeline bundle (.zip from the Colab export)
+                  <input id="bundleFile" type="file" accept=".zip,application/zip" />
+                </label>
+                <button class="btn" id="bundleGo" type="button">Import bundle</button>
+                <button class="btn danger" id="bundleDel" type="button">Remove bundle</button>
+              </div>
+              <p class="msg" id="ownerMsg"></p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Transcript <span class="meta" id="transcriptInfo"></span></h2>
+            <div id="transcript" class="scroll"><span class="meta">Select a lecture to see its transcript.</span></div>
+          </section>
+
+          <section class="panel" id="summaryPanel">
+            <h2>Pipeline summary</h2>
+            <div id="summaryTabs" class="row" style="margin-bottom:8px"></div>
+            <div id="summaryBody"><span class="meta">Select a lecture.</span></div>
+          </section>
+
+          <section class="panel">
+            <h2>Ask about this lecture</h2>
+            <div class="row">
+              <input id="askText" maxlength="500" placeholder="e.g. Round Robin কী?" style="flex:1; min-width:220px" />
+              <button class="btn" id="askGo" type="button">Ask</button>
+            </div>
+            <div id="askAnswer" class="stack" style="margin-top:10px"></div>
+          </section>
+
+          <section class="panel">
+            <h2>My notes</h2>
+            <div class="row">
+              <input id="noteText" maxlength="2000" placeholder="Write a note (saved at the current video time)" style="flex:1; min-width:220px" />
+              <button class="btn" id="noteAdd" type="button">Add note</button>
+            </div>
+            <div id="notes" style="margin-top:10px"></div>
+            <p class="msg" id="noteMsg"></p>
+          </section>
+        </main>
+      </section>
+
+      <section id="tab-search" class="panel hidden">
+        <h2>Search lectures, meetings and your notes</h2>
+        <div class="row">
+          <input id="sQ" maxlength="100" placeholder="Search text (at least 2 characters)" style="flex:1; min-width:240px" />
+          <button class="btn" id="sGo" type="button">Search</button>
+        </div>
+        <div id="sResults" style="margin-top:12px"></div>
+      </section>
+
+      <!-- Progress -->
+      <section id="tab-analytics" class="panel hidden">
+        <h2>My progress</h2>
+        <div id="statCards" class="cards"></div>
+        <h3 style="margin:14px 0 6px">Recent quiz attempts</h3>
+        <div id="recentAttempts" class="meta">No attempts yet.</div>
+      </section>
+    </div>
+
+    <script src="/static/auth.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const me = Auth.me();
+      const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); Object.assign(n, props); n.append(...kids); return n; };
+      const say = (id, text, bad = false) => { const n = $(id); n.textContent = text || ""; n.className = "msg " + (bad ? "bad" : "ok"); };
+      const fmt = (ms) => { if (ms === null || ms === undefined) return "--:--"; const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+        return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0"); };
+      const when = (v) => (v ? new Date(/Z|[+-]\d\d:\d\d$/.test(v) ? v : v + "Z").toLocaleString() : "");
+
+      async function api(method, url, body) {
+        const opts = { method, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } };
+        if (body instanceof FormData) opts.body = body;
+        else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+        const res = await fetch(url, opts);
+        if (res.status === 204) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const d = data.detail;
+          throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(" ") : "Something went wrong.");
+        }
+        return data;
+      }
+
+      let lectures = [];
+      let currentVideo = null;
+      let transcriptSegments = [];
+
+      // ---------------- tabs
+      document.querySelectorAll(".tab").forEach((btn) => btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+        for (const t of ["lectures", "search", "analytics"]) {
+          const node = $("tab-" + t);
+          node.classList.toggle("hidden", t !== btn.dataset.tab);
+        }
+        if (btn.dataset.tab === "analytics") loadAnalytics();
+      });
+      {
+        const want = new URLSearchParams(location.search).get("tab");
+        const btn = want && document.querySelector('.tab[data-tab="' + want + '"]');
+        if (btn && want !== "lectures") btn.click();
+      }
+
+      // ---------------- lectures
+      async function loadLectures() {
+        try { lectures = await api("GET", "/api/videos"); }
+        catch (e) { $("lectureList").replaceChildren(el("span", { className: "msg bad", textContent: e.message })); return; }
+        const box = $("lectureList");
+        box.replaceChildren();
+        if (!lectures.length) { box.append(el("span", { className: "meta", textContent: me && me.role === "student" ? "No lectures available yet." : "No lectures yet. Upload one from the dashboard." })); return; }
+        for (const v of lectures) {
+          const btn = el("button", { className: "item" + (currentVideo && currentVideo.id === v.id ? " active" : ""), type: "button" },
+            el("strong", { textContent: v.title }),
+            el("small", { className: "meta", style: "display:block", textContent: v.subject + " | " + v.status }));
+          btn.onclick = () => selectLecture(v.id);
+          box.append(btn);
+        }
+      }
+
+      async function selectLecture(id) {
+        currentVideo = lectures.find((v) => v.id === id) || null;
+        if (!currentVideo) return;
+        await loadLectures();
+        $("lectureTitle").textContent = currentVideo.title;
+        $("lectureInfo").textContent = currentVideo.original_filename + " | " + currentVideo.subject;
+        $("playerBox").classList.remove("hidden");
+        $("player").src = "/api/videos/" + currentVideo.id + "/stream";
+        // Only show owner tools (import transcript, transcribe, import bundle) to the video owner
+        const isOwner = me && currentVideo.owner_id === me.id;
+        $("ownerTools").classList.toggle("hidden", !isOwner);
+        $("askAnswer").replaceChildren();
+        await Promise.all([loadTranscript(), loadNotes(), loadSummary()]);
+      }
+
+      async function loadTranscript() {
+        const box = $("transcript");
+        try {
+          const data = await api("GET", `/api/learn/videos/${currentVideo.id}/transcript`);
+          transcriptSegments = data.segments;
+          $("transcriptInfo").textContent = data.count ? data.count + " segments (" + data.origin + ")" : "";
+          box.replaceChildren();
+          if (!data.count) { box.append(el("span", { className: "meta", textContent: "No transcript yet. Import one or transcribe the recording." })); return; }
+          for (const s of data.segments) {
+            const row = el("div", { className: "seg" }, el("b", { textContent: s.start_ms === null ? "--" : fmt(s.start_ms) }), el("span", { textContent: s.text }));
+            row.onclick = () => seekTo(s.start_ms);
+            box.append(row);
+          }
+        } catch (e) { box.replaceChildren(el("span", { className: "msg bad", textContent: e.message })); }
+      }
+
+      function seekTo(ms) {
+        if (ms === null || ms === undefined) return;
+        const p = $("player");
+        p.currentTime = ms / 1000;
+        p.play().catch(() => {});
+      }
+
+      async function loadNotes() {
+        const box = $("notes");
+        try {
+          const notes = await api("GET", `/api/learn/videos/${currentVideo.id}/notes`);
+          box.replaceChildren();
+          if (!notes.length) { box.append(el("span", { className: "meta", textContent: "No notes yet." })); return; }
+          for (const n of notes) {
+            const del = el("button", { className: "btn danger", type: "button", style: "padding:2px 8px;font-size:11px", textContent: "delete",
+              onclick: async () => { try { await api("DELETE", "/api/learn/notes/" + n.id); await loadNotes(); } catch (e) { say("noteMsg", e.message, true); } } });
+            box.append(el("div", { className: "row", style: "padding:6px 0;border-bottom:1px solid #eef6f2" },
+              el("b", { style: "color:var(--teal);min-width:60px", textContent: n.t_ms === null ? "--" : fmt(n.t_ms) }),
+              el("span", { style: "flex:1", textContent: n.text }), del));
+          }
+        } catch (e) { say("noteMsg", e.message, true); }
+      }
+
+      $("noteAdd").onclick = async () => {
+        const text = $("noteText").value.trim();
+        if (!currentVideo || !text) return;
+        const t = Math.round($("player").currentTime * 1000);
+        try { await api("POST", `/api/learn/videos/${currentVideo.id}/notes`, { text, t_ms: t }); $("noteText").value = ""; say("noteMsg", "Saved."); await loadNotes(); }
+        catch (e) { say("noteMsg", e.message, true); }
+      };
+
+      $("importGo").onclick = async () => {
+        const file = $("importFile").files[0];
+        if (!file) { say("ownerMsg", "Choose a transcript file first.", true); return; }
+        const form = new FormData(); form.append("file", file, file.name);
+        try { const r = await api("POST", `/api/learn/videos/${currentVideo.id}/transcript/import`, form);
+          say("ownerMsg", r.count + " segments imported (" + r.origin + ")."); await loadTranscript(); }
+        catch (e) { say("ownerMsg", e.message, true); }
+      };
+
+      $("sttGo").onclick = async () => {
+        const file = $("sttFile").files[0];
+        if (!file) { say("ownerMsg", "Choose a recording first.", true); return; }
+        const form = new FormData(); form.append("file", file, file.name);
+        $("sttGo").disabled = true; say("ownerMsg", "Transcribing... this can take several minutes for long recordings.");
+        try { const r = await api("POST", `/api/learn/videos/${currentVideo.id}/transcript/transcribe`, form);
+          say("ownerMsg", r.count + " segments transcribed." + (r.mock ? " (MOCK output)" : "")); await loadTranscript(); }
+        catch (e) { say("ownerMsg", e.message, true); }
+        $("sttGo").disabled = false;
+      };
+
+      $("askGo").onclick = async () => {
+        const q = $("askText").value.trim();
+        if (!currentVideo || q.length < 2) return;
+        const box = $("askAnswer");
+        box.replaceChildren(el("span", { className: "meta", textContent: "Thinking..." }));
+        try {
+          const r = await api("POST", `/api/learn/videos/${currentVideo.id}/ask`, { question: q });
+          box.replaceChildren(el("div", { style: "white-space:pre-wrap", textContent: r.answer }));
+          for (const s of r.sources) {
+            const row = el("div", { className: "seg", style: "grid-template-columns:70px 1fr" },
+              el("b", { textContent: s.start_ms === null ? "--" : fmt(s.start_ms) }), el("span", { textContent: s.text }));
+            row.onclick = () => seekTo(s.start_ms);
+            box.append(row);
+          }
+        } catch (e) { box.replaceChildren(el("span", { className: "msg bad", textContent: e.message })); }
+      };
+
+      // ---------------- search
+      $("sGo").onclick = async () => {
+        const q = $("sQ").value.trim();
+        const box = $("sResults");
+        if (q.length < 2) { box.replaceChildren(el("span", { className: "msg bad", textContent: "Type at least 2 characters." })); return; }
+        try {
+          const r = await api("GET", "/api/learn/search?q=" + encodeURIComponent(q));
+          box.replaceChildren();
+          const section = (title, rows, render) => {
+            box.append(el("h3", { style: "margin:12px 0 4px", textContent: title + " (" + rows.length + ")" }));
+            if (!rows.length) box.append(el("div", { className: "meta", textContent: "Nothing found." }));
+            rows.forEach((row) => box.append(render(row)));
+          };
+          section("Lecture titles", r.lectures, (v) => el("div", { className: "seg", textContent: v.title, onclick: () => selectLecture(v.id) }));
+          section("Lecture transcripts", r.lecture_text, (s) => el("div", { className: "seg", onclick: () => selectLecture(s.video_id) },
+            el("b", { textContent: (s.start_ms === null ? "--" : fmt(s.start_ms)) }), el("span", { textContent: s.lecture + ": " + s.text })));
+          section("Meeting transcripts", r.meeting_text, (s) => el("div", { className: "seg" },
+            el("b", { textContent: (s.start_ms === null ? "--" : fmt(s.start_ms)) }), el("span", { textContent: s.meeting + ": " + s.text })));
+          section("My notes", r.notes, (n) => el("div", { className: "seg", onclick: () => selectLecture(n.video_id) },
+            el("b", { textContent: n.t_ms === null ? "--" : fmt(n.t_ms) }), el("span", { textContent: n.text })));
+        } catch (e) { box.replaceChildren(el("span", { className: "msg bad", textContent: e.message })); }
+      };
+      $("sQ").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sGo").click(); });
+
+      // ---------------- progress
+      async function loadAnalytics() {
+        try {
+          const a = await api("GET", "/api/learn/analytics");
+          const cards = $("statCards");
+          cards.replaceChildren();
+          const card = (label, value) => el("div", { className: "card" }, el("b", { textContent: value }), el("span", { className: "meta", textContent: label }));
+          cards.append(card("Lectures available", a.lectures_available), card("Quizzes made", a.quizzes_created),
+            card("Quiz attempts", a.attempts), card("Average score", a.average_percent === null ? "-" : a.average_percent + "%"), card("My notes", a.notes));
+          const recent = $("recentAttempts");
+          recent.replaceChildren();
+          if (!a.recent_attempts.length) { recent.textContent = "No attempts yet."; return; }
+          for (const r of a.recent_attempts) recent.append(el("div", { style: "padding:4px 0", textContent: r.quiz + ": " + r.score + "/" + r.total + " | " + when(r.created_at) }));
+        } catch (e) { $("statCards").textContent = e.message; }
+      }
+
+      let summaryData = null;
+      const FLAG_TEXT = {
+        NO_CITATION: "no source cited",
+        UNKNOWN_CHUNK: "cites a chunk that does not exist",
+        CITED_CHUNK_EMPTY: "cited chunk has no text",
+        EXAM_CLAIM_NOT_IN_TRANSCRIPT: "exam claim is not in the transcript",
+        LOW_WORD_OVERLAP_CHECK_BY_HAND: "check by hand",
+        NOT_A_STRUCTURED_POINT: "not a structured point"
+      };
+      const flagText = (flags) => flags.filter((f) => f !== "ok").map((f) => FLAG_TEXT[f] || f).join("; ");
+
+      async function loadSummary() {
+        const tabs = $("summaryTabs"), body = $("summaryBody");
+        tabs.replaceChildren();
+        body.replaceChildren();
+        try {
+          summaryData = await api("GET", `/api/learn/videos/${currentVideo.id}/summary`);
+        } catch (e) {
+          body.append(el("span", { className: "msg bad", textContent: e.message }));
+          return;
+        }
+        if (!summaryData.conditions.length) {
+          body.append(el("span", { className: "meta", textContent: "No pipeline summary for this lecture yet. The owner can import a bundle in the owner tools." }));
+          return;
+        }
+        for (const c of summaryData.conditions) {
+          const label = (c.condition === "ocr" ? "Audio + slides" : "Audio only") + (c.needs_check ? ` (${c.needs_check} to check)` : "");
+          const b = el("button", { className: "btn alt", type: "button", textContent: label });
+          b.onclick = () => showCondition(c.condition);
+          tabs.append(b);
+        }
+        showCondition(summaryData.conditions[0].condition);
+      }
+
+      function showCondition(cond) {
+        const body = $("summaryBody");
+        const c = summaryData && summaryData.conditions.find((x) => x.condition === cond);
+        body.replaceChildren();
+        if (!c) return;
+        const s = c.summary;
+        body.append(el("h3", { textContent: s.lecture_title || "Lecture" }));
+        if (s.short_summary) body.append(el("p", { textContent: s.short_summary }));
+
+        const pointRow = (item, flag) => {
+          const text = item && typeof item === "object" ? String(item.point || "") : String(item);
+          const bad = flag && flag.flags[0] !== "ok";
+          const box = el("div", { className: "q" + (bad ? " wrong" : "") }, el("div", { textContent: text }));
+          if (bad) box.append(el("div", { className: "meta", textContent: "Check: " + flagText(flag.flags) }));
+          const row = el("div", { className: "row" });
+          for (const ch of (item && item.evidence_chunks) || []) {
+            const ms = c.chunk_times[ch];
+            row.append(el("button", { className: "btn alt", type: "button",
+              textContent: ms !== undefined ? "▶ " + fmt(ms) : "chunk not found",
+              onclick: () => { if (ms !== undefined) seekTo(ms); } }));
+          }
+          box.append(row);
+          return box;
+        };
+        const section = (title, items, flags) => {
+          if (!items || !items.length) return;
+          body.append(el("h4", { textContent: title, style: "margin:12px 0 4px" }));
+          items.forEach((item, i) => body.append(pointRow(item, flags[i])));
+        };
+        section("Key points", s.key_points, c.flags.key || []);
+        section("Exam-important (only if the lecture says so)", s.exam_important_points, c.flags.exam || []);
+        if (s.unclear_points && s.unclear_points.length) {
+          body.append(el("h4", { textContent: "Unclear in the recording", style: "margin:12px 0 4px" }));
+          for (const u of s.unclear_points) body.append(el("div", { className: "meta", textContent: "• " + u }));
+        }
+        if (summaryData.frames.length) {
+          body.append(el("h4", { textContent: "Slides", style: "margin:12px 0 4px" }));
+          const strip = el("div", { className: "frames-strip" });
+          for (const f of summaryData.frames) {
+            const fig = el("figure", {},
+              el("img", { src: f.url, alt: "slide at " + (f.timestamp || fmt(f.t_ms)), loading: "lazy" }),
+              el("figcaption", { textContent: (f.timestamp || fmt(f.t_ms)) + (f.ocr_text ? " - " + f.ocr_text.slice(0, 60) : "") }));
+            fig.onclick = () => seekTo(f.t_ms);
+            strip.append(fig);
+          }
+          body.append(strip);
+        }
+      }
+
+      $("bundleGo").onclick = async () => {
+        const file = $("bundleFile").files[0];
+        if (!file) { say("ownerMsg", "Choose a bundle zip first.", true); return; }
+        const form = new FormData();
+        form.append("file", file, file.name);
+        $("bundleGo").disabled = true;
+        say("ownerMsg", "Importing bundle...");
+        try {
+          const r = await api("POST", `/api/learn/videos/${currentVideo.id}/bundle`, form);
+          say("ownerMsg", `Imported ${r.frames} slide(s), ${r.segments} transcript segment(s), summaries: ${r.conditions.join(", ") || "none"}.`);
+          $("bundleFile").value = "";
+          await Promise.all([loadTranscript(), loadSummary()]);
+        } catch (e) { say("ownerMsg", e.message, true); }
+        $("bundleGo").disabled = false;
+      };
+      $("bundleDel").onclick = async () => {
+        if (!confirm("Remove the imported bundle (summaries, slides, pipeline transcript)?")) return;
+        try {
+          await api("DELETE", `/api/learn/videos/${currentVideo.id}/bundle`);
+          say("ownerMsg", "Bundle removed.");
+          await Promise.all([loadTranscript(), loadSummary()]);
+        } catch (e) { say("ownerMsg", e.message, true); }
+      };
+
+      function start() {
+        if (!me) { location.replace("/auth/login"); return; }
+        $("whoami").textContent = me.name + " (" + me.role + ")";
+        loadLectures();
+      }
+      start();
+    </script>
+  </body>
+</html>

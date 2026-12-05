@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin panel — LectureLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/static/panel.css">
+<link rel="stylesheet" href="/static/compact.css" />
+<script src="/static/panel.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">LL</div><div><b>LectureLens</b><small>Admin panel</small></div></div>
+  <nav class="nav" aria-label="Admin">
+    <a class="nav-item active" href="/admin/dashboard"><i class="fa-solid fa-users-gear"></i> User management</a>
+    <a class="nav-item" href="#jobs-section"><i class="fa-solid fa-diagram-project"></i> Processing monitor</a>
+    <a class="nav-item" href="#system-section"><i class="fa-solid fa-microchip"></i> System check</a>
+    <div class="nav-label">Switch view</div>
+    <a class="nav-item" href="/teacher/dashboard"><i class="fa-solid fa-chalkboard-user"></i> Teacher view</a>
+    <a class="nav-item" href="/student/dashboard"><i class="fa-solid fa-graduation-cap"></i> Student view</a>
+    <div class="nav-label">Site</div>
+    <a class="nav-item" href="/"><i class="fa-solid fa-house"></i> Home</a>
+  </nav>
+  <div class="side-foot">
+    <div class="ava" id="uAva"></div>
+    <div style="flex:1;min-width:0"><b id="uName"></b><small id="uMail"></small></div>
+    <button class="icon-btn" style="background:none;border-color:#ffffff25;color:#fff" onclick="Auth.logout()" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="hamb" id="hamb" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div id="pageTitle">System administration</div>
+    <span class="chip acc spacer">admin</span>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+  </header>
+
+  <main class="content">
+    <div class="page-h"><h1>System administration</h1><p>Manage roles and account access.</p></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="card mt">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h3><i class="fa-solid fa-sliders"></i> Platform Feature Settings</h3>
+          <div class="sub">Configure access controls and global feature availability for students.</div>
+        </div>
+        <span class="chip" id="sumBadge">Loading…</span>
+      </div>
+
+      <div class="row" style="margin-top:14px;align-items:center;">
+        <div class="grow">
+          <b>Disable Student Video Summarization</b>
+          <small>When enabled (ON), students cannot generate video summaries, run AI lecture summarizations, or use live simulation pipelines in the Student Dashboard.</small>
+        </div>
+        <label class="switch" title="Toggle student video summarization restriction">
+          <input type="checkbox" id="toggleStudentSummarization" aria-label="Disable Student Video Summarization">
+          <em></em>
+        </label>
+      </div>
+    </div>
+
+    <div class="card mt" id="system-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h3><i class="fa-solid fa-microchip"></i> System check</h3>
+          <div class="sub">Which model / engine each stage uses on this server. Change them in <code>.env</code>.</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="sub" id="pingOut"></span>
+          <button class="btn btn-g btn-sm" id="pingBtn"><i class="fa-solid fa-satellite-dish"></i> Ping GPU worker</button>
+          <button class="btn btn-g btn-sm" id="sysReload"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+      </div>
+      <div class="tw" style="margin-top:10px"><table><tbody id="sysRows"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
+    </div>
+
+    <div class="card mt" id="jobs-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h3><i class="fa-solid fa-diagram-project"></i> Processing monitor</h3>
+          <div class="sub" id="jobsSub">Loading…</div></div>
+        <button class="btn btn-g btn-sm" id="jobsReload"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="tw" style="margin-top:10px"><table>
+        <thead><tr><th>Job</th><th>Lecture</th><th>By</th><th>Configs</th><th>Status</th><th>Backends</th><th>Time</th><th>Log</th></tr></thead>
+        <tbody id="jobRows"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+      </table></div>
+      <pre id="jobLogBox" class="hidden" style="margin-top:12px;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;font-size:11.5px;background:#0b2a2e;color:#b9f5e3;border-radius:12px;padding:12px;max-height:260px;overflow:auto"></pre>
+    </div>
+
+    <div class="card mt">
+      <h3><i class="fa-solid fa-users"></i> Users</h3>
+
+      <div class="sub" id="count">Loading…</div>
+      <div class="toolbar">
+        <label class="field"><i class="fa-solid fa-magnifying-glass"></i><input id="q" type="search" placeholder="Search name or email…" aria-label="Search users"></label>
+        <select id="rf" aria-label="Filter by role"><option value="">All roles</option><option value="student">Students</option><option value="teacher">Teachers</option><option value="admin">Admins</option></select>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>User</th><th>ID</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+  </main>
+</div>
+
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+const me=Auth.me(),{$,el,icon,initials,toast}=UI;UI.init(me);
+const ROLES=['student','teacher','admin'];
+let users=[];
+
+function stat(ic,label,n){const c=el('div',undefined,'stat'),i=el('div',undefined,'ic'),t=el('div'),b=el('b',String(n));i.append(icon(ic));t.append(b,el('small',label));c.append(i,t);return c}
+async function act(fn){try{const d=await fn();toast(d.message)}catch(x){toast(typeof x==='string'?x:'Something went wrong.',true)}load()}
+
+function render(){
+  const n=r=>users.filter(u=>u.role===r).length;
+  $('stats').replaceChildren(stat('users','Total users',users.length),stat('graduation-cap','Students',n('student')),stat('chalkboard-user','Teachers',n('teacher')),stat('user-shield','Admins',n('admin')));
+  const term=$('q').value.trim().toLowerCase(),rf=$('rf').value;
+  const list=users.filter(u=>(!rf||u.role===rf)&&(!term||(u.name+' '+u.email).toLowerCase().includes(term)));
+  $('count').textContent=list.length===users.length?users.length+' accounts':list.length+' of '+users.length+' accounts';
+  if(!list.length){const tr=el('tr'),td=el('td','No users match your filters.','empty');td.colSpan=5;tr.append(td);$('rows').replaceChildren(tr);return}
+  $('rows').replaceChildren(...list.map(u=>{
+    const tr=el('tr'),self=u.id===me.id;
+    const who=el('td'),p=el('div',undefined,'person'),tx=el('div'),nm=el('b',u.name+(self?' (you)':''));
+    tx.append(nm,el('small',u.email));p.append(el('div',initials(u.name),'ava'),tx);who.append(p);
+    const sel=el('select');sel.setAttribute('aria-label','Role for '+u.name);
+    ROLES.forEach(r=>{const o=el('option',r[0].toUpperCase()+r.slice(1));o.value=r;if(r===u.role)o.selected=true;sel.append(o)});
+    sel.disabled=self;sel.onchange=()=>act(()=>Auth.call('PATCH','/admin/api/users/'+u.id+'/role',{role:sel.value}));
+    const b=el('button',undefined,'btn btn-sm '+(u.is_active?'btn-d':'btn-g'));b.append(icon(u.is_active?'user-slash':'user-check'),document.createTextNode(u.is_active?'Deactivate':'Activate'));
+    b.disabled=self;b.onclick=()=>act(()=>Auth.call('PATCH','/admin/api/users/'+u.id+'/active',{is_active:!u.is_active}));
+    const tdRole=el('td'),tdSt=el('td'),tdAct=el('td');
+    tdRole.append(sel);tdSt.append(el('span',u.is_active?'Active':'Inactive','chip '+(u.is_active?'ok':'bad')));tdAct.append(b);
+    tr.append(who,el('td','#'+u.id),tdRole,tdSt,tdAct);return tr}));
+}
+async function load(){
+  try{users=await Auth.call('GET','/admin/api/users');render()}
+  catch(x){toast(typeof x==='string'?x:'Could not load users.',true);$('count').textContent='Could not load users.'}
+}
+$('q').oninput=render;$('rf').onchange=render;
+load();
+
+/* System Settings */
+let sysSettings=window.__SYSTEM_SETTINGS__||{disable_student_summarization:false};
+function renderSettings(){
+  const toggle=$('toggleStudentSummarization'),badge=$('sumBadge');
+  if(!toggle||!badge)return;
+  const disabled=!!sysSettings.disable_student_summarization;
+  toggle.checked=disabled;
+  if(disabled){
+    badge.className='chip bad';
+    badge.innerHTML='<i class="fa-solid fa-ban"></i> Summarization Blocked';
+  }else{
+    badge.className='chip ok';
+    badge.innerHTML='<i class="fa-solid fa-check"></i> Summarization Allowed';
+  }
+}
+async function updateSummarizationSetting(checked){
+  try{
+    const res=await Auth.call('PATCH','/admin/api/settings',{disable_student_summarization:checked});
+    sysSettings.disable_student_summarization=res.disable_student_summarization;
+    renderSettings();
+    toast(checked?'Student video summarization is now DISABLED.':'Student video summarization is now ALLOWED.');
+  }catch(x){
+    renderSettings();
+    toast(typeof x==='string'?x:'Could not update settings.',true);
+  }
+}
+async function loadSettings(){
+  try{
+    const res=await Auth.call('GET','/admin/api/settings');
+    sysSettings=res;
+    renderSettings();
+  }catch(e){
+    renderSettings();
+  }
+}
+$('toggleStudentSummarization').onchange=(e)=>updateSummarizationSetting(e.target.checked);
+
+/* Processing monitor (pipeline jobs, system usage, logs) */
+async function loadJobs(){
+  try{
+    const d=await Auth.call('GET','/api/pipeline/admin/jobs');
+    const c=d.counts||{};
+    $('jobsSub').textContent=`${d.videos} lectures · ${d.processed_videos} processed · ${d.live_sessions} live sessions · jobs: `+
+      (Object.entries(c).map(([k,v])=>k+' '+v).join(', ')||'none')+` · ASR ${d.system.asr.backend}, OCR ${d.system.ocr.backend}, summary ${d.system.summary.backend}`;
+    if(!d.jobs.length){$('jobRows').innerHTML='<tr><td colspan="8" class="empty">No processing jobs yet.</td></tr>';return}
+    $('jobRows').replaceChildren(...d.jobs.map(j=>{
+      const tr=el('tr'),b=j.backends||{},t=j.timings||{};
+      const st=el('span',j.status+(j.status==='running'?' '+j.percent+'%':''),'chip '+({done:'ok',failed:'bad',running:'on'}[j.status]||'warn'));
+      const tdSt=el('td');tdSt.append(st);if(j.error){tdSt.append(el('div',j.error.slice(0,80),'sub'))}
+      const lb=el('button',undefined,'btn btn-g btn-sm');lb.append(icon('terminal'),document.createTextNode('Log'));
+      lb.onclick=async()=>{try{const x=await Auth.call('GET','/api/pipeline/admin/jobs/'+j.id+'/log');$('jobLogBox').textContent=x.log||'(empty)';$('jobLogBox').classList.remove('hidden')}catch(e){toast(String(e),true)}};
+      const tdL=el('td');tdL.append(lb);
+      tr.append(el('td','#'+j.id),el('td',j.video_title),el('td',j.requested_by),el('td',j.configs.join(', ')+' · '+j.level),tdSt,
+        el('td',[b.asr&&b.asr.backend,b.ocr&&b.ocr.backend,b.summary&&b.summary.backend].filter(Boolean).join(' / ')||'—'),
+        el('td',t.total_sec?t.total_sec+' s (RTF '+(t.overall_rtf??'—')+')':'—'),tdL);
+      return tr}));
+  }catch(x){$('jobsSub').textContent='Could not load jobs.'}
+}
+/* System check */
+async function loadSystemCheck(){
+  try{
+    const S=await Auth.call('GET','/api/pipeline/system');
+    const ok=(b)=>el('span',b?'ok':'missing','chip '+(b?'ok':'bad'));
+    const txt=(...p)=>p.filter(Boolean).join(' · ');
+    const rows=[
+      ['FFmpeg (audio, chunks)',ok(S.ffmpeg)],['OpenCV (keyframes)',ok(S.opencv)],
+      ['Speech-to-text',txt(S.asr.backend,S.asr.model,S.asr.language)],
+      ['Teacher mask',S.keyframe_mask],
+      ['OCR',txt(S.ocr.backend,S.ocr.model,S.ocr.note)],
+      ['Summariser',txt(S.summary.backend,S.summary.model)],
+      ['GPU worker URL',S.worker_url_set?'set':'not set'],['DOCX export',ok(S.python_docx)],
+      ['Chunk / window',`${S.chunk_sec}s / ${S.window_sec}s`],
+      ['Tesseract languages',(S.tesseract_langs||[]).join(', ')||'not installed']];
+    $('sysRows').replaceChildren(...rows.map(([a,b])=>{const tr=el('tr'),td=el('td');td.append(el('b',a));const v=el('td');
+      if(b instanceof Node)v.append(b);else v.textContent=b==null?'—':String(b);tr.append(td,v);return tr}));
+    $('pingBtn').classList.toggle('hidden',!S.worker_url_set);
+  }catch(x){$('sysRows').innerHTML='<tr><td class="empty">Could not load the system check.</td></tr>'}
+}
+$('sysReload').onclick=loadSystemCheck;
+$('pingBtn').onclick=async()=>{$('pingOut').textContent='…';try{const r=await Auth.call('POST','/api/pipeline/system/worker-ping');
+  $('pingOut').textContent=r.ok?'GPU worker reachable'+(r.worker&&r.worker.asr_model?' · '+r.worker.asr_model:''):'not reachable '+(r.error||r.status||'')}
+  catch(x){$('pingOut').textContent=String(x)}};
+loadSystemCheck();
+$('jobsReload').onclick=loadJobs;
+loadJobs();
+renderSettings();
+loadSettings();
+</script>
+
+</body>
+</html>

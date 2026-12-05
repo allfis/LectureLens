@@ -132,7 +132,7 @@ section,header{scroll-margin-top:66px}
 <button class="btn" id="dl" hidden>Download summary (.txt)</button></div>
 <div class="lock" id="lock"><div><h3 style="margin-bottom:10px">Sign in to open the Studio</h3><button class="btn p" onclick="openM('login')">Login</button> <button class="btn" onclick="openM('signup')">Sign up</button></div></div>
 </div>
-<div class="card rv" id="lib" style="margin-top:20px"><h3>My lecture library</h3><div id="libL"><p>Nothing yet.</p></div></div>
+
 </div></section>
 
 <section id="results" class="alt"><div class="wrap">
@@ -158,14 +158,8 @@ section,header{scroll-margin-top:66px}
 
 <footer>LectureLens · Real-Time Multimodal Summarization of Bangla/Banglish Educational Videos · Project Proposal, September 2026</footer>
 
-<div class="modal" id="m"><div class="mb"><h3 id="mt" style="margin-bottom:12px"></h3>
-<div id="nmW"><label>Full name</label><input id="nm" autocomplete="name"></div>
-<label>Email</label><input id="em" type="email" autocomplete="email">
-<label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="current-password">
-<div class="err" id="er"></div>
-<button class="btn p" style="width:100%" id="sub"></button>
-<p style="text-align:center;margin-top:12px;font-size:14px"><a href="#" id="sw" style="color:var(--a)"></a> · <a href="#" onclick="closeM();return false" style="color:var(--mut)">Close</a></p></div></div>
 
+<!--SERVER_USER--><script src="/static/auth.js"></script>
 <script>
 const $=s=>document.querySelector(s),go=id=>document.getElementById(id).scrollIntoView();
 /* ---------- 3D hero: two streams (speech + slide text) merge into one sphere ---------- */
@@ -210,23 +204,10 @@ const FT=[['Core (this thesis)',['Video upload and processing','Live / increment
 ['Export and analytics',['PDF, DOCX, TXT export','Engagement analytics for instructors','Processing logs']],
 ['Future',['Meet / Zoom integration','Browser extension','Study rooms','Text-to-speech summary']]];
 $('#fg').innerHTML=FT.map(f=>`<div class="card feat rv"><h3>${f[0]}</h3><ul>${f[1].map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
-/* ---------- auth (browser-side demo; swap fetch() calls for a real API later) ---------- */
-const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ll:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of s)h=(h*33^ch.charCodeAt(0))>>>0;return'f'+h}}
-let mode='login',me=ls.get('ll_me');
-function paint(){$('#auth').innerHTML=me?`<span style="margin-right:12px;font-size:15px">${me.name.replace(/</g,'')}</span><button class="btn" onclick="logout()">Logout</button>`:`<button class="btn" onclick="openM('login')">Login</button> <button class="btn p" onclick="openM('signup')">Sign up</button>`;
-$('#lock').style.display=me?'none':'grid';lib()}
-function openM(m){mode=m;$('#m').classList.add('on');$('#mt').textContent=m=='login'?'Welcome back':'Create your account';$('#nmW').style.display=m=='login'?'none':'block';$('#sub').textContent=m=='login'?'Login':'Sign up';$('#sw').textContent=m=='login'?'New here? Sign up':'Have an account? Login';$('#er').textContent=''}
-function closeM(){$('#m').classList.remove('on')}
-$('#sw').onclick=e=>{e.preventDefault();openM(mode=='login'?'signup':'login')};
-$('#sub').onclick=async()=>{const n=$('#nm').value.trim(),e=$('#em').value.trim().toLowerCase(),p=$('#pw').value,u=ls.get('ll_users')||{};
-if(!/^\S+@\S+\.\S+$/.test(e))return $('#er').textContent='Enter a valid email.';if(p.length<6)return $('#er').textContent='Password needs 6+ characters.';
-const h=await hash(p);
-if(mode=='signup'){if(!n)return $('#er').textContent='Enter your name.';if(u[e])return $('#er').textContent='This email is already registered.';u[e]={name:n,h};ls.set('ll_users',u);me={name:n,email:e}}
-else{if(!u[e]||u[e].h!==h)return $('#er').textContent='Wrong email or password.';me={name:u[e].name,email:e}}
-ls.set('ll_me',me);closeM();paint()};
-function logout(){me=null;localStorage.removeItem('ll_me');paint()}
-$('#m').onclick=e=>{if(e.target.id=='m')closeM()};
+/* ---------- auth: Login and Sign up are separate pages (/auth/login, /auth/signup); session comes from the server via auth.js ---------- */
+const me=Auth.me();
+function paint(){$('#auth').innerHTML=me?`<a class="btn p" href="/dashboard#/dashboard">Dashboard</a> <button class="btn" onclick="Auth.logout()">Logout</button>`:`<a class="btn" href="/auth/login">Login</a> <a class="btn p" href="/auth/signup">Sign up</a>`;
+$('#lock').innerHTML=me?`<div><h3 style="margin-bottom:10px">Your Studio lives in the dashboard</h3><a class="btn p" href="/dashboard#/upload">Open Upload &amp; Processing</a></div>`:`<div><h3 style="margin-bottom:10px">Sign in to open the Studio</h3><a class="btn p" href="/auth/login">Login</a> <a class="btn" href="/auth/signup">Sign up</a></div>`}
 /* ---------- studio ---------- */
 let vf=null;const drop=$('#drop'),fi=$('#file');
 $('#st').innerHTML=ST.map(s=>`<span>${s[0]}</span>`).join('');
@@ -236,7 +217,7 @@ drop.onclick=()=>fi.click();
 drop.addEventListener('drop',e=>pick(e.dataTransfer.files[0]));fi.onchange=()=>pick(fi.files[0]);
 function pick(f){if(!f||!f.type.startsWith('video/'))return alert('Please choose a video file.');vf=f;$('#vid').src=URL.createObjectURL(f);$('#vid').hidden=false;drop.innerHTML=`<b>${f.name.replace(/</g,'')}</b><p>${(f.size/1048576).toFixed(1)} MB · click to change</p>`}
 let busy=false;
-$('#run').onclick=async()=>{if(!me)return openM('login');if(!vf)return alert('Upload a video first.');if(busy)return;busy=true;const k=+$('#cfg').value,sp=[...document.querySelectorAll('#st span')];
+$('#run').onclick=async()=>{if(!me)return location.href='/auth/login';if(!vf)return alert('Upload a video first.');if(busy)return;busy=true;const k=+$('#cfg').value,sp=[...document.querySelectorAll('#st span')];
 $('#dl').hidden=true;$('#oT').textContent=$('#oO').textContent=$('#oS').textContent='—';sp.forEach(s=>s.classList.remove('on'));
 for(let i=0;i<ST.length;i++){sp[i].classList.add('on');$('#pb').style.width=((i+1)/ST.length*100)+'%';
 if(i==1)typ($('#oT'),AUD,18);if(i==3)k>0?typ($('#oO'),OCR,18):$('#oO').textContent='(visual branch off)';if(i==5)typ($('#oS'),SUM[k],24);
@@ -245,7 +226,7 @@ await new Promise(r=>setTimeout(r,1000))}
 $('#dl').hidden=false;busy=false;
 const L=ls.get('ll_lib')||[];L.unshift({n:vf.name,s:vf.size,c:['E1','E2','E3'][k],d:new Date().toLocaleDateString(),t:SUM[k]});ls.set('ll_lib',L.slice(0,20));lib()};
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`Transcript:\n${AUD}\n\nSummary:\n${$('#oS').textContent}`],{type:'text/plain;charset=utf-8'}));a.download='lecture-summary.txt';a.click()};
-function lib(){const L=(ls.get('ll_lib')||[]);$('#libL').innerHTML=me&&L.length?L.map(v=>`<div class="it"><span>${v.n.replace(/</g,'')}<br><small class="bn" style="color:var(--mut)">${v.t}</small></span><span style="text-align:right"><span class="chip">${v.c}</span><br><small>${v.d}</small></span></div>`).join(''):'<p style="color:var(--mut)">Processed lectures will appear here.</p>'}
+function lib(){if(!$("#libL"))return;const L=(ls.get('ll_lib')||[]);$('#libL').innerHTML=me&&L.length?L.map(v=>`<div class="it"><span>${v.n.replace(/</g,'')}<br><small class="bn" style="color:var(--mut)">${v.t}</small></span><span style="text-align:right"><span class="chip">${v.c}</span><br><small>${v.d}</small></span></div>`).join(''):'<p style="color:var(--mut)">Processed lectures will appear here.</p>'}
 /* ---------- lecture player ---------- */
 const CUES=[{t:0,a:'আজকে আমরা শিখব time complexity — মানে একটা algorithm কত দ্রুত চলে।',o:'Time Complexity — Big-O Notation',s:['আজ time complexity নিয়ে আলোচনা শুরু হয়েছে।','Time complexity ও Big-O notation নিয়ে আলোচনা শুরু।','Time complexity ও Big-O notation নিয়ে আলোচনা শুরু।']},
 {t:14,a:'Divide and conquer-এর জন্য recurrence relation হলো এই সূত্রটা।',o:'T(n) = aT(n/b) + f(n)',s:['Recurrence relation আলোচিত হয়েছে। (সূত্র অজানা)','Divide and conquer-এর recurrence: T(n) = aT(n/b) + f(n)।','Divide and conquer-এর recurrence T(n) = aT(n/b) + f(n), যা Master theorem-এর ভিত্তি।']},

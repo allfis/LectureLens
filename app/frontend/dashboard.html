@@ -1,0 +1,5482 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Dashboard — LectureLens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #0d9488;
+        --primary2: #22a6e8;
+        --accent: #5b6cf0;
+        --grad: linear-gradient(135deg, #0d9488, #22a6e8);
+        --bg: #ecf8f1;
+        --card: #ffffff;
+        --card2: #f4fbf7;
+        --text: #0f2a24;
+        --muted: #48645a;
+        --border: #c3dfd0;
+        --ok: #16a34a;
+        --warn: #d97706;
+        --danger: #dc2626;
+        --shadow: 0 8px 24px rgba(13, 90, 70, 0.08);
+        --side: #0b2a2e;
+        --side2: #0f3a3d;
+        --side-text: #a9cfc4;
+      }
+      [data-theme="dark"] {
+        --bg: #071a1c;
+        --card: #0e2a2d;
+        --card2: #12363a;
+        --text: #e6fbf4;
+        --muted: #8fb8ad;
+        --border: #1d4a4c;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14.5px;
+        line-height: 1.55;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        color: var(--text);
+      }
+      ::-webkit-scrollbar {
+        width: 9px;
+        height: 9px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #8fa79eaa;
+        border-radius: 9px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      /* ---------- LAYOUT ---------- */
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 252px;
+        background: linear-gradient(180deg, var(--side), var(--side2));
+        color: var(--side-text);
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s;
+      }
+      .main {
+        flex: 1;
+        margin-left: 252px;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 20px 20px 14px;
+      }
+      .brand .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--grad);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 19px;
+        font-weight: 800;
+        box-shadow: 0 6px 16px #0d948855;
+      }
+      .brand b {
+        color: #fff;
+        font-size: 17px;
+      }
+      .brand small {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #6fa396;
+      }
+      .nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 12px 12px;
+      }
+      .nav-label {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #5f9487;
+        margin: 14px 10px 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 9.5px 12px;
+        border: none;
+        background: none;
+        color: var(--side-text);
+        border-radius: 11px;
+        font-size: 13.8px;
+        font-weight: 500;
+        text-align: left;
+        margin-bottom: 2px;
+        transition: 0.18s;
+      }
+      .nav-item i {
+        width: 18px;
+        text-align: center;
+        font-size: 14px;
+      }
+      .nav-item:hover {
+        background: #ffffff10;
+        color: #fff;
+      }
+      .nav-item.active {
+        background: var(--grad);
+        color: #fff;
+        box-shadow: 0 6px 14px #0d948844;
+      }
+      .live-chip {
+        margin: 10px 14px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #2dd4bf22;
+        border: 1px solid #2dd4bf44;
+        color: #5eead4;
+        font-size: 11.5px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .live-chip .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2dd4bf;
+        animation: pulse 1.4s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      .side-foot {
+        padding: 14px;
+        border-top: 1px solid #ffffff14;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .side-foot .ava {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--grad);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .side-foot b {
+        color: #fff;
+        font-size: 12.8px;
+        display: block;
+      }
+      .side-foot small {
+        font-size: 10.5px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 26px;
+      }
+      .hamb {
+        display: none;
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        width: 36px;
+        height: 36px;
+        color: var(--text);
+        font-size: 15px;
+      }
+      #pageTitle {
+        font-size: 16.5px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .gsearch {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 8px 13px;
+        width: 280px;
+      }
+      .gsearch input {
+        border: none;
+        background: none;
+        outline: none;
+        width: 100%;
+        font-size: 13px;
+      }
+      .gsearch i {
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .icon-btn {
+        position: relative;
+        width: 37px;
+        height: 37px;
+        border-radius: 11px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        font-size: 14px;
+      }
+      .icon-btn .badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: var(--danger);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        min-width: 16px;
+        height: 16px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+      }
+      .btn {
+        border: none;
+        border-radius: 11px;
+        padding: 9.5px 16px;
+        font-weight: 600;
+        font-size: 13.2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.18s;
+      }
+      .btn-p {
+        background: var(--grad);
+        color: #fff;
+        box-shadow: 0 6px 16px #0d948844;
+      }
+      .btn-p:hover {
+        transform: translateY(-1px);
+      }
+      .btn-g {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .btn-g:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .btn-a {
+        background: #5b6cf0;
+        color: #fff;
+      }
+      .btn-d {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+      .btn-sm {
+        padding: 6.5px 12px;
+        font-size: 12px;
+        border-radius: 9px;
+      }
+      .content {
+        padding: 24px 26px 60px;
+        flex: 1;
+      }
+
+      .embedframe {
+        width: 100%;
+        height: calc(100vh - 120px);
+        min-height: 560px;
+        border: 0;
+        background: transparent;
+        display: block;
+      }
+      .legacy-demo {
+        display: none !important;
+      }
+      .cfgcard {
+        text-align: left;
+        padding: 11px 13px;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      .cfgcard small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+        font-size: 12.5px;
+      }
+      .cfgcard.on {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 9%, var(--card));
+      }
+      .nav-label {
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.55;
+        padding: 10px 16px 2px;
+      }
+      .view {
+        display: none;
+        animation: fadein 0.35s;
+      }
+      .view.active {
+        display: block;
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ---------- GENERIC ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .card h3 {
+        font-size: 15px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card .sub {
+        color: var(--muted);
+        font-size: 12.3px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4.5px 11px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .chip.on {
+        background: #0d948814;
+        border-color: #0d948844;
+        color: var(--primary);
+      }
+      .chip.acc {
+        background: #5b6cf014;
+        border-color: #5b6cf044;
+        color: var(--accent);
+      }
+      .chip.warn {
+        background: #d9770614;
+        border-color: #d9770644;
+        color: var(--warn);
+      }
+      .chip.ok {
+        background: #16a34a14;
+        border-color: #16a34a44;
+        color: var(--ok);
+      }
+      .pill {
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      .bn {
+        font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        padding: 5px;
+        border-radius: 12px;
+        width: fit-content;
+      }
+      .tabs button {
+        border: none;
+        background: none;
+        padding: 7px 15px;
+        border-radius: 9px;
+        font-size: 12.8px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .tabs button.active {
+        background: var(--grad);
+        color: #fff;
+        box-shadow: 0 4px 10px #0d948833;
+      }
+      input[type="text"],
+      input[type="email"],
+      select,
+      textarea {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 10px 13px;
+        font-size: 13.2px;
+        outline: none;
+        width: 100%;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--primary);
+      }
+      label.fl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted);
+        display: block;
+        margin: 0 0 5px 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .switch {
+        position: relative;
+        width: 42px;
+        height: 23px;
+        flex: none;
+      }
+      .switch input {
+        display: none;
+      }
+      .switch em {
+        position: absolute;
+        inset: 0;
+        background: #b5cfc4;
+        border-radius: 99px;
+        transition: 0.2s;
+        cursor: pointer;
+      }
+      .switch em:before {
+        content: "";
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #fff;
+        top: 3px;
+        left: 3px;
+        transition: 0.2s;
+      }
+      .switch input:checked + em {
+        background: var(--ok);
+      }
+      .switch input:checked + em:before {
+        left: 22px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: #0a1f2299;
+        backdrop-filter: blur(4px);
+        z-index: 100;
+        display: none;
+        place-items: center;
+        padding: 20px;
+      }
+      .modal-bg.show {
+        display: grid;
+      }
+      .modal {
+        background: var(--card);
+        border-radius: 20px;
+        max-width: 640px;
+        width: 100%;
+        max-height: 86vh;
+        overflow-y: auto;
+        padding: 26px;
+        border: 1px solid var(--border);
+        animation: pop 0.25s;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.94);
+          opacity: 0;
+        }
+      }
+      #toasts {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .toast {
+        background: var(--side);
+        color: #fff;
+        padding: 12px 17px;
+        border-radius: 13px;
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        box-shadow: 0 10px 30px #0005;
+        animation: pop 0.25s;
+      }
+      .toast i {
+        color: #5eead4;
+      }
+
+      /* ---------- LANDING ---------- */
+      .hero {
+        padding: 64px 8px 40px;
+        text-align: center;
+      }
+      .hero .badge-line {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 7px 16px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary);
+        box-shadow: var(--shadow);
+      }
+      .hero h1 {
+        font-size: clamp(30px, 4.6vw, 52px);
+        font-weight: 800;
+        line-height: 1.15;
+        margin: 22px auto 16px;
+        max-width: 900px;
+      }
+      .hero h1 span {
+        background: var(--grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .hero p {
+        max-width: 640px;
+        margin: 0 auto 28px;
+        color: var(--muted);
+        font-size: 15.5px;
+      }
+      .hero .cta {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .hero-stats {
+        display: flex;
+        gap: 34px;
+        justify-content: center;
+        margin-top: 40px;
+        flex-wrap: wrap;
+      }
+      .hero-stats b {
+        font-size: 26px;
+        display: block;
+      }
+      .hero-stats small {
+        color: var(--muted);
+      }
+      .sec-title {
+        text-align: center;
+        margin: 66px 0 8px;
+        font-size: 26px;
+        font-weight: 800;
+      }
+      .sec-sub {
+        text-align: center;
+        color: var(--muted);
+        max-width: 620px;
+        margin: 0 auto 30px;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+        gap: 16px;
+      }
+      .fcard {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        transition: 0.2s;
+        box-shadow: var(--shadow);
+      }
+      .fcard:hover {
+        transform: translateY(-4px);
+        border-color: #0d948855;
+      }
+      .fcard .ic {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--grad);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+        margin-bottom: 13px;
+      }
+      .fcard b {
+        font-size: 14.5px;
+      }
+      .fcard p {
+        font-size: 12.6px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .pipe-wrap {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+      }
+      .pipe {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .pnode {
+        background: var(--card2);
+        border: 1.5px solid var(--border);
+        border-radius: 13px;
+        padding: 11px 18px;
+        font-size: 12.8px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 170px;
+      }
+      .pnode i {
+        margin-right: 7px;
+        color: var(--primary);
+      }
+      .pnode.hl {
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        box-shadow: 0 8px 20px #0d948844;
+      }
+      .pnode.hl i {
+        color: #fff;
+      }
+      .pbranch {
+        display: flex;
+        gap: 60px;
+        justify-content: center;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .pcol {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .pcol .col-t {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .arrow {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .prow {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .ftag {
+        display: inline-block;
+        margin: 4px 4px 0 0;
+        padding: 5px 12px;
+        border-radius: 99px;
+        font-size: 11.8px;
+        background: var(--card2);
+        border: 1px solid var(--border);
+      }
+      footer {
+        margin-top: 70px;
+        border-top: 1px solid var(--border);
+        padding: 30px 10px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      footer b {
+        color: var(--text);
+      }
+
+      /* ---------- DASHBOARD ---------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 19px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .stat .ic {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        color: #fff;
+        background: var(--grad);
+        flex: none;
+      }
+      .stat:nth-child(2) .ic {
+        background: linear-gradient(135deg, #5b6cf0, #8b9bff);
+      }
+      .stat:nth-child(3) .ic {
+        background: linear-gradient(135deg, #d97706, #f59e0b);
+      }
+      .stat:nth-child(4) .ic {
+        background: linear-gradient(135deg, #e11d48, #fb7185);
+      }
+      .stat b {
+        font-size: 21px;
+        display: block;
+        line-height: 1.2;
+      }
+      .stat small {
+        color: var(--muted);
+        font-size: 11.8px;
+      }
+      .dash-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .lect-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        transition: 0.2s;
+        cursor: pointer;
+      }
+      .lect-card:hover {
+        transform: translateY(-3px);
+      }
+      .lect-card .thumb {
+        height: 92px;
+        background: var(--grad);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 24px;
+        position: relative;
+      }
+      .lect-card .thumb small {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: #0006;
+        padding: 3px 9px;
+        border-radius: 99px;
+        font-size: 10px;
+        color: #fff;
+      }
+      .lect-card .bd {
+        padding: 12px 14px;
+      }
+      .lect-card b {
+        font-size: 13px;
+        display: block;
+        line-height: 1.35;
+      }
+      .pbar {
+        height: 6px;
+        background: var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+        margin-top: 9px;
+      }
+      .pbar > div {
+        height: 100%;
+        background: var(--grad);
+        border-radius: 9px;
+      }
+      .sumline {
+        display: flex;
+        gap: 12px;
+        padding: 12px 4px;
+        border-bottom: 1px dashed var(--border);
+        font-size: 13px;
+      }
+      .sumline:last-child {
+        border: none;
+      }
+      .sumline .t {
+        flex: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--primary);
+        background: #0d948814;
+        padding: 3px 8px;
+        border-radius: 7px;
+        height: fit-content;
+      }
+      .qa-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .qa {
+        background: var(--card);
+        border: 1.5px dashed var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 12.8px;
+        color: var(--text);
+        transition: 0.2s;
+      }
+      .qa i {
+        display: block;
+        font-size: 19px;
+        margin-bottom: 8px;
+        color: var(--primary);
+      }
+      .qa:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: #0d948808;
+      }
+
+      /* ---------- UPLOAD ---------- */
+      .file-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 500px;
+        margin: 18px auto 0;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card2);
+        text-align: left;
+      }
+      .file-row > i {
+        color: var(--primary);
+        font-size: 20px;
+      }
+      .file-row .fi {
+        flex: 1;
+        min-width: 0;
+      }
+      .file-row b {
+        display: block;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file-row small {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .lect-card .acts {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .lib-h {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lib-note {
+        grid-column: 1 / -1;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .vid-modal {
+        max-width: 920px;
+      }
+      .vid-modal video {
+        width: 100%;
+        max-height: 62vh;
+        display: block;
+        background: #000;
+        border-radius: 12px;
+      }
+      /* ---------- INLINE VIDEO PLAYER ---------- */
+      .screen.real-video-mode {
+        padding: 0;
+        background: #000;
+        aspect-ratio: 16 / 9;
+        display: block;
+      }
+      #inlineVidEl {
+        width: 100%;
+        height: 100%;
+        display: none;
+        background: #000;
+        outline: none;
+      }
+      .screen.real-video-mode #inlineVidEl {
+        display: block;
+      }
+      .screen.real-video-mode .sl-t,
+      .screen.real-video-mode .sl-l,
+      .screen.real-video-mode .lect-ava,
+      .screen.real-video-mode .mode,
+      .screen.real-video-mode .conf,
+      .screen.real-video-mode .e1-overlay {
+        display: none !important;
+      }
+      /* close inline video button */
+      #closeInlineBtn {
+        display: none;
+        color: #f87171;
+      }
+      .real-video-active #closeInlineBtn {
+        display: inline-flex;
+      }
+      .drop {
+        border: 2.5px dashed var(--border);
+        border-radius: 20px;
+        padding: 52px 20px;
+        text-align: center;
+        transition: 0.2s;
+        background: var(--card);
+      }
+      .drop.over,
+      .drop:hover {
+        border-color: var(--primary);
+        background: #0d948808;
+      }
+      .drop .ic {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 16px;
+        border-radius: 22px;
+        background: var(--grad);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 28px;
+        box-shadow: 0 12px 28px #0d948855;
+      }
+      .stage-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .stage {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 10px 6px;
+        border-radius: 11px;
+        opacity: 0.4;
+        transition: 0.3s;
+      }
+      .stage.run {
+        opacity: 1;
+        background: #0d948810;
+      }
+      .stage.done {
+        opacity: 1;
+      }
+      .stage .sic {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        color: var(--primary);
+        flex: none;
+      }
+      .stage.done .sic {
+        background: #16a34a;
+        color: #fff;
+        border: none;
+      }
+      .stage.run .sic {
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        animation: pulse 1.2s infinite;
+      }
+      .stage b {
+        font-size: 13px;
+        display: block;
+      }
+      .stage small {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .console {
+        background: var(--side);
+        color: #8be9b3;
+        border-radius: 13px;
+        padding: 15px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.3px;
+        height: 150px;
+        overflow-y: auto;
+        margin-top: 14px;
+        line-height: 1.8;
+      }
+      .console div:before {
+        content: "❯ ";
+        color: #5b5bd6;
+      }
+
+      /* ---------- LECTURE ---------- */
+      .lect-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .lect-head h2 {
+        font-size: 19px;
+      }
+      .lect-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 16px;
+      }
+      .player {
+        background: #0d0f1e;
+        border-radius: 16px;
+        overflow: hidden;
+        color: #e8eaf6;
+      }
+      .screen {
+        aspect-ratio: 16/9.4;
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding: 30px;
+        text-align: center;
+        background: radial-gradient(
+          1000px 500px at 20% -10%,
+          #312e81 0%,
+          #0d0f1e 55%
+        );
+        transition: 0.4s;
+      }
+      .screen.wb {
+        background: radial-gradient(
+          900px 500px at 50% 0%,
+          #334155 0%,
+          #0d0f1e 60%
+        );
+      }
+      .screen .sl-t {
+        font-size: clamp(17px, 2.2vw, 26px);
+        font-weight: 800;
+        animation: pop 0.4s;
+      }
+      .screen .sl-l {
+        margin-top: 12px;
+        font-size: clamp(12.5px, 1.5vw, 15.5px);
+        color: #c7cdf5;
+        line-height: 2;
+      }
+      .screen .sl-l span {
+        background: #ffffff14;
+        border: 1px solid #ffffff22;
+        padding: 5px 14px;
+        border-radius: 9px;
+        display: inline-block;
+        margin: 3px;
+      }
+      .screen .conf {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        font-size: 10.5px;
+        background: #5b6cf033;
+        border: 1px solid #5b6cf066;
+        color: #5eead4;
+        padding: 4px 10px;
+        border-radius: 99px;
+      }
+      .screen .mode {
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        font-size: 10.5px;
+        background: #ffffff18;
+        padding: 4px 11px;
+        border-radius: 99px;
+      }
+      .screen .lect-ava {
+        position: absolute;
+        bottom: 14px;
+        right: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--grad);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+        border: 2px solid #ffffff44;
+      }
+      .player .ctrl {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 15px;
+        border-top: 1px solid #ffffff14;
+        background: #10131f;
+      }
+      .player .ctrl button {
+        background: none;
+        border: none;
+        color: #c7cdf5;
+        font-size: 14px;
+      }
+      .playbtn {
+        width: 36px !important;
+        height: 36px;
+        border-radius: 50% !important;
+        background: var(--grad) !important;
+        color: #fff !important;
+        display: grid;
+        place-items: center;
+      }
+      #vidBar {
+        flex: 1;
+        height: 7px;
+        background: #ffffff20;
+        border-radius: 9px;
+        position: relative;
+        cursor: pointer;
+      }
+      #vidFill {
+        height: 100%;
+        background: var(--grad);
+        border-radius: 9px;
+        width: 0%;
+        position: relative;
+      }
+      #vidFill:after {
+        content: "";
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 4px #0d948866;
+      }
+      .mark {
+        position: absolute;
+        top: -4px;
+        width: 7px;
+        height: 15px;
+        border-radius: 3px;
+        background: #f59e0b;
+        transform: translateX(-50%);
+      }
+      .mark.sl {
+        background: #5b6cf0;
+      }
+      .tl-marks {
+        position: relative;
+        height: 0;
+      }
+      .time {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        color: #a9cfc4;
+      }
+      .pane {
+        height: 520px;
+        display: flex;
+        flex-direction: column;
+      }
+      .pane-h {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      .pane-h b {
+        font-size: 13px;
+      }
+      .pane-h .sp {
+        margin-left: auto;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .pane-b {
+        flex: 1;
+        overflow-y: auto;
+        padding: 13px 16px;
+      }
+      .seg {
+        display: flex;
+        gap: 11px;
+        padding: 9px 10px;
+        border-radius: 11px;
+        margin-bottom: 4px;
+        cursor: pointer;
+        transition: 0.15s;
+        border: 1px solid transparent;
+      }
+      .seg:hover {
+        background: var(--card2);
+      }
+      .seg.active {
+        background: #0d948814;
+        border-color: #0d948833;
+      }
+      .seg .t {
+        flex: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--primary);
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 3px 8px;
+        border-radius: 7px;
+        height: fit-content;
+      }
+      .seg p {
+        font-size: 13.3px;
+      }
+      .slide-cur {
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 17px;
+        background: var(--card2);
+      }
+      .slide-cur h4 {
+        font-size: 14.5px;
+        margin-bottom: 9px;
+      }
+      .slide-cur .ln {
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 7px 12px;
+        border-radius: 9px;
+        font-size: 12.8px;
+        margin: 6px 0;
+        animation: pop 0.35s;
+      }
+      .ocrlog {
+        font-size: 11.3px;
+        color: var(--muted);
+        padding: 7px 2px;
+        border-bottom: 1px dashed var(--border);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .ocrlog i {
+        color: var(--accent);
+      }
+      .sum-item {
+        padding: 11px 13px;
+        border-left: 3px solid var(--primary);
+        background: var(--card2);
+        border-radius: 0 12px 12px 0;
+        margin-bottom: 10px;
+        animation: pop 0.4s;
+      }
+      .sum-item .st {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 0.05em;
+      }
+      .sum-item p {
+        font-size: 13.4px;
+        margin-top: 3px;
+      }
+      .sum-item.new {
+        border-left-color: var(--ok);
+        animation: newglow 1.6s;
+      }
+      @keyframes newglow {
+        0% {
+          background: #16a34a33;
+        }
+      }
+      .ectrl {
+        display: flex;
+        gap: 5px;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 11px;
+      }
+      .ectrl button {
+        border: none;
+        background: none;
+        padding: 6px 11px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .ectrl button.active {
+        background: var(--grad);
+        color: #fff;
+      }
+      .e1-overlay {
+        position: absolute;
+        inset: 0;
+        background: #0d0f1ecc;
+        display: grid;
+        place-items: center;
+        color: #8fa79e;
+        font-size: 13px;
+        gap: 8px;
+        grid-auto-flow: row;
+        z-index: 5;
+      }
+      .topics {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .chapters {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 0;
+      }
+      .chap {
+        flex: none;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 11px;
+        padding: 8px 13px;
+        font-size: 11.8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .chap:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .chap span {
+        color: var(--primary);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        margin-right: 6px;
+      }
+
+      /* ---------- SEARCH ---------- */
+      .search-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 16px;
+      }
+      .sres {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px 17px;
+        margin-bottom: 11px;
+        background: var(--card);
+        cursor: pointer;
+        transition: 0.18s;
+      }
+      .sres:hover {
+        border-color: var(--primary);
+      }
+      .sres .top {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+      }
+      .sres .snip {
+        font-size: 13.2px;
+      }
+      .sres .snip mark {
+        background: #f59e0b44;
+        color: inherit;
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .chatbox {
+        display: flex;
+        flex-direction: column;
+        height: 520px;
+      }
+      .chat-b {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 2px;
+      }
+      .msg {
+        max-width: 88%;
+        padding: 11px 14px;
+        border-radius: 15px;
+        font-size: 13.2px;
+        margin-bottom: 10px;
+        animation: pop 0.3s;
+      }
+      .msg.user {
+        background: var(--grad);
+        color: #fff;
+        margin-left: auto;
+        border-bottom-right-radius: 4px;
+      }
+      .msg.ai {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+      .msg .src {
+        display: inline-flex;
+        margin-top: 7px;
+        font-size: 10.5px;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--accent);
+        background: #5b6cf014;
+        border: 1px solid #5b6cf044;
+        padding: 3px 9px;
+        border-radius: 99px;
+        cursor: pointer;
+      }
+      .chat-in {
+        display: flex;
+        gap: 9px;
+        margin-top: 12px;
+      }
+      .sugg {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .sugg button {
+        font-size: 11.3px;
+        border: 1px dashed var(--border);
+        background: none;
+        color: var(--muted);
+        border-radius: 99px;
+        padding: 5px 12px;
+      }
+      .sugg button:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+
+      /* ---------- QUIZ ---------- */
+      .qcard {
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 13px;
+        background: var(--card);
+      }
+      .qq {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .opt {
+        border: 1.5px solid var(--border);
+        background: var(--card2);
+        border-radius: 11px;
+        padding: 10px 13px;
+        text-align: left;
+        font-size: 13px;
+        transition: 0.15s;
+      }
+      .opt:hover {
+        border-color: var(--primary);
+      }
+      .opt.sel {
+        border-color: var(--primary);
+        background: #0d948814;
+      }
+      .opt.right {
+        border-color: var(--ok);
+        background: #16a34a18;
+      }
+      .opt.wrong {
+        border-color: var(--danger);
+        background: #dc262614;
+      }
+      .qexp {
+        margin-top: 11px;
+        font-size: 12.3px;
+        color: var(--muted);
+        background: var(--card2);
+        border-radius: 10px;
+        padding: 10px 13px;
+      }
+      .flipwrap {
+        display: grid;
+        place-items: center;
+        padding: 10px 0;
+      }
+      .flash {
+        width: min(430px, 100%);
+        height: 230px;
+        perspective: 1100px;
+        cursor: pointer;
+      }
+      .flash-in {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.55s;
+        transform-style: preserve-3d;
+      }
+      .flash.flip .flash-in {
+        transform: rotateY(180deg);
+      }
+      .fface {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        padding: 26px;
+        text-align: center;
+        font-size: 16.5px;
+        font-weight: 600;
+      }
+      .fface.front {
+        background: var(--grad);
+        color: #fff;
+        box-shadow: 0 14px 30px #0d948855;
+      }
+      .fface.back {
+        background: var(--card);
+        border: 1.5px solid var(--primary);
+        transform: rotateY(180deg);
+      }
+
+      /* ---------- NOTES / ANALYTICS ---------- */
+      .note-it {
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--primary);
+        border-radius: 12px;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      .note-it b {
+        font-size: 12.5px;
+      }
+      .note-it p {
+        font-size: 12.6px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .bcol {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        height: 170px;
+        justify-content: flex-end;
+      }
+      .bcol .bar {
+        width: 60%;
+        max-width: 38px;
+        background: var(--grad);
+        border-radius: 8px 8px 4px 4px;
+        transition: 0.3s;
+        min-height: 4px;
+      }
+      .bcol span {
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 12.5px;
+      }
+      .legend i {
+        width: 11px;
+        height: 11px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-right: 8px;
+      }
+      .streak {
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 5px;
+      }
+      .streak i {
+        aspect-ratio: 1;
+        border-radius: 5px;
+        background: var(--border);
+      }
+      .streak i.on {
+        background: var(--grad);
+      }
+      .streak i.hot {
+        background: linear-gradient(135deg, #f59e0b, #ef4444);
+      }
+
+      /* ---------- ADMIN ---------- */
+      .term {
+        background: var(--side);
+        color: #8be9b3;
+        border-radius: 14px;
+        padding: 16px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        height: 250px;
+        overflow-y: auto;
+        line-height: 1.9;
+      }
+      .term div:before {
+        content: "[bujhi] ";
+        color: #6f6fff;
+      }
+      .jobrow {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 12px 4px;
+        border-bottom: 1px dashed var(--border);
+        font-size: 13px;
+      }
+      .dot-s {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .model-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 2px;
+        border-bottom: 1px dashed var(--border);
+      }
+      .model-row b {
+        font-size: 13px;
+        display: block;
+      }
+      .model-row small {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .model-row select {
+        width: 190px;
+      }
+
+      /* ---------- RESPONSIVE ---------- */
+      @media (max-width: 1180px) {
+        .lect-grid,
+        .search-grid,
+        .dash-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 900px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: none;
+          box-shadow: 0 0 60px #0008;
+        }
+        .main {
+          margin-left: 0;
+        }
+        .hamb {
+          display: block;
+        }
+        .gsearch {
+          display: none;
+        }
+        .opts {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          padding: 18px 14px 50px;
+        }
+      }
+      #view-upload .up-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+      #view-upload .up-card { padding: 16px 18px; }
+      #view-upload .up-how { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+      #view-upload .up-how b { color: var(--text); font-weight: 600; }
+      #view-upload .up-h { margin: 12px 0 7px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+      #view-upload .up-h:first-of-type { margin-top: 0; }
+      #view-upload .up-src { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+      #view-upload .up-drop { display: flex; align-items: center; gap: 10px; border: 2px dashed var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; min-height: 58px; }
+      #view-upload .up-drop:hover, #view-upload .up-drop.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); }
+      #view-upload .up-drop > i { font-size: 22px; color: var(--primary); }
+      #view-upload .up-drop b { display: block; font-size: 13px; }
+      #view-upload .up-drop small { display: block; color: var(--muted); font-size: 11.5px; }
+      #view-upload .up-lib select { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 13px; margin-top: 3px; }
+      #view-upload #fileRow { grid-column: 1 / -1; order: 3; margin-top: 4px !important; }
+      #view-upload .up-cfg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      #view-upload .up-cfg .cfgcard { padding: 9px 10px; text-align: left; }
+      #view-upload .up-cfg .cfgcard b { font-size: 13px; }
+      #view-upload .up-cfg .cfgcard small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.35; }
+      #view-upload .up-cfg .cfgcard .chip { font-size: 10px; padding: 1px 7px; }
+      #view-upload .up-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+      #view-upload .up-opts select { width: 100%; font-size: 13px; padding: 8px 9px; }
+      #view-upload .up-checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 12px; font-size: 12.5px; color: var(--muted); }
+      #view-upload .up-checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+      #view-upload .up-start { width: 100%; justify-content: center; padding: 11px; }
+      #view-upload .up-foot { margin: 3px 0 0; font-size: 12px; text-align: center; }
+      #view-upload .up-right { position: sticky; top: 76px; }
+      @media (max-width: 1100px) { #view-upload .up-grid { grid-template-columns: 1fr; } #view-upload .up-right { position: static; } }
+      @media (max-width: 640px) { #view-upload .up-src, #view-upload .up-cfg, #view-upload .up-opts { grid-template-columns: 1fr; } }
+    </style>
+    <link rel="stylesheet" href="/static/compact.css" />
+    <!--SERVER_USER-->
+    <script src="/static/auth.js"></script>
+    <script>
+      if (!Auth.me()) location.replace("/auth/login");
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.ll_theme || "light";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">LL</div>
+        <div><b>LectureLens</b><small>Student dashboard</small></div>
+      </div>
+      <nav class="nav" aria-label="Dashboard">
+        <button class="nav-item active" data-view="dashboard">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </button>
+        <div class="nav-label">Lectures</div>
+        <button class="nav-item" data-view="upload">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Re-run
+        </button>
+        <button class="nav-item" data-view="library">
+          <i class="fa-solid fa-layer-group"></i> My Library
+        </button>
+        <button class="nav-item" data-view="lecture">
+          <i class="fa-solid fa-circle-play"></i> Lecture Workspace
+        </button>
+        <button class="nav-item" data-view="live">
+          <i class="fa-solid fa-tower-broadcast"></i> Live Lecture
+        </button>
+        <div class="nav-label">Study</div>
+        <button class="nav-item" data-view="quiz">
+          <i class="fa-solid fa-bolt"></i> Quiz &amp; Flashcards
+        </button>
+        <button class="nav-item" data-view="assistant">
+          <i class="fa-solid fa-magnifying-glass"></i> Q&amp;A, Notes &amp;
+          Search
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <i class="fa-solid fa-chart-line"></i> Progress
+        </button>
+        <div class="nav-label">Collaborate</div>
+        <a class="nav-item" href="/meeting" style="text-decoration: none"
+          ><i class="fa-solid fa-video"></i> Live Classes</a
+        >
+        <a class="nav-item" href="/community" style="text-decoration: none"
+          ><i class="fa-solid fa-comments"></i> Class Community</a
+        >
+        <div class="nav-label">Account</div>
+        <button class="nav-item" data-view="profile">
+          <i class="fa-solid fa-user"></i> Profile
+        </button>
+      </nav>
+      <div class="live-chip" id="liveChip">
+        <span class="dot"></span
+        ><span id="liveTxt">Pipeline idle — upload a lecture</span>
+      </div>
+      <div class="side-foot">
+        <div class="ava" id="uAva"></div>
+        <div style="flex: 1; min-width: 0">
+          <b id="uName"></b><small id="uMail"></small>
+        </div>
+        <button
+          class="icon-btn"
+          style="background: none; border-color: #ffffff25; color: #fff"
+          onclick="Auth.logout()"
+          title="Logout"
+          aria-label="Logout"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <!-- ================= TOPBAR ================= -->
+      <header class="topbar">
+        <button
+          class="hamb"
+          onclick="document.getElementById('sidebar').classList.toggle('open')"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div id="pageTitle">Dashboard</div>
+        <div class="gsearch">
+          <i class="fa-solid fa-magnifying-glass"></i
+          ><input
+            placeholder="Search inside lectures… (timestamp linked)"
+            onkeydown="
+              if (event.key === 'Enter') {
+                go('assistant');
+                this.blur();
+              }
+            "
+          />
+        </div>
+        <button class="btn btn-a btn-sm" onclick="openMiss()">
+          <i class="fa-solid fa-clock-rotate-left"></i> What Did I Miss?
+        </button>
+        <div style="position: relative">
+          <button class="icon-btn" onclick="toggleNotifs()">
+            <i class="fa-regular fa-bell"></i
+            ><span class="badge hidden" id="notifBadge">0</span>
+          </button>
+          <div
+            class="card hidden"
+            id="notifP"
+            style="
+              position: absolute;
+              right: 0;
+              top: 46px;
+              width: 310px;
+              max-height: 380px;
+              overflow: auto;
+              padding: 8px;
+              z-index: 70;
+            "
+          >
+            <div id="notifList">
+              <small style="color: var(--muted); padding: 8px; display: block"
+                >No notifications yet.</small
+              >
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme()">
+          <i class="fa-solid fa-moon" id="themeIc"></i></button
+        ><button class="btn btn-g btn-sm" data-view="profile">
+          <i class="fa-regular fa-user"></i> <span id="tName"></span></button
+        ><button class="btn btn-g btn-sm" onclick="Auth.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </header>
+
+      <main class="content">
+        <!-- ================= HOME / LANDING ================= -->
+        <section class="view" id="view-dashboard">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              flex-wrap: wrap;
+            "
+          >
+            <div>
+              <h2 style="font-size: 22px">
+                <span id="greet"></span>, <span id="gName"></span> 👋
+              </h2>
+              <p class="sub" style="color: var(--muted)">
+                Your lectures, summaries and study progress in one place.
+              </p>
+            </div>
+            <div style="margin-left: auto; display: flex; gap: 9px">
+              <button class="btn btn-g" data-view="assistant">
+                <i class="fa-solid fa-magnifying-glass"></i> Ask AI</button
+              ><button class="btn btn-p" data-view="upload">
+                <i class="fa-solid fa-plus"></i> New lecture
+              </button>
+            </div>
+          </div>
+          <div class="stats" style="margin-top: 18px">
+            <div class="stat">
+              <div class="ic"><i class="fa-solid fa-video"></i></div>
+              <div><b id="hsLectures">0</b><small>Lectures</small></div>
+            </div>
+            <div class="stat">
+              <div class="ic"><i class="fa-solid fa-circle-check"></i></div>
+              <div><b id="hsReady">0</b><small>Summaries ready</small></div>
+            </div>
+            <div class="stat">
+              <div class="ic"><i class="fa-solid fa-hourglass-half"></i></div>
+              <div>
+                <b id="hsHours">0 h</b><small>Total lecture time</small>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="ic"><i class="fa-solid fa-gears"></i></div>
+              <div><b id="hsBusy">0</b><small>Processing now</small></div>
+            </div>
+          </div>
+          <div class="card" id="homeContinue" style="margin-top: 16px"></div>
+          <div class="dash-grid">
+            <div class="card">
+              <h3>
+                <i class="fa-solid fa-gears" style="color: var(--primary)"></i>
+                Processing pipeline
+              </h3>
+              <div id="homeJobs">
+                <small style="color: var(--muted)">Loading…</small>
+              </div>
+            </div>
+            <div class="card">
+              <h3>
+                <i
+                  class="fa-solid fa-file-lines"
+                  style="color: var(--primary)"
+                ></i>
+                Recent summaries
+              </h3>
+              <div id="homeSums">
+                <small style="color: var(--muted)">Loading…</small>
+              </div>
+            </div>
+          </div>
+          <div class="qa-grid">
+            <button class="qa" data-view="upload">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>Summarize</button
+            ><button class="qa" data-view="quiz">
+              <i class="fa-solid fa-bolt"></i>Generate quiz</button
+            ><button class="qa" data-view="assistant">
+              <i class="fa-solid fa-bookmark"></i>My notes</button
+            ><button class="qa" data-view="library">
+              <i class="fa-solid fa-layer-group"></i>My library
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= VIDEO SUMMARIZATION ================= -->
+        <section class="view" id="view-upload">
+          <div
+            id="summarizationDisabledNotice"
+            class="hidden note"
+            style="
+              background: #fef2f2;
+              border: 1px solid #fca5a5;
+              color: #991b1b;
+              margin-bottom: 14px;
+            "
+          >
+            <i class="fa-solid fa-ban"></i>
+            <span
+              >Video summarization is switched off by the administrator right
+              now.</span
+            >
+          </div>
+          <div class="grid up-grid">
+            <div class="card up-card">
+              <h3 class="up-h"><span class="chip acc">1</span> Lecture video</h3>
+              <div class="up-src">
+              <div id="drop" class="up-drop" onclick="$('fileInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <div><b>Upload a new video</b><small>MP4 / MKV / WEBM / MOV · up to 10 min</small></div>
+                <input
+                  type="file"
+                  id="fileInput"
+                  accept="video/*,.mkv"
+                  class="hidden"
+                  onchange="
+                    pickFile(this.files[0]);
+                    this.value = '';
+                  "
+                />
+              </div>
+              <div id="fileRow" class="hidden" style="margin-top: 12px">
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <i class="fa-solid fa-film"></i><b id="fileName"></b
+                  ><small id="fileMeta" style="color: var(--muted)"></small>
+                  <button
+                    class="btn btn-g btn-sm"
+                    id="upClear"
+                    onclick="clearFile()"
+                    style="margin-left: auto"
+                  >
+                    Remove
+                  </button>
+                  <button
+                    class="btn btn-g btn-sm hidden"
+                    id="upCancel"
+                    onclick="cancelUpload()"
+                    style="margin-left: auto"
+                  >
+                    Cancel upload
+                  </button>
+                </div>
+                <label class="fl" style="margin-top: 8px">Title</label>
+                <input
+                  type="text"
+                  id="upTitle"
+                  placeholder="Lecture title"
+                  style="width: 100%"
+                />
+              </div>
+              <div class="up-lib">
+                <label class="fl">…or one from your library</label>
+                <select id="lectureSelect"></select>
+              </div>
+              </div>
+
+              <h3 class="up-h"><span class="chip acc">2</span> Summary type</h3>
+              <input type="hidden" id="upCfg" value="E3" /><input
+                type="hidden"
+                id="upMode"
+                value="recorded"
+              />
+              <div id="cfgCards" class="up-cfg">
+                <button type="button" class="cfgcard" data-cfg="E1">
+                  <b>Speech only</b> <span class="chip ok">fastest</span
+                  ><small>Only what the teacher says.</small>
+                </button>
+                <button type="button" class="cfgcard" data-cfg="E2">
+                  <b>Slides / board only</b
+                  ><small>Only slide / board text.</small>
+                </button>
+                <button type="button" class="cfgcard on" data-cfg="E3">
+                  <b>Speech + slides</b> <span class="chip acc">best</span
+                  ><small>Each slide with what was said.</small>
+                </button>
+              </div>
+              <div class="up-opts">
+                <div>
+                  <label class="fl">Length</label>
+                  <select id="upLvl">
+                    <option value="quick">Short — key points only</option>
+                    <option value="short" selected>Standard</option>
+                    <option value="detailed">Detailed</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="fl">Summary language</label>
+                  <select id="upLang">
+                    <option value="banglish" selected>
+                      Banglish — Bangla + English terms
+                    </option>
+                    <option value="bangla">Bangla</option>
+                    <option value="roman">Banglish in English letters</option>
+                    <option value="english">English</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="fl">Subject</label>
+                  <select id="upSub">
+                    <option value="cse">CSE</option>
+                    <option value="math">Math</option>
+                    <option value="phy">Physics</option>
+                    <option value="ict">ICT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="up-checks">
+                <label title="Tick this after changing the OCR engine"><input type="checkbox" id="upFreshOcr" /> Read slide text again</label>
+                <label title="Tick this if the earlier transcript was poor (slower)"><input type="checkbox" id="upFresh" /> Transcribe speech again</label>
+              </div>
+              <button
+                class="btn btn-p up-start"
+                id="btnRunSummarization"
+                onclick="startAll()"
+              >
+                <i class="fa-solid fa-play"></i> Start summarizing
+              </button>
+              <span id="upBtn" hidden></span
+              ><button id="btnSimulateLive" hidden></button>
+              <p class="up-how">Choose video → Select type → Start → Saved in <b>My Library</b></p>
+              <p class="sub up-foot">
+                Class happening right now? Use
+                <a href="#/live" data-view="live">Live Lecture</a>.
+              </p>
+            </div>
+
+            <div class="up-right">
+              <div class="card" id="procCard">
+                <h3>
+                  <i
+                    class="fa-solid fa-diagram-project"
+                    style="color: var(--primary)"
+                  ></i>
+                  Progress
+                  <span class="chip" id="procPct" style="margin-left: auto"
+                    >Not started</span
+                  >
+                </h3>
+                <div class="pbar" style="margin: 12px 0 10px; height: 9px">
+                  <div id="procFill" style="width: 0%"></div>
+                </div>
+                <div
+                  id="nowLine"
+                  style="
+                    font-size: 13.5px;
+                    margin-bottom: 10px;
+                    color: var(--muted);
+                  "
+                >
+                  Nothing is running. Choose a video and press Start.
+                </div>
+                <div
+                  id="jobCtl"
+                  class="hidden"
+                  style="display: flex; gap: 8px; margin-bottom: 10px"
+                >
+                  <button
+                    class="btn btn-g btn-sm"
+                    id="btnPause"
+                    onclick="pauseResume()"
+                  >
+                    <i class="fa-solid fa-pause"></i> Pause
+                  </button>
+                  <button
+                    class="btn btn-g btn-sm"
+                    onclick="stopJob()"
+                    style="color: #b91c1c"
+                  >
+                    <i class="fa-solid fa-stop"></i> Stop
+                  </button>
+                </div>
+                <div
+                  id="liveOut"
+                  class="hidden"
+                  style="
+                    background: var(--card);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 12px;
+                    margin-bottom: 12px;
+                    max-height: 210px;
+                    overflow: auto;
+                  "
+                >
+                  <b style="font-size: 12.5px"
+                    ><i
+                      class="fa-solid fa-bolt"
+                      style="color: var(--primary)"
+                    ></i>
+                    Summary so far</b
+                  >
+                  <div
+                    id="liveOutText"
+                    class="bn"
+                    style="
+                      font-size: 13px;
+                      margin-top: 6px;
+                      white-space: pre-wrap;
+                    "
+                  ></div>
+                </div>
+                <details>
+                  <summary
+                    style="
+                      cursor: pointer;
+                      font-size: 13px;
+                      color: var(--muted);
+                    "
+                  >
+                    Show the steps
+                  </summary>
+                  <div
+                    class="stage-list"
+                    id="stageList"
+                    style="margin-top: 8px"
+                  ></div>
+                  <div class="console" id="procLog"><div>Waiting…</div></div>
+                </details>
+                <div
+                  id="savedBox"
+                  class="hidden"
+                  style="
+                    margin-top: 14px;
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <button class="btn btn-p" onclick="openVideo(MY_VIDEOS[0])">
+                    <i class="fa-solid fa-play"></i> Play now
+                  </button>
+                  <button class="btn btn-g" data-view="library">
+                    <i class="fa-solid fa-layer-group"></i> My Library
+                  </button>
+                </div>
+                <div
+                  id="doneBox"
+                  class="hidden"
+                  style="
+                    margin-top: 14px;
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <button
+                    class="btn btn-p"
+                    id="btnOpenWorkspace"
+                    data-view="lecture"
+                  >
+                    <i class="fa-solid fa-book-open"></i> Open the summary
+                  </button>
+                  <button class="btn btn-g" data-view="quiz">
+                    <i class="fa-solid fa-bolt"></i> Make a quiz
+                  </button>
+                  <button class="btn btn-g" data-view="library">
+                    <i class="fa-solid fa-layer-group"></i> My Library
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= LECTURE WORKSPACE ================= -->
+        <section class="view embedview" id="view-lecture">
+          <iframe
+            class="embedframe"
+            data-embed="/studio?embed=1#workspace"
+            title="lecture"
+          ></iframe>
+          <div class="legacy-demo" hidden>
+            <div class="lect-head">
+              <div>
+                <h2>Lecture 07 — CPU Scheduling</h2>
+                <p class="sub" style="color: var(--muted)">
+                  CSE 3203 · Operating Systems · Dr. Md. Abdul Awal · Duration
+                  10:00
+                </p>
+              </div>
+              <div
+                style="
+                  margin-left: auto;
+                  display: flex;
+                  gap: 9px;
+                  align-items: center;
+                  flex-wrap: wrap;
+                "
+              >
+                <span class="chip on" id="cfgChip"
+                  ><i class="fa-solid fa-flask"></i> E2 · Audio + OCR</span
+                >
+                <span class="chip acc" id="latChip"
+                  ><i class="fa-solid fa-gauge-high"></i> latency 2.4s</span
+                >
+                <span class="chip ok mono">WER 14.2% · CER 6.8%</span>
+                <span class="chip warn mono"
+                  >ROUGE-L 0.41 · BERTScore 0.83</span
+                >
+              </div>
+            </div>
+            <div class="lect-grid">
+              <div>
+                <div class="player">
+                  <div class="screen" id="screen">
+                    <video
+                      id="inlineVidEl"
+                      controls
+                      preload="metadata"
+                      playsinline
+                    ></video>
+                    <span class="mode" id="modeBadge">▶ Recorded</span>
+                    <span class="conf" id="confBadge">OCR 97%</span>
+                    <div id="slTitle" class="sl-t">
+                      Operating Systems — Lecture 07
+                    </div>
+                    <div class="sl-l" id="slLines"></div>
+                    <div class="lect-ava">DA</div>
+                    <div class="e1-overlay hidden" id="e1Ov">
+                      <i
+                        class="fa-solid fa-eye-slash"
+                        style="font-size: 26px"
+                      ></i
+                      ><span
+                        >Visual branch disabled —
+                        <b>E1 audio-only baseline</b></span
+                      >
+                    </div>
+                  </div>
+                  <div class="ctrl" id="playerCtrl">
+                    <button class="playbtn" id="playBtn" onclick="togglePlay()">
+                      <i class="fa-solid fa-play" id="playIc"></i>
+                    </button>
+                    <span class="time" id="vidTime">00:00</span>
+                    <div id="vidBar">
+                      <div id="vidFill"></div>
+                      <div
+                        class="tl-marks"
+                        id="tlMarks"
+                        style="
+                          left: 0;
+                          right: 0;
+                          position: absolute;
+                          top: 0;
+                          height: 7px;
+                        "
+                      ></div>
+                    </div>
+                    <span class="time" id="vidDur">10:00</span>
+                    <select
+                      id="speedSel"
+                      style="width: 66px; padding: 5px 7px; font-size: 11.5px"
+                      onchange="sim.speed = +this.value"
+                    >
+                      <option value="1">1×</option>
+                      <option value="2">2×</option>
+                      <option value="4" selected>4×</option>
+                      <option value="8">8×</option>
+                    </select>
+                    <button onclick="addBookmark()" title="Bookmark here">
+                      <i class="fa-solid fa-bookmark"></i>
+                    </button>
+                    <button
+                      onclick="go('assistant')"
+                      title="Ask AI about this moment"
+                    >
+                      <i class="fa-solid fa-comment-dots"></i>
+                    </button>
+                    <button
+                      onclick="go('quiz')"
+                      title="Generate quiz from this section"
+                    >
+                      <i class="fa-solid fa-bolt"></i>
+                    </button>
+                    <button
+                      id="closeInlineBtn"
+                      onclick="closeVideo()"
+                      title="Stop video &amp; return to lecture view"
+                      style="margin-left: auto"
+                    >
+                      <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="card" style="margin-top: 14px; padding: 15px">
+                  <h3 style="font-size: 13px">
+                    <i
+                      class="fa-solid fa-list-check"
+                      style="color: var(--primary)"
+                    ></i>
+                    Chapters
+                    <span class="chip" style="margin-left: auto"
+                      >auto-generated</span
+                    >
+                  </h3>
+                  <div
+                    class="chapters"
+                    style="margin-top: 9px"
+                    id="chapRow"
+                  ></div>
+                  <h3 style="font-size: 13px; margin-top: 13px">
+                    <i
+                      class="fa-solid fa-tags"
+                      style="color: var(--primary)"
+                    ></i>
+                    Key Topics
+                    <span class="chip warn" style="margin-left: auto"
+                      >⚡ exam-important</span
+                    >
+                  </h3>
+                  <div class="topics" id="topicRow"></div>
+                </div>
+                <div
+                  class="card"
+                  style="
+                    margin-top: 14px;
+                    padding: 15px;
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                    align-items: center;
+                  "
+                >
+                  <b style="font-size: 13px"
+                    ><i
+                      class="fa-solid fa-file-export"
+                      style="color: var(--primary)"
+                    ></i>
+                    Export summary &amp; transcript:</b
+                  >
+                  <button class="btn btn-g btn-sm" onclick="exportSum('txt')">
+                    <i class="fa-solid fa-file-lines"></i> TXT
+                  </button>
+                  <button class="btn btn-g btn-sm" onclick="exportSum('doc')">
+                    <i class="fa-solid fa-file-word"></i> DOCX
+                  </button>
+                  <button class="btn btn-g btn-sm" onclick="exportSum('pdf')">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                  </button>
+                  <button
+                    class="btn btn-a btn-sm"
+                    onclick="openMiss()"
+                    style="margin-left: auto"
+                  >
+                    <i class="fa-solid fa-clock-rotate-left"></i> What Did I
+                    Miss?
+                  </button>
+                </div>
+              </div>
+              <div class="card pane" style="padding: 0">
+                <div style="padding: 13px 16px 0">
+                  <div class="tabs" style="width: 100%">
+                    <button
+                      class="active"
+                      data-tab="transcript"
+                      style="flex: 1"
+                    >
+                      <i class="fa-solid fa-file-lines"></i> Transcript
+                    </button>
+                    <button data-tab="slide" style="flex: 1">
+                      <i class="fa-solid fa-chalkboard"></i> Slide / WB
+                    </button>
+                    <button data-tab="summary" style="flex: 1">
+                      <i class="fa-solid fa-brain"></i> Summary
+                    </button>
+                  </div>
+                </div>
+                <div class="pane-h" id="paneH">
+                  <b id="phTitle">Running Transcript — Bangla/Banglish</b>
+                  <div class="sp" id="phChips"></div>
+                </div>
+                <div class="pane-b" id="pane-transcript">
+                  <div id="transcriptList"></div>
+                </div>
+                <div class="pane-b hidden" id="pane-slide">
+                  <div class="slide-cur" id="slideCur">
+                    <span class="chip acc" id="scType"
+                      ><i class="fa-solid fa-chalkboard"></i> Slide</span
+                    >
+                    <h4 id="scTitle" style="margin-top: 9px">—</h4>
+                    <div id="scLines"></div>
+                    <div style="margin-top: 10px" class="sub mono" id="scMeta">
+                      OCR confidence —
+                    </div>
+                  </div>
+                  <h3 style="font-size: 12.5px; margin: 14px 0 4px">
+                    <i
+                      class="fa-solid fa-clock-rotate-left"
+                      style="color: var(--primary)"
+                    ></i>
+                    Extraction Log
+                  </h3>
+                  <div id="slideLog">
+                    <div class="ocrlog">
+                      <i class="fa-solid fa-circle-info"></i> Waiting for
+                      playback…
+                    </div>
+                  </div>
+                </div>
+                <div class="pane-b hidden" id="pane-summary">
+                  <div
+                    id="sumTabNotice"
+                    class="note hidden"
+                    style="
+                      border-color: #fca5a5;
+                      background: #fef2f2;
+                      color: #991b1b;
+                      margin-bottom: 12px;
+                    "
+                  >
+                    <i class="fa-solid fa-ban" style="color: #dc2626"></i>
+                    <span
+                      ><b>অ্যাডমিন নোটিশ:</b> শিক্ষার্থীদের জন্য ভিডিও
+                      সামারাইজেশন সুবিধা বর্তমানে বন্ধ রাখা হয়েছে।</span
+                    >
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      margin-bottom: 12px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <span class="chip ok" id="liveBadge"
+                      ><i class="fa-solid fa-tower-broadcast"></i> LIVE</span
+                    >
+                    <select
+                      id="lvlSel"
+                      style="width: auto; padding: 7px 10px; font-size: 12px"
+                      onchange="
+                        sim.level = this.value;
+                        renderSummary(true);
+                      "
+                    >
+                      <option value="quick">Quick</option>
+                      <option value="short" selected>Short</option>
+                      <option value="detailed">Detailed</option>
+                    </select>
+                  </div>
+                  <div id="sumDoc"></div>
+                  <div id="keyTerms" class="hidden"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 16px; padding: 14px">
+              <div class="ectrl" style="display: inline-flex">
+                <button data-cfg="E1" onclick="setCfg('E1')">
+                  E1 · Audio only
+                </button>
+                <button data-cfg="E2" class="active" onclick="setCfg('E2')">
+                  E2 · Audio + OCR
+                </button>
+                <button data-cfg="E3" onclick="setCfg('E3')">
+                  E3 · Full multimodal
+                </button>
+              </div>
+              <span
+                class="sub"
+                style="color: var(--muted); font-size: 12px; margin-left: 12px"
+                >Configuration পাল্টালে summary-র মানের পার্থক্য সরাসরি দেখা
+                যাবে — E1-এ স্লাইডের algorithm-গুলোর নাম summary-তে আসে না
+                (Figure 1/3)।</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= LIBRARY ================= -->
+        <section class="view" id="view-library">
+          <div
+            style="
+              display: flex;
+              gap: 12px;
+              align-items: center;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <h2 style="font-size: 19px">My Library</h2>
+            <div class="tabs" id="libTabs" style="margin-left: 6px">
+              <button class="active" data-s="all">All</button
+              ><button data-s="cse">CSE</button
+              ><button data-s="math">Math</button
+              ><button data-s="phy">Physics</button
+              ><button data-s="ict">ICT</button>
+            </div>
+            <input
+              type="text"
+              placeholder="Filter by title…"
+              id="libQ"
+              style="margin-left: auto; max-width: 240px"
+              oninput="renderLib()"
+            />
+          </div>
+          <div
+            class="grid"
+            style="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr))"
+            id="libGrid"
+          ></div>
+        </section>
+
+        <!-- ================= SEARCH & AI ================= -->
+        <section class="view embedview" id="view-assistant">
+          <iframe
+            class="embedframe"
+            data-embed="/learn?embed=1&tab=lectures"
+            title="assistant"
+          ></iframe>
+          <div class="legacy-demo" hidden>
+            <div class="search-grid">
+              <div>
+                <div class="card" style="padding: 16px">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      flex-wrap: wrap;
+                      align-items: center;
+                    "
+                  >
+                    <input
+                      type="text"
+                      id="searchIn"
+                      placeholder="Search inside lectures… e.g. fcfs, turnaround, quantum"
+                      style="flex: 1; min-width: 200px"
+                      oninput="renderSearch()"
+                    />
+                    <select style="width: auto" id="scopeSel">
+                      <option>This lecture</option>
+                      <option>All lectures</option>
+                      <option>My library</option>
+                    </select>
+                  </div>
+                  <div class="sugg" style="margin-top: 11px">
+                    <button
+                      onclick="
+                        document.getElementById('searchIn').value = 'fcfs';
+                        renderSearch();
+                      "
+                    >
+                      fcfs
+                    </button>
+                    <button
+                      onclick="
+                        document.getElementById('searchIn').value =
+                          'turnaround';
+                        renderSearch();
+                      "
+                    >
+                      turnaround
+                    </button>
+                    <button
+                      onclick="
+                        document.getElementById('searchIn').value = 'gantt';
+                        renderSearch();
+                      "
+                    >
+                      gantt
+                    </button>
+                    <button
+                      onclick="
+                        document.getElementById('searchIn').value =
+                          'starvation';
+                        renderSearch();
+                      "
+                    >
+                      starvation
+                    </button>
+                  </div>
+                </div>
+                <div style="margin-top: 14px" id="searchRes"></div>
+              </div>
+              <div class="card chatbox">
+                <h3>
+                  <i
+                    class="fa-solid fa-robot"
+                    style="color: var(--primary)"
+                  ></i>
+                  Ask LectureLens
+                  <span class="chip acc" style="margin-left: auto"
+                    >context-aware · L07</span
+                  >
+                </h3>
+                <div class="chat-b" id="chatB">
+                  <div class="msg ai bn">
+                    স্বাগতম! 👋 এই লেকচার সম্পর্কে যেকোনো প্রশ্ন করুন — উত্তরের
+                    সাথে timestamp citation পাবেন।
+                  </div>
+                </div>
+                <div class="sugg">
+                  <button onclick="ask('kon algorithm optimal?')">
+                    কোনটা optimal?
+                  </button>
+                  <button onclick="ask('turnaround formula ki?')">
+                    Turnaround formula?
+                  </button>
+                  <button onclick="ask('convoy effect ki?')">
+                    Convoy effect?
+                  </button>
+                  <button onclick="ask('round robin quantum?')">
+                    RR quantum?
+                  </button>
+                </div>
+                <div class="chat-in">
+                  <input
+                    type="text"
+                    id="chatIn"
+                    placeholder="প্রশ্ন লিখুন (Bangla/English)…"
+                    onkeydown="if (event.key === 'Enter') ask();"
+                  />
+                  <button class="btn btn-p" onclick="ask()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= QUIZ & FLASHCARDS ================= -->
+        <section class="view" id="view-quiz">
+          <div
+            style="
+              display: flex;
+              gap: 12px;
+              align-items: center;
+              flex-wrap: wrap;
+              margin-bottom: 16px;
+            "
+          >
+            <h2 style="font-size: 19px">Quiz &amp; Flashcards</h2>
+            <select
+              id="qzLecture"
+              style="width: auto; max-width: 320px"
+              aria-label="Lecture"
+              onchange="onQzLectureChange()"
+            ></select>
+            <select
+              id="qzCount"
+              style="width: auto"
+              aria-label="Number of questions"
+            >
+              <option value="5">5 questions</option>
+              <option value="10">10 questions</option>
+              <option value="15">15 questions</option>
+            </select>
+            <div style="margin-left: auto; display: flex; gap: 8px">
+              <button class="btn btn-g btn-sm" onclick="exportDeck()">
+                <i class="fa-solid fa-download"></i> Export flashcards (CSV)
+              </button>
+              <button
+                class="btn btn-p btn-sm"
+                id="qzGen"
+                onclick="generateQuiz()"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate quiz
+              </button>
+            </div>
+          </div>
+          <div class="tabs" style="margin-bottom: 16px">
+            <button class="active" data-q="qz">MCQ Quiz</button
+            ><button data-q="fc">Flashcards</button
+            ><button data-q="tn">Topic Notes</button>
+          </div>
+          <div id="qz">
+            <div id="quizWrap">
+              <p class="sub" style="color: var(--muted)">
+                Lecture বেছে "Generate quiz" চাপো। প্রশ্ন এই lecture-এর
+                transcript থেকে তৈরি হবে।
+              </p>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center">
+              <button class="btn btn-p" onclick="gradeQuiz()">
+                <i class="fa-solid fa-check"></i> Check Answers
+              </button>
+              <span class="chip" id="scoreChip">Score: —</span>
+            </div>
+          </div>
+          <div id="fc" class="hidden">
+            <div class="flipwrap">
+              <div
+                class="flash"
+                id="flash"
+                onclick="this.classList.toggle('flip')"
+              >
+                <div class="flash-in">
+                  <div class="fface front" id="fcF">…</div>
+                  <div class="fface back bn" id="fcB">…</div>
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                margin-top: 14px;
+              "
+            >
+              <button class="btn btn-g" onclick="fcNav(-1)">
+                <i class="fa-solid fa-arrow-left"></i> Prev
+              </button>
+              <span class="chip" id="fcN">1 / 5</span>
+              <button class="btn btn-g" onclick="fcNav(1)">
+                Next <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <p
+              class="sub"
+              style="text-align: center; color: var(--muted); margin-top: 10px"
+            >
+              Click the card to flip
+            </p>
+          </div>
+          <div id="tn" class="hidden card">
+            <h3>
+              <i
+                class="fa-solid fa-note-sticky"
+                style="color: var(--primary)"
+              ></i>
+              <span id="tnTitle">Topic-wise Notes</span>
+              <span class="chip" style="margin-left: auto"
+                >from the lecture summary</span
+              >
+            </h3>
+            <div
+              style="margin-top: 12px; font-size: 13.6px"
+              class="bn"
+              id="tnWrap"
+            >
+              <p class="sub" style="color: var(--muted)">
+                Lecture বাছলে এখানে summary থেকে topic-wise notes আসবে।
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= NOTES ================= -->
+        <section class="view" id="view-notes" hidden>
+          <div class="dash-grid">
+            <div class="card">
+              <h3>
+                <i
+                  class="fa-solid fa-pen-to-square"
+                  style="color: var(--primary)"
+                ></i>
+                New Personal Note
+              </h3>
+              <p class="sub">
+                Note টি current timestamp-এর সাথে link হবে (Lecture 07 ·
+                <span class="mono" id="noteT">00:00</span>)।
+              </p>
+              <textarea
+                id="noteTxt"
+                rows="3"
+                style="margin: 10px 0"
+                placeholder="e.g. Ei portion ta exam er jonno dekhe nite hobe…"
+              ></textarea>
+              <div style="display: flex; gap: 9px; flex-wrap: wrap">
+                <select id="noteTag" style="width: auto">
+                  <option>📌 General</option>
+                  <option>⚡ Exam important</option>
+                  <option>😵 Confused</option>
+                  <option>⭐ Highlight</option>
+                </select>
+                <button class="btn btn-p" onclick="saveNote()">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Note
+                </button>
+              </div>
+              <h3 style="margin-top: 20px">
+                <i
+                  class="fa-solid fa-bookmark"
+                  style="color: var(--primary)"
+                ></i>
+                Saved Notes &amp; Bookmarks
+              </h3>
+              <div id="noteList" style="margin-top: 10px"></div>
+            </div>
+            <div class="card">
+              <h3>
+                <i class="fa-solid fa-flag" style="color: var(--primary)"></i>
+                Saved Lecture Sections
+              </h3>
+              <div class="sumline">
+                <span class="t">01:28</span
+                ><span
+                  ><b>Gantt chart worked example</b><br /><small
+                    style="color: var(--muted)"
+                    >Whiteboard segment — avg wait 17 ms calculation</small
+                  ></span
+                >
+              </div>
+              <div class="sumline">
+                <span class="t">03:58</span
+                ><span
+                  ><b>Formulas slide</b><br /><small style="color: var(--muted)"
+                    >TAT &amp; WT — exam-important</small
+                  ></span
+                >
+              </div>
+              <h3 style="margin-top: 18px">
+                <i class="fa-solid fa-users" style="color: var(--primary)"></i>
+                Shared Notes
+                <span class="chip" style="margin-left: auto"
+                  >collab · future scope</span
+                >
+              </h3>
+              <div class="sumline">
+                <span class="t">02:20</span
+                ><span
+                  ><b>Allfi:</b>
+                  <span class="bn"
+                    >"SJF-এর prediction অংশটা আবার শুনব"</span
+                  ></span
+                >
+              </div>
+              <div class="sumline" style="border: none">
+                <span class="t">03:40</span
+                ><span
+                  ><b>Rafi:</b>
+                  <span class="bn"
+                    >"Quantum = 4 ms ধরে হিসাব করতে বলেছেন"</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ANALYTICS ================= -->
+        <section class="view embedview" id="view-analytics">
+          <iframe
+            class="embedframe"
+            data-embed="/learn?embed=1&tab=analytics"
+            title="analytics"
+          ></iframe>
+          <div class="legacy-demo" hidden>
+            <div class="stats">
+              <div class="stat">
+                <div class="ic"><i class="fa-solid fa-clock"></i></div>
+                <div><b>6h 12m</b><small>Total watch time (7d)</small></div>
+              </div>
+              <div class="stat">
+                <div class="ic"><i class="fa-solid fa-check-double"></i></div>
+                <div><b>8 / 12</b><small>Lectures completed</small></div>
+              </div>
+              <div class="stat">
+                <div class="ic"><i class="fa-solid fa-bullseye"></i></div>
+                <div><b>82%</b><small>Quiz accuracy</small></div>
+              </div>
+              <div class="stat">
+                <div class="ic"><i class="fa-solid fa-brain"></i></div>
+                <div><b>96</b><small>Summaries read</small></div>
+              </div>
+            </div>
+            <div class="dash-grid" style="margin-top: 16px">
+              <div class="card">
+                <h3>
+                  <i
+                    class="fa-solid fa-chart-column"
+                    style="color: var(--primary)"
+                  ></i>
+                  Study Minutes — Last 7 Days
+                </h3>
+                <div
+                  style="
+                    display: flex;
+                    gap: 8px;
+                    margin-top: 18px;
+                    align-items: flex-end;
+                  "
+                  id="barChart"
+                ></div>
+              </div>
+              <div class="card">
+                <h3>
+                  <i
+                    class="fa-solid fa-chart-pie"
+                    style="color: var(--primary)"
+                  ></i>
+                  Subject Distribution
+                </h3>
+                <div
+                  style="
+                    display: flex;
+                    gap: 22px;
+                    align-items: center;
+                    margin-top: 16px;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <svg
+                    width="150"
+                    height="150"
+                    viewBox="0 0 42 42"
+                    id="donut"
+                  ></svg>
+                  <div class="legend">
+                    <div><i style="background: #0d9488"></i>CSE — 62%</div>
+                    <div>
+                      <i style="background: #5b6cf0"></i>Mathematics — 22%
+                    </div>
+                    <div><i style="background: #f59e0b"></i>Physics — 10%</div>
+                    <div><i style="background: #e11d48"></i>ICT — 6%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="dash-grid">
+              <div class="card">
+                <h3>
+                  <i
+                    class="fa-solid fa-fire-flame-curved"
+                    style="color: var(--primary)"
+                  ></i>
+                  Activity Streak (28 days)
+                </h3>
+                <div class="streak" style="margin-top: 14px" id="streak"></div>
+                <p class="sub" style="color: var(--muted); margin-top: 10px">
+                  🔥 7-day streak · best: 9 days
+                </p>
+              </div>
+              <div class="card">
+                <h3>
+                  <i
+                    class="fa-solid fa-chart-simple"
+                    style="color: var(--primary)"
+                  ></i>
+                  Lecture Engagement
+                </h3>
+                <div id="engage" style="margin-top: 12px"></div>
+                <p class="sub" style="color: var(--muted); margin-top: 8px">
+                  Instructor-level content engagement indicators (extended
+                  feature preview).
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= EMBEDDED PIPELINE VIEWS (one app, no separate Studio page) ================= -->
+        <section class="view embedview" id="view-live">
+          <iframe
+            class="embedframe"
+            data-embed="/studio?embed=1#live"
+            title="live"
+          ></iframe>
+        </section>
+        <section class="view embedview" id="view-rerun">
+          <iframe
+            class="embedframe"
+            data-embed="/studio?embed=1#process"
+            title="rerun"
+          ></iframe>
+        </section>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="view" id="view-profile">
+          <div class="dash-grid">
+            <div class="card">
+              <h3>
+                <i class="fa-solid fa-user" style="color: var(--primary)"></i>
+                Student profile
+              </h3>
+              <div
+                class="grid"
+                style="grid-template-columns: 1fr 1fr; margin-top: 12px"
+              >
+                <div>
+                  <label class="fl" for="pfName">Full name</label
+                  ><input type="text" id="pfName" />
+                </div>
+                <div>
+                  <label class="fl" for="pfMail">Email</label
+                  ><input type="email" id="pfMail" readonly />
+                </div>
+                <div>
+                  <label class="fl" for="pfDept">Department</label
+                  ><input
+                    type="text"
+                    id="pfDept"
+                    placeholder="e.g. CSE, KUET"
+                  />
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  gap: 9px;
+                  margin-top: 14px;
+                  flex-wrap: wrap;
+                "
+              >
+                <button class="btn btn-p" onclick="saveProfile()">
+                  Save profile</button
+                ><button class="btn btn-d" onclick="Auth.logout()">
+                  <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>
+                <i
+                  class="fa-solid fa-sliders"
+                  style="color: var(--primary)"
+                ></i>
+                Preferences
+              </h3>
+              <div class="model-row">
+                <div>
+                  <b>Default summary level</b
+                  ><small>Used for new lectures</small>
+                </div>
+                <select id="pfLvl" style="width: auto">
+                  <option value="quick">Quick</option>
+                  <option value="short">Short</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </div>
+              <div class="model-row">
+                <div><b>Language</b><small>Interface language</small></div>
+                <select id="pfLang" style="width: auto">
+                  <option value="en">English</option>
+                  <option value="bn">বাংলা</option>
+                </select>
+              </div>
+              <div class="model-row">
+                <div><b>Theme</b><small>Light or dark</small></div>
+                <button class="btn btn-g btn-sm" onclick="toggleTheme()">
+                  Toggle theme
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <div class="modal-bg" id="vidModal">
+      <div class="modal vid-modal">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+          "
+        >
+          <h3
+            style="
+              font-size: 16px;
+              min-width: 0;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            "
+            id="vidTitle"
+          ></h3>
+          <button
+            class="icon-btn"
+            style="margin-left: auto"
+            onclick="closeVideo()"
+            title="Close"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <video id="vidEl" controls preload="metadata" playsinline></video>
+      </div>
+    </div>
+    <div class="modal-bg" id="missModal">
+      <div class="modal">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <h3 style="font-size: 17px">
+            <i
+              class="fa-solid fa-clock-rotate-left"
+              style="color: var(--accent)"
+            ></i>
+            What Did I Miss?
+          </h3>
+          <button
+            class="icon-btn"
+            style="margin-left: auto"
+            onclick="closeMiss()"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="sub" style="color: var(--muted); margin: 6px 0 14px">
+          Catch-up summary for <b class="mono" id="missRange">—</b> — generated
+          from speech + slide text.
+        </p>
+        <div class="sum-item">
+          <span class="st">AI CATCH-UP</span>
+          <p class="bn" id="missBn"></p>
+        </div>
+        <div id="missList"></div>
+        <div style="display: flex; gap: 10px; margin-top: 16px">
+          <button class="btn btn-p" id="missJump">
+            <i class="fa-solid fa-play"></i> Jump to <span id="missT"></span>
+          </button>
+          <button class="btn btn-g" onclick="closeMiss()">
+            Continue watching from here
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <script>
+      /* ============================================================
+   LectureLens — frontend demo (all data mocked in-browser)
+   ============================================================ */
+      const $ = (id) => document.getElementById(id);
+      const fmt = (s) => {
+        s = Math.max(0, Math.floor(s));
+        return (
+          String(Math.floor(s / 60)).padStart(2, "0") +
+          ":" +
+          String(s % 60).padStart(2, "0")
+        );
+      };
+      function toast(m, ic = "fa-circle-check") {
+        const t = document.createElement("div");
+        t.className = "toast";
+        t.innerHTML = `<i class="fa-solid ${ic}"></i>${m}`;
+        $("toasts").appendChild(t);
+        setTimeout(() => t.remove(), 2800);
+      }
+      function toggleTheme() {
+        const h = document.documentElement;
+        h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.ll_theme = h.dataset.theme;
+        } catch (e) {}
+        $("themeIc").className =
+          "fa-solid " + (h.dataset.theme === "dark" ? "fa-sun" : "fa-moon");
+      }
+
+      /* ---------- navigation ---------- */
+      const ROUTES = [
+        "dashboard",
+        "upload",
+        "lecture",
+        "library",
+        "assistant",
+        "quiz",
+        "notes",
+        "analytics",
+        "live",
+        "rerun",
+        "profile",
+      ];
+      const titles = {
+        dashboard: "Student Dashboard",
+        upload: "Upload & Processing",
+        lecture: "Lecture Workspace",
+        library: "My Library",
+        assistant: "Q&A, Notes & Search",
+        live: "Live Lecture",
+        rerun: "Re-run pipeline",
+        quiz: "Quiz & Flashcards",
+        notes: "Notes & Highlights",
+        analytics: "Progress",
+        profile: "Profile",
+      };
+      let libraryInitialized = false;
+      function loadEmbed(v, id) {
+        const f = document.querySelector("#view-" + v + " iframe.embedframe");
+        if (!f) return;
+        let url = f.dataset.embed;
+        if (v === "lecture" && id) url = "/studio?embed=1#workspace/" + id;
+        if (f.dataset.loaded !== url) {
+          f.src = url;
+          f.dataset.loaded = url;
+        }
+      }
+      function pauseHiddenMedia(active) {
+        document.querySelectorAll(".view").forEach((view) => {
+          if (view.id === "view-" + active) return;
+          view.querySelectorAll("video, audio").forEach((m) => m.pause());
+          const f = view.querySelector("iframe.embedframe");
+          try {
+            if (f && f.contentDocument) f.contentDocument.querySelectorAll("video, audio").forEach((m) => m.pause());
+          } catch (e) {}
+        });
+      }
+      function show(v, id) {
+        if (!ROUTES.includes(v)) v = "dashboard";
+        pauseHiddenMedia(v);
+        loadEmbed(v, id);
+        document
+          .querySelectorAll(".view")
+          .forEach((x) => x.classList.toggle("active", x.id === "view-" + v));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.toggle("active", n.dataset.view === v));
+        $("pageTitle").textContent = titles[v];
+        $("sidebar").classList.remove("open");
+        window.scrollTo({ top: 0 });
+        if (v === "library" && libraryInitialized) loadLibrary();
+      }
+      function go(v, id) {
+        const h = "#/" + v + (v === "lecture" && id ? "/" + id : "");
+        if (location.hash !== h) location.hash = h;
+        show(v, id);
+      }
+      addEventListener("hashchange", () =>
+        show(location.hash.split("/")[1], location.hash.split("/")[2]),
+      );
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-view]");
+        if (el) go(el.dataset.view);
+      });
+      show(
+        location.hash.split("/")[1] || "dashboard",
+        location.hash.split("/")[2],
+      );
+      /* tabs (generic) */
+      document.querySelectorAll("#extTabs button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll("#extTabs button")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            ["x1", "x2", "x3", "x4", "x5", "x6", "x7"].forEach((id) =>
+              $(id).classList.add("hidden"),
+            );
+            $(b.dataset.x).classList.remove("hidden");
+          }),
+      );
+      document.querySelectorAll("[data-q]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll("[data-q]")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            ["qz", "fc", "tn"].forEach((id) => $(id).classList.add("hidden"));
+            $(b.dataset.q).classList.remove("hidden");
+          }),
+      );
+      document.querySelectorAll("[data-a]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll("[data-a]")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            ["a1", "a2", "a3", "a4", "a5"].forEach((id) =>
+              $(id).classList.add("hidden"),
+            );
+            $(b.dataset.a).classList.remove("hidden");
+          }),
+      );
+      document.querySelectorAll("[data-tab]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll("[data-tab]")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            ["transcript", "slide", "summary"].forEach((id) =>
+              $("pane-" + id).classList.add("hidden"),
+            );
+            $("pane-" + b.dataset.tab).classList.remove("hidden");
+            $("phTitle").textContent = {
+              transcript: "Running Transcript — Bangla/Banglish",
+              slide: "Slide / Whiteboard Text — OCR",
+              summary: "Live Bangla Summary",
+            }[b.dataset.tab];
+            $("phChips").innerHTML = {
+              transcript: '<span class="chip mono">WER 14.2%</span>',
+              slide: '<span class="chip acc mono">PaddleOCR · ben+eng</span>',
+              summary:
+                '<span class="chip warn mono">ROUGE-L 0.41 · BERTScore 0.83</span>',
+            }[b.dataset.tab];
+          }),
+      );
+
+      /* ============================================================
+   LECTURE DATA (CPU Scheduling — matches thesis Figure 1/3)
+   ============================================================ */
+      const SEG = [
+        [
+          0,
+          "Assalamu alaikum sobaike. Ajker class e amra CPU Scheduling niye kotha bolbo — exam er jonno khub important topic.",
+        ],
+        [
+          18,
+          "Operating system e ekjon CPU thake, kintu ready queue te onek process wait korche. Kon process ke age CPU dibo — eta i scheduling.",
+        ],
+        [
+          35,
+          "Slide e dekhun — amra primarily tin ta algorithm cover korbo: FCFS, SJF, ar Round Robin.",
+        ],
+        [
+          52,
+          "FCFS er full form First Come First Serve. Je process age ashe, shei age CPU pabe. Simple, non-preemptive.",
+        ],
+        [
+          70,
+          "Kintu FCFS er ekta boro problem — Convoy Effect. Ekta boro process er pechone choto gulo process atke jay.",
+        ],
+        [
+          88,
+          "Ekhon whiteboard e ami ekta Gantt chart eko kore dekhachhi. P0 24 ms, tarpor P1 3 ms, tarpor P2 3 ms.",
+        ],
+        [
+          106,
+          "Ei example e average waiting time hoy 17 ms. FCFS te boro process age ashle ei number kharap hoye zay.",
+        ],
+        [
+          125,
+          "Next: SJF — Shortest Job First. Jeta sob theke kom burst time nibe, shei age run korbe.",
+        ],
+        [
+          143,
+          "SJF theoretically optimal — average waiting time sob theke minimum dey. Kintu burst time predict kora kothin.",
+        ],
+        [
+          160,
+          "Ekta important concept: Starvation. Kono process CPU na peye onnonto opekkha korte pare.",
+        ],
+        [
+          178,
+          "Starvation er solution holo Aging — process er priority somoyer sathe dhire dhire barai.",
+        ],
+        [
+          196,
+          "Ekhon ashlo Round Robin. Ekta time quantum thakbe — dhoren 4 ms. Prottek process quantum poriman CPU pabe, tarpor queue er sheshe chole jabe.",
+        ],
+        [
+          220,
+          "Quantum boro hole eta FCFS er moto hoye zabe. Quantum khub choto hole context switching er overhead bare zabe.",
+        ],
+        [
+          238,
+          "Sir, turnaround time ar waiting time er formula ki? — Bhalo prosno. Turnaround = Completion − Arrival. Waiting = Turnaround − Burst.",
+        ],
+        [
+          262,
+          "Ei formula gulo exam e direct ashte pare. Slides e comparison table diyechi.",
+        ],
+        [
+          280,
+          "FCFS simple kintu convoy, SJF optimal kintu starvation-prone, Round Robin fair kintu overhead — ei trade-off gulo mone rakhben.",
+        ],
+        [
+          300,
+          "Practice: nijera ekta Gantt chart eko kore average waiting time ber korun. Next class e solve korbo.",
+        ],
+      ];
+      const SLIDES = [
+        {
+          t: 0,
+          type: "slide",
+          title: "Operating Systems — Lecture 07",
+          lines: ["CPU Scheduling", "CSE 3203 · Dr. Md. Abdul Awal"],
+          ocr: 98,
+        },
+        {
+          t: 30,
+          type: "slide",
+          title: "CPU Scheduling",
+          lines: [
+            "1. FCFS (First Come First Serve)",
+            "2. SJF (Shortest Job First)",
+            "3. Round Robin (RR)",
+          ],
+          ocr: 97,
+        },
+        {
+          t: 85,
+          type: "whiteboard",
+          title: "Whiteboard — Gantt Chart",
+          lines: [
+            "P0: 24 ms │ P1: 3 ms │ P2: 3 ms",
+            "Average waiting time = 17 ms",
+          ],
+          ocr: 91,
+        },
+        {
+          t: 120,
+          type: "slide",
+          title: "SJF",
+          lines: [
+            "Optimal → minimum avg waiting time",
+            "Problem: burst time prediction",
+            "Starvation risk",
+          ],
+          ocr: 96,
+        },
+        {
+          t: 170,
+          type: "slide",
+          title: "Starvation & Aging",
+          lines: [
+            "Starvation: process never gets CPU",
+            "Aging: gradually increase priority",
+          ],
+          ocr: 95,
+        },
+        {
+          t: 193,
+          type: "slide",
+          title: "Round Robin",
+          lines: [
+            "Time quantum q = 4 ms",
+            "q too large → behaves like FCFS",
+            "q too small → switching overhead",
+          ],
+          ocr: 96,
+        },
+        {
+          t: 255,
+          type: "slide",
+          title: "Formulas ⚡",
+          lines: [
+            "Turnaround Time = Completion − Arrival",
+            "Waiting Time = Turnaround − Burst",
+          ],
+          ocr: 99,
+        },
+        {
+          t: 278,
+          type: "slide",
+          title: "Comparison",
+          lines: [
+            "FCFS: simple, convoy effect",
+            "SJF: optimal, starvation",
+            "RR: fair, overhead",
+          ],
+          ocr: 94,
+        },
+      ];
+      const SUM2 = [
+        [
+          60,
+          "লেকচারের শুরুতে CPU Scheduling পরিচিতি দেওয়া হয়েছে। স্লাইড অনুযায়ী তিনটি অ্যালগরিদম আলোচনা করা হবে — FCFS, SJF এবং Round Robin।",
+        ],
+        [
+          112,
+          "FCFS (First Come First Serve) ব্যাখ্যা করা হয়েছে: যে প্রসেস আগে আসে সে আগে CPU পায়। এর প্রধান সমস্যা Convoy Effect।",
+        ],
+        [
+          140,
+          "হোয়াইটবোর্ডে Gantt chart এঁকে দেখানো হয়েছে: P0 (24 ms) → P1 (3 ms) → P2 (3 ms) — গড় waiting time 17 ms।",
+        ],
+        [
+          170,
+          "SJF (Shortest Job First) তাত্ত্বিকভাবে optimal — গড় waiting time সবচেয়ে কম, কিন্তু burst time পূর্বানুমান কঠিন।",
+        ],
+        [200, "Starvation ধারণা ও সমাধান হিসেবে Aging আলোচনা করা হয়েছে।"],
+        [
+          232,
+          "Round Robin: time quantum (4 ms) অনুযায়ী প্রতিটি প্রসেস CPU পায়; quantum বড় হলে FCFS-এর মতো আচরণ করে।",
+        ],
+        [
+          262,
+          "গুরুত্বপূর্ণ সূত্র (স্লাইড থেকে): Turnaround = Completion − Arrival; Waiting = Turnaround − Burst — পরীক্ষার জন্য জরুরি।",
+        ],
+        [
+          300,
+          "তুলনা: FCFS সহজ কিন্তু convoy effect; SJF optimal কিন্তু starvation-prone; RR ন্যায্য কিন্তু overhead। পরের ক্লাসে অনুশীলনী সমাধান।",
+        ],
+      ];
+      const SUM1 = [
+        [
+          60,
+          "লেকচারের শুরুতে CPU শিডিউলিং পরিচিতি দেওয়া হয়েছে। তিনটি অ্যালগরিদম আলোচনা করা হবে।",
+        ],
+        [
+          112,
+          "প্রথম অ্যালগরিদমটি সহজ — যে আগে আসে সে আগে পায়; তবে বড় প্রসেসের পেছনে সবাই আটকে যাওয়ার সমস্যা রয়েছে।",
+        ],
+        [140, "একটি উদাহরণ হিসাব করে গড় অপেক্ষার সময় দেখানো হয়েছে।"],
+        [
+          170,
+          "দ্বিতীয় অ্যালগরিদমটি তাত্ত্বিকভাবে সর্বোত্তম, কিন্তু পূর্বানুমান কঠিন।",
+        ],
+        [200, "দীর্ঘদিন CPU না পাওয়ার সমস্যা ও তার সমাধান আলোচনা করা হয়েছে।"],
+        [
+          232,
+          "তৃতীয় অ্যালগরিদমে একটি নির্দিষ্ট সময় পরিমাণে প্রত্যেকে CPU পায়।",
+        ],
+        [262, "সময় সংক্রান্ত কিছু সূত্র পরীক্ষার জন্য গুরুত্বপূর্ণ।"],
+        [300, "তিনটি পদ্ধতির তুলনা ও অনুশীলনীর কথা বলা হয়েছে।"],
+      ];
+      const SUM3 = [
+        [
+          60,
+          "লেকচারের শুরুতে CPU Scheduling পরিচিতি দেওয়া হয়েছে। [স্লাইড] তিনটি অ্যালগরিদম — FCFS, SJF, Round Robin।",
+        ],
+        [
+          112,
+          "FCFS ব্যাখ্যা: যে আগে আসে সে আগে CPU পায়; প্রধান সমস্যা Convoy Effect।",
+        ],
+        [
+          140,
+          "[হোয়াইটবোর্ড] Gantt chart উদাহরণ: P0 (24 ms) → P1 (3 ms) → P2 (3 ms); গড় waiting time 17 ms।",
+        ],
+        [
+          170,
+          "SJF optimal — গড় waiting time সবচেয়ে কম; [স্লাইড: 'Optimal → minimum avg waiting time'] কিন্তু burst time পূর্বানুমান কঠিন।",
+        ],
+        [200, "Starvation ও Aging আলোচনা করা হয়েছে।"],
+        [
+          232,
+          "Round Robin: time quantum 4 ms; বড় হলে FCFS-এর মতো, ছোট হলে context-switching overhead বাড়ে।",
+        ],
+        [
+          262,
+          "[স্লাইড ⚡] সূত্র: Turnaround = Completion − Arrival; Waiting = Turnaround − Burst — পরীক্ষার জন্য জরুরি।",
+        ],
+        [
+          300,
+          "তুলনা [স্লাইড টেবিল]: FCFS সহজ কিন্তু convoy; SJF optimal কিন্তু starvation-prone; RR ন্যায্য কিন্তু overhead। পরের ক্লাসে অনুশীলনী।",
+        ],
+      ];
+      const CHAPTERS = [
+        [0, "Introduction"],
+        [30, "Three Algorithms"],
+        [85, "Gantt Example"],
+        [120, "SJF"],
+        [170, "Starvation & Aging"],
+        [193, "Round Robin"],
+        [255, "Formulas ⚡"],
+        [278, "Wrap-up"],
+      ];
+      const TOPICS = [
+        ["CPU Scheduling", 1],
+        ["FCFS", 1],
+        ["SJF", 1],
+        ["Round Robin", 0],
+        ["Convoy Effect", 1],
+        ["Starvation", 1],
+        ["Aging", 0],
+        ["Time Quantum", 0],
+        ["Turnaround Time", 1],
+      ];
+      const L = { dur: 600 };
+
+      /* ---------- playback simulation ---------- */
+      let sim = {
+        t: 0,
+        playing: false,
+        speed: 4,
+        timer: null,
+        config: "E2",
+        level: "short",
+      };
+      let rSegs = 0,
+        rSums = 0,
+        curSlide = -1;
+      function togglePlay() {
+        sim.playing ? pause() : play();
+      }
+      function play() {
+        if (sim.t >= L.dur) seek(0);
+        sim.playing = true;
+        $("playIc").className = "fa-solid fa-pause";
+        sim.timer = setInterval(tick, 250);
+        $("modeBadge").textContent = "● Playing";
+      }
+      function pause() {
+        sim.playing = false;
+        clearInterval(sim.timer);
+        $("playIc").className = "fa-solid fa-play";
+        $("modeBadge").textContent = "❚❚ Paused";
+      }
+      function tick() {
+        sim.t = Math.min(L.dur, sim.t + sim.speed * 0.25);
+        renderProgress();
+        syncContent();
+        if (Math.random() < 0.06) {
+          const base = { E1: 1.2, E2: 2.4, E3: 3.1 }[sim.config];
+          $("latChip").innerHTML =
+            `<i class="fa-solid fa-gauge-high"></i> latency ${(base + Math.random() * 0.5).toFixed(1)}s`;
+        }
+        if (sim.t >= L.dur) pause();
+      }
+      function renderProgress() {
+        $("vidFill").style.width = (sim.t / L.dur) * 100 + "%";
+        $("vidTime").textContent = fmt(sim.t);
+      }
+      function seek(t) {
+        sim.t = Math.max(0, Math.min(L.dur, t));
+        rSegs = 0;
+        rSums = 0;
+        curSlide = -1;
+        $("transcriptList").innerHTML = "";
+        $("sumDoc").innerHTML = "";
+        $("slideLog").innerHTML = "";
+        syncContent(true);
+        renderProgress();
+      }
+      $("vidBar").addEventListener("click", (e) => {
+        const r = $("vidBar").getBoundingClientRect();
+        seek(((e.clientX - r.left) / r.width) * L.dur);
+      });
+      function syncContent(force) {
+        const segs = SEG.filter((s) => s[0] <= sim.t);
+        if (force || segs.length !== rSegs) {
+          const list = $("transcriptList");
+          for (let i = rSegs; i < segs.length; i++) {
+            list.insertAdjacentHTML(
+              "beforeend",
+              `<div class="seg" onclick="seek(${segs[i][0]})"><span class="t">${fmt(segs[i][0])}</span><p>${segs[i][1]}</p></div>`,
+            );
+          }
+          rSegs = segs.length;
+          list
+            .querySelectorAll(".seg")
+            .forEach((s) => s.classList.remove("active"));
+          const last = list.lastElementChild;
+          if (last) {
+            last.classList.add("active");
+            if (!force)
+              last.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        }
+        const sl = SLIDES.filter((s) => s.t <= sim.t);
+        if (force || sl.length - 1 !== curSlide) {
+          curSlide = sl.length - 1;
+          if (curSlide >= 0) renderSlide(sl[curSlide], !force);
+        }
+        const data = { E1: SUM1, E2: SUM2, E3: SUM3 }[sim.config];
+        const items = data.filter((x) => x[0] <= sim.t);
+        if (force || items.length !== rSums) {
+          renderSummaryDoc(items);
+          rSums = items.length;
+        }
+      }
+      function renderSlide(s, anim) {
+        $("scType").innerHTML =
+          s.type === "slide"
+            ? '<i class="fa-solid fa-chalkboard"></i> Slide'
+            : '<i class="fa-solid fa-marker"></i> Whiteboard';
+        $("scTitle").textContent = s.title;
+        $("scLines").innerHTML = s.lines
+          .map((l) => `<div class="ln">${l}</div>`)
+          .join("");
+        $("scMeta").textContent =
+          `extracted @ ${fmt(s.t)} · OCR confidence ${s.ocr}%`;
+        $("confBadge").textContent = `OCR ${s.ocr}%`;
+        $("slideLog").insertAdjacentHTML(
+          "beforeend",
+          `<div class="ocrlog"><i class="fa-solid fa-magnifying-glass-plus"></i>${s.type === "slide" ? "Slide change" : "Whiteboard event"} detected @ ${fmt(s.t)} · ${s.lines.length} text regions · conf ${s.ocr}%</div>`,
+        );
+        const scr = $("screen");
+        scr.classList.toggle("wb", s.type === "whiteboard");
+        $("slTitle").textContent = s.title;
+        $("slLines").innerHTML = s.lines
+          .map((l) => `<span>${l}</span>`)
+          .join("<br>");
+      }
+      function renderSummaryDoc(items) {
+        const doc = $("sumDoc");
+        doc.innerHTML = "";
+        let arr = items;
+        if (sim.level === "quick")
+          arr = items.slice(-3).map((x) => [x[0], x[1].split("।")[0] + "।"]);
+        arr.forEach((x, i) => {
+          doc.insertAdjacentHTML(
+            "beforeend",
+            `<div class="sum-item ${i === arr.length - 1 ? "new" : ""}"><span class="st">UPDATED @ ${fmt(x[0])}</span><p>${x[1]}</p></div>`,
+          );
+        });
+        if (arr.length)
+          $("liveBadge").innerHTML =
+            `<i class="fa-solid fa-tower-broadcast"></i> LIVE · updated ${fmt(arr[arr.length - 1][0])}`;
+        $("keyTerms").classList.toggle("hidden", sim.level !== "detailed");
+        if (sim.level === "detailed")
+          $("keyTerms").innerHTML =
+            `<div class="card" style="padding:13px"><b style="font-size:12.5px">🔑 Key Terms (keyword extraction)</b><div class="topics">` +
+            TOPICS.map(
+              (t) =>
+                `<span class="chip ${t[1] ? "warn" : ""}">${t[1] ? "⚡ " : ""}${t[0]}</span>`,
+            ).join("") +
+            `</div></div>`;
+      }
+      function setCfg(c) {
+        sim.config = c;
+        document
+          .querySelectorAll("[data-cfg]")
+          .forEach((b) => b.classList.toggle("active", b.dataset.cfg === c));
+        $("cfgChip").innerHTML =
+          `<i class="fa-solid fa-flask"></i> ${c} · ${{ E1: "Audio only", E2: "Audio + OCR", E3: "Full multimodal" }[c]}`;
+        $("latChip").innerHTML =
+          `<i class="fa-solid fa-gauge-high"></i> latency ${{ E1: "1.2s", E2: "2.4s", E3: "3.1s" }[c]}`;
+        $("e1Ov").classList.toggle("hidden", c !== "E1");
+        rSums = 0;
+        syncContent(true);
+        toast(
+          c === "E1"
+            ? "E1 baseline: visual branch OFF — স্লাইডের নাম summary-তে আর আসছে না"
+            : "Config switched to " + c + " — summary re-generated",
+          c === "E1" ? "fa-triangle-exclamation" : "fa-flask",
+        );
+      }
+      /* chapters / topics / marks */
+      $("chapRow").innerHTML = CHAPTERS.map(
+        (c) =>
+          `<button class="chap" onclick="seek(${c[0]})"><span>${fmt(c[0])}</span>${c[1]}</button>`,
+      ).join("");
+      $("topicRow").innerHTML = TOPICS.map(
+        (t) =>
+          `<span class="chip ${t[1] ? "warn" : "on"}">${t[1] ? "⚡ " : ""}${t[0]}</span>`,
+      ).join("");
+      (function () {
+        const m = $("tlMarks");
+        SLIDES.forEach((s) => {
+          if (s.t > 0)
+            m.insertAdjacentHTML(
+              "beforeend",
+              `<div class="mark sl" style="left:${(s.t / L.dur) * 100}%" title="Slide change ${fmt(s.t)}"></div>`,
+            );
+        });
+      })();
+      function addBookmark() {
+        mPos.push(sim.t);
+        renderMarks();
+        toast(`🔖 Bookmarked @ ${fmt(sim.t)} — Notes-এ যোগ হয়েছে`);
+        BM.unshift({ t: sim.t, txt: "Bookmark — CPU Scheduling" });
+        renderNotes();
+      }
+      let mPos = [];
+      function renderMarks() {
+        const m = $("tlMarks");
+        m.querySelectorAll(".mark:not(.sl)").forEach((x) => x.remove());
+        mPos.forEach((p) =>
+          m.insertAdjacentHTML(
+            "beforeend",
+            `<div class="mark" style="left:${(p / L.dur) * 100}%" title="Bookmark ${fmt(p)}"></div>`,
+          ),
+        );
+      }
+
+      /* ---------- What Did I Miss ---------- */
+      function openMiss() {
+        if (
+          typeof isSummarizationDisabled === "function" &&
+          isSummarizationDisabled()
+        ) {
+          return toast(
+            "ভিডিও সামারাইজেশন অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।",
+            "fa-ban",
+          );
+        }
+        const now = sim.t > 0 ? sim.t : 240,
+          from = Math.max(0, now - 180);
+        $("missRange").textContent = `${fmt(from)} → ${fmt(now)}`;
+        $("missT").textContent = fmt(now);
+        $("missJump").dataset.seek = now;
+        $("missBn").textContent =
+          "গত ৩ মিনিটে FCFS-এর Convoy Effect এবং SJF-এর optimality আলোচনা হয়েছে। হোয়াইটবোর্ডে Gantt chart উদাহরণে গড় waiting time 17 ms দেখানো হয়েছে। Starvation-এর সমাধান হিসেবে Aging পদ্ধতির কথা বলা হয়েছে।";
+        $("missList").innerHTML = SEG.filter((s) => s[0] >= from && s[0] <= now)
+          .map(
+            (s) =>
+              `<div class="sumline"><span class="t">${fmt(s[0])}</span><span style="font-size:12.8px">${s[1]}</span></div>`,
+          )
+          .join("");
+        $("missModal").classList.add("show");
+      }
+      function closeMiss() {
+        $("missModal").classList.remove("show");
+      }
+      $("missJump").onclick = () => {
+        go("lecture");
+        seek(+$("missJump").dataset.seek);
+        closeMiss();
+        play();
+      };
+      $("missModal").addEventListener("click", (e) => {
+        if (e.target === $("missModal")) closeMiss();
+      });
+
+      /* ---------- upload simulation ---------- */
+      const STAGES = [
+        ["Video Input", "fa-video", "ffprobe: duration, streams, fps"],
+        [
+          "Audio Extraction",
+          "fa-wave-square",
+          "FFmpeg: 16 kHz mono, 15 s chunks",
+        ],
+        [
+          "Speech-to-Text",
+          "fa-microphone",
+          "Whisper (fine-tuned, bn-en code-switching)",
+        ],
+        [
+          "Slide Detection",
+          "fa-images",
+          "OpenCV board reconstruction + teacher mask",
+        ],
+        ["OCR", "fa-language", "Gemini / Tesseract (ben+eng) on keyframes"],
+        [
+          "Visual Analysis",
+          "fa-eye",
+          "Board kind, time on screen, occlusion (E3)",
+        ],
+        [
+          "Multimodal Fusion",
+          "fa-circle-nodes",
+          "Speech and visual text aligned on one timeline",
+        ],
+        [
+          "Summary Generation",
+          "fa-brain",
+          "Incremental windows → final summary + verifier",
+        ],
+      ];
+      $("stageList").innerHTML = STAGES.map(
+        (s) =>
+          `<div class="stage"><div class="sic"><i class="fa-solid ${s[1]}"></i></div><div><b>${s[0]}</b><small>${s[2]}</small></div></div>`,
+      ).join("");
+      let upRun = false;
+      function startUpload(live) {
+        if (
+          typeof isSummarizationDisabled === "function" &&
+          isSummarizationDisabled()
+        ) {
+          return toast(
+            "ভিডিও সামারাইজেশন অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।",
+            "fa-ban",
+          );
+        }
+        if (upRun)
+          return toast("একটা job ইতিমধ্যে চলছে…", "fa-triangle-exclamation");
+
+        upRun = true;
+        if (live) {
+          $("upMode").value = "live";
+          $("modeBadge").textContent = "● LIVE";
+        }
+        $("liveTxt").textContent = "Processing: Lecture 07 — CPU Scheduling";
+        const stages = document.querySelectorAll(".stage"),
+          log = $("procLog");
+        log.innerHTML = "";
+        let i = 0;
+        const step = () => {
+          if (i > 0) {
+            stages[i - 1].classList.remove("run");
+            stages[i - 1].classList.add("done");
+            stages[i - 1].querySelector(".sic i").className =
+              "fa-solid fa-check";
+          }
+          if (i >= STAGES.length) {
+            upRun = false;
+            $("procPct").textContent = "Done ✅";
+            $("procFill").style.width = "100%";
+            $("doneBox").classList.remove("hidden");
+            $("liveTxt").textContent = "Pipeline idle — upload a lecture";
+            toast("Processing complete — summary ready 🎉");
+            return;
+          }
+          stages[i].classList.add("run");
+          log.insertAdjacentHTML("beforeend", `<div>${STAGES[i][2]}</div>`);
+          log.scrollTop = 1e6;
+          i++;
+          const pct = Math.round((i / STAGES.length) * 100);
+          $("procPct").textContent = pct + "%";
+          $("procFill").style.width = pct + "%";
+          setTimeout(step, i === 1 ? 1600 : 1000);
+        };
+        step();
+        toast(
+          live
+            ? "Live session simulation শুরু হলো 📡"
+            : "Upload received — pipeline শুরু হলো",
+          "fa-cloud-arrow-up",
+        );
+      }
+
+      /* ---------- real upload (POST /api/videos) ---------- */
+      const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024; // keep in sync with MAX_UPLOAD_MB on the server
+      const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv)$/i;
+      const esc = (v) =>
+        String(v).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const fmtSize = (b) =>
+        b >= 1073741824
+          ? (b / 1073741824).toFixed(2) + " GB"
+          : b >= 1048576
+            ? (b / 1048576).toFixed(1) + " MB"
+            : Math.max(1, Math.round(b / 1024)) + " KB";
+      let staged = null;
+      let upXhr = null;
+
+      function resetStages() {
+        $("stageList").innerHTML = STAGES.map(
+          (s) =>
+            `<div class="stage"><div class="sic"><i class="fa-solid ${s[1]}"></i></div><div><b>${s[0]}</b><small>${s[2]}</small></div></div>`,
+        ).join("");
+      }
+      function addLog(text) {
+        const d = document.createElement("div");
+        d.textContent = text; // textContent: file names are user input
+        $("procLog").appendChild(d);
+        $("procLog").scrollTop = 1e6;
+      }
+      let MAX_MIN = 10; // replaced by the server value below
+      fetch("/api/pipeline/system", { credentials: "include" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.max_video_minutes !== undefined)
+            MAX_MIN = d.max_video_minutes;
+        })
+        .catch(() => {});
+      function pickFile(file) {
+        if (!file) return;
+        if (upRun)
+          return toast("একটা job ইতিমধ্যে চলছে…", "fa-triangle-exclamation");
+        if (!VIDEO_EXT.test(file.name))
+          return toast(
+            "Please choose an MP4, MKV, WEBM or MOV video.",
+            "fa-triangle-exclamation",
+          );
+        if (file.size === 0)
+          return toast("That file is empty.", "fa-triangle-exclamation");
+        if (file.size > MAX_UPLOAD_BYTES)
+          return toast(
+            "That file is over the 2 GB limit.",
+            "fa-triangle-exclamation",
+          );
+        staged = file;
+        $("fileName").textContent = file.name;
+        $("fileMeta").textContent = fmtSize(file.size);
+        $("upTitle").value = file.name
+          .replace(/\.[^.]+$/, "")
+          .replace(/_+/g, " ");
+        $("fileRow").classList.remove("hidden");
+        probeDuration(file).then((d) => {
+          if (staged === file && MAX_MIN > 0 && d && d > MAX_MIN * 60 + 2) {
+            clearFile();
+            toast(
+              "This video is " +
+                (d / 60).toFixed(1) +
+                " minutes long. The limit is " +
+                MAX_MIN +
+                " minutes — please choose a shorter clip.",
+              "fa-triangle-exclamation",
+            );
+          }
+        });
+      }
+      function clearFile() {
+        if (upRun) return;
+        staged = null;
+        $("fileRow").classList.add("hidden");
+        $("upTitle").value = "";
+      }
+      function cancelUpload() {
+        if (upXhr) upXhr.abort();
+      }
+      // Reads the length in the browser (the server has no ffprobe); null if it can't.
+      function probeDuration(file) {
+        return new Promise((resolve) => {
+          const url = URL.createObjectURL(file),
+            v = document.createElement("video");
+          let timer;
+          const done = (d) => {
+            clearTimeout(timer);
+            URL.revokeObjectURL(url);
+            v.removeAttribute("src");
+            resolve(d);
+          };
+          timer = setTimeout(() => done(null), 4000);
+          v.preload = "metadata";
+          v.onloadedmetadata = () =>
+            done(isFinite(v.duration) && v.duration > 0 ? v.duration : null);
+          v.onerror = () => done(null);
+          v.src = url;
+        });
+      }
+      // XMLHttpRequest, not fetch: it is the only way to get upload progress.
+      function sendVideo(fd, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          upXhr = xhr;
+          xhr.open("POST", "/api/videos");
+          xhr.setRequestHeader("X-Requested-With", "fetch"); // CSRF header the server requires
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) onProgress(e.loaded / e.total);
+          };
+          xhr.onerror = () =>
+            reject("Can't reach the server. Check your connection.");
+          xhr.onabort = () => reject("Upload cancelled.");
+          xhr.onload = () => {
+            let data = null;
+            try {
+              data = JSON.parse(xhr.responseText);
+            } catch (e) {}
+            if (xhr.status === 401) {
+              location.replace("/auth/login");
+              return reject("Your session expired. Please log in again.");
+            }
+            if (xhr.status >= 200 && xhr.status < 300 && data)
+              return resolve(data);
+            reject(
+              (data && typeof data.detail === "string" && data.detail) ||
+                "Upload failed (" + xhr.status + ").",
+            );
+          };
+          xhr.send(fd);
+        });
+      }
+      async function uploadStaged() {
+        if (!staged || upRun) return;
+        const file = staged;
+        upRun = true;
+        $("doneBox").classList.add("hidden");
+        $("savedBox").classList.add("hidden");
+        $("upBtn").classList.add("hidden");
+        $("upClear").classList.add("hidden");
+        $("upCancel").classList.remove("hidden");
+        resetStages();
+        $("procLog").innerHTML = "";
+        const stages = document.querySelectorAll(".stage");
+        stages[0].classList.add("run");
+        $("procPct").textContent = "0%";
+        $("procFill").style.width = "0%";
+        $("liveTxt").textContent = "Uploading: " + file.name;
+        addLog("Uploading " + file.name + " (" + fmtSize(file.size) + ")…");
+        try {
+          const duration = await probeDuration(file);
+          const fd = new FormData();
+          fd.append("title", $("upTitle").value.trim());
+          fd.append("subject", $("upSub").value);
+          fd.append("level", $("upLvl").value);
+          fd.append("language", $("upLang").value);
+          fd.append("mode", $("upMode").value);
+          fd.append("config", $("upCfg").value);
+          if (duration) fd.append("duration", String(duration));
+          fd.append("file", file);
+          const video = await sendVideo(fd, (f) => {
+            const pct = Math.round(f * 100);
+            $("procPct").textContent = pct + "%";
+            $("procFill").style.width = pct + "%";
+          });
+          stages[0].classList.remove("run");
+          stages[0].classList.add("done");
+          stages[0].querySelector(".sic i").className = "fa-solid fa-check";
+          $("procPct").textContent = "Saved ✅";
+          $("procFill").style.width = "100%";
+          addLog("Saved to your library: " + video.title);
+          addLog(
+            "The pipeline starts automatically. Follow it below or open My Library.",
+          );
+          MY_VIDEOS.unshift(video);
+          renderLib();
+          updateLectureSelectOptions();
+          renderHome();
+          $("savedBox").classList.remove("hidden");
+          trackLatestJob(video);
+          toast("Video saved to your library 🎉", "fa-cloud-arrow-up");
+          staged = null;
+          $("fileRow").classList.add("hidden");
+          $("upTitle").value = "";
+        } catch (msg) {
+          stages[0].classList.remove("run");
+          $("procPct").textContent = "Failed";
+          addLog("✖ " + msg);
+          toast(esc(msg), "fa-triangle-exclamation");
+        } finally {
+          upRun = false;
+          upXhr = null;
+          $("liveTxt").textContent = "Pipeline idle — upload a lecture";
+          $("upBtn").classList.remove("hidden");
+          $("upClear").classList.remove("hidden");
+          $("upCancel").classList.add("hidden");
+        }
+      }
+      // drag & drop onto the drop zone
+      (() => {
+        const dz = $("drop");
+        if (!dz) return;
+        ["dragenter", "dragover"].forEach((ev) =>
+          dz.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dz.classList.add("over");
+          }),
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+          dz.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dz.classList.remove("over");
+          }),
+        );
+        dz.addEventListener("drop", (e) => pickFile(e.dataTransfer.files[0]));
+        // a missed drop must not make the browser navigate to the video file
+        addEventListener("dragover", (e) => e.preventDefault());
+        addEventListener("drop", (e) => e.preventDefault());
+      })();
+
+      /* ---------- home (real data) ---------- */
+      function renderHome() {
+        if (!$("hsLectures")) return;
+        const vs = MY_VIDEOS || [];
+        const secs = vs.reduce((a, v) => a + (v.duration_seconds || 0), 0);
+        $("hsLectures").textContent = vs.length;
+        $("hsReady").textContent = vs.filter(
+          (v) => v.status === "ready",
+        ).length;
+        $("hsHours").textContent = (secs / 3600).toFixed(1) + " h";
+        $("hsBusy").textContent = vs.filter(
+          (v) => v.status === "processing",
+        ).length;
+        const last = vs[0];
+        $("homeContinue").innerHTML = last
+          ? `<h3><i class="fa-solid fa-circle-play" style="color:var(--primary)"></i> Latest lecture</h3><b style="font-size:16px;display:block;margin-top:8px">${esc(last.title)}</b><small style="color:var(--muted)">${esc(SUBJ[last.subject] || last.subject)} · ${esc(when(last.created_at))}</small><div style="margin-top:10px"><button class="btn btn-p" onclick="go('lecture',${last.id})"><i class="fa-solid fa-book-open"></i> Open summary</button></div>`
+          : `<h3><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary)"></i> Start here</h3><p class="sub" style="margin-top:6px">No lectures yet. Upload your first lecture video to get a summary, flashcards and a quiz.</p><button class="btn btn-p" data-view="upload"><i class="fa-solid fa-plus"></i> Upload a lecture</button>`;
+        const chip = (v) =>
+          v.status === "ready"
+            ? '<span class="chip ok">Ready</span>'
+            : v.status === "processing"
+              ? '<span class="chip warn">Processing</span>'
+              : v.status === "failed"
+                ? '<span class="chip">Failed</span>'
+                : '<span class="chip">Uploaded</span>';
+        const busy = vs.filter((v) => v.status !== "ready").slice(0, 5);
+        $("homeJobs").innerHTML = busy.length
+          ? busy
+              .map(
+                (v) =>
+                  `<div class="jobrow"><div style="flex:1"><b>${esc(v.title)}</b></div>${chip(v)}</div>`,
+              )
+              .join("")
+          : '<small style="color:var(--muted)">Nothing is processing.</small>';
+        const ready = vs.filter((v) => v.status === "ready").slice(0, 4);
+        $("homeSums").innerHTML = ready.length
+          ? ready
+              .map(
+                (v) =>
+                  `<div class="sumline"><div style="flex:1"><b>${esc(v.title)}</b><small style="color:var(--muted);display:block">${esc(SUBJ[v.subject] || v.subject)} · ${esc(when(v.created_at))}</small></div><button class="btn btn-g btn-sm" onclick="go('lecture',${v.id})">Open</button></div>`,
+              )
+              .join("")
+          : '<small style="color:var(--muted)">No summaries yet.</small>';
+      }
+      /* ---------- notifications (real) ---------- */
+      async function loadNotifs() {
+        try {
+          const d = await Auth.call("GET", "/api/community/notifications");
+          const b = $("notifBadge");
+          b.textContent = d.unread;
+          b.classList.toggle("hidden", !d.unread);
+          $("notifList").innerHTML = d.items.length
+            ? d.items
+                .map(
+                  (n) =>
+                    `<div class="sumline" style="${n.is_read ? "opacity:.65" : ""}"><span class="t">${esc(when(n.created_at))}</span><span><b>${esc(n.title)}</b>${n.body ? "<br><small>" + esc(n.body) + "</small>" : ""}</span></div>`,
+                )
+                .join("")
+            : '<small style="color:var(--muted);padding:8px;display:block">No notifications yet.</small>';
+        } catch (e) {
+          /* signed out or offline */
+        }
+      }
+      async function toggleNotifs() {
+        const p = $("notifP");
+        p.classList.toggle("hidden");
+        if (!p.classList.contains("hidden")) {
+          await loadNotifs();
+          try {
+            await Auth.call("POST", "/api/community/notifications/read-all");
+            $("notifBadge").classList.add("hidden");
+          } catch (e) {}
+        }
+      }
+      setInterval(loadNotifs, 60000);
+
+      /* ---------- library ---------- */
+      const LIB = [
+        {
+          t: "L07 — CPU Scheduling",
+          c: "cse",
+          d: "CSE 3203 · 10 min",
+          p: 100,
+          ic: "fa-microchip",
+          live: 1,
+        },
+        {
+          t: "L06 — Deadlocks",
+          c: "cse",
+          d: "CSE 3203 · 14 min",
+          p: 64,
+          ic: "fa-ban",
+        },
+        {
+          t: "L05 — Process & Threads",
+          c: "cse",
+          d: "CSE 3203 · 12 min",
+          p: 100,
+          ic: "fa-list-check",
+        },
+        {
+          t: "Matrices & Determinants",
+          c: "math",
+          d: "Math 1103 · 22 min",
+          p: 35,
+          ic: "fa-table-cells",
+        },
+        {
+          t: "Wave Optics",
+          c: "phy",
+          d: "Phy 1101 · 18 min",
+          p: 0,
+          ic: "fa-lightbulb",
+        },
+        {
+          t: "Web Technologies",
+          c: "ict",
+          d: "ICT 2104 · 16 min",
+          p: 80,
+          ic: "fa-globe",
+        },
+      ];
+      const SUBJ = { cse: "CSE", math: "Math", phy: "Physics", ict: "ICT" };
+      let MY_VIDEOS = [];
+      let libState = "loading"; // loading | ready | error
+      let libFilter = "all";
+      document.querySelectorAll("#libTabs button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll("#libTabs button")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            libFilter = b.dataset.s;
+            renderLib();
+          }),
+      );
+      async function loadLibrary() {
+        libState = "loading";
+        renderLib();
+        try {
+          const res = await fetch("/api/videos", { credentials: "include" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          MY_VIDEOS = await res.json();
+          libState = "ready";
+        } catch (e) {
+          console.error("loadLibrary failed:", e);
+          libState = "error";
+        }
+        renderLib();
+        updateLectureSelectOptions();
+        renderHome();
+        if (typeof fillQzLectures === "function") fillQzLectures();
+      }
+      const when = (iso) => {
+        const d = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "Z"); // server sends naive UTC
+        return isNaN(d)
+          ? ""
+          : d.toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            });
+      };
+      function videoCard(v) {
+        const mins = v.duration_seconds
+          ? Math.max(1, Math.round(v.duration_seconds / 60)) + " min · "
+          : "";
+        const done = v.progress >= 100;
+        return `
+ <div class="lect-card" data-vid="${v.id}"><div class="thumb"><i class="fa-solid fa-film"></i><small>${esc(SUBJ[v.subject] || v.subject)}</small></div>
+ <div class="bd"><b>${esc(v.title)}</b><small style="color:var(--muted)">${mins}${fmtSize(v.size_bytes)} · ${esc(when(v.created_at))}</small>
+ <div class="pbar"><div style="width:${v.progress}%"></div></div>
+ <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">${v.is_mine === false ? `<span class="chip"><i class="fa-solid fa-chalkboard-user"></i> ${esc(v.owner_name || "Teacher")}</span>` : '<span class="chip"><i class="fa-solid fa-lock"></i> My upload</span>'}<span class="chip ${done ? "ok" : "on"}">${done ? "completed" : v.progress + "% watched"}</span><span class="chip">${esc(v.status)}</span></div>
+ <div class="acts"><button class="btn btn-p btn-sm" data-act="play"><i class="fa-solid fa-play"></i> Watch</button> <a class="btn btn-g btn-sm" href="#/lecture/${v.id}"><i class="fa-solid fa-wand-magic-sparkles"></i> Summary &amp; slides</a></div></div></div>`;
+      }
+      function updateLectureSelectOptions() {
+        const sel = $("lectureSelect");
+        if (!sel) return;
+        sel.innerHTML =
+          MY_VIDEOS && MY_VIDEOS.length
+            ? MY_VIDEOS.map(
+                (v) =>
+                  `<option value="vid_${v.id}">${esc(v.title)} (${(v.subject || "cse").toUpperCase()})</option>`,
+              ).join("")
+            : '<option value="">No lectures yet — upload one above</option>';
+      }
+      function startSelectedSummarization() {
+        if (
+          typeof isSummarizationDisabled === "function" &&
+          isSummarizationDisabled()
+        ) {
+          return toast(
+            "ভিডিও সামারাইজেশন অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।",
+            "fa-ban",
+          );
+        }
+        const sel = $("lectureSelect");
+
+        const val = sel ? sel.value : "";
+        if (val && val.startsWith("vid_")) {
+          const vidId = parseInt(val.replace("vid_", ""));
+          const v = MY_VIDEOS.find((x) => x.id === vidId);
+          if (v) {
+            realProcess(v);
+            return;
+          }
+        }
+        toast(
+          "Upload a lecture first, or pick one from your library.",
+          "fa-circle-info",
+        );
+      }
+
+      /* ---------- simple controls: start / pause / stop / live output ---------- */
+      let curJob = null,
+        curVideo = null,
+        lastPrev = 0;
+      document.addEventListener("click", (e) => {
+        const c = e.target.closest(".cfgcard");
+        if (!c) return;
+        document
+          .querySelectorAll(".cfgcard")
+          .forEach((x) => x.classList.toggle("on", x === c));
+        $("upCfg").value = c.dataset.cfg;
+      });
+      function startAll() {
+        if (
+          typeof isSummarizationDisabled === "function" &&
+          isSummarizationDisabled()
+        )
+          return toast(
+            "Summarization is switched off by the administrator.",
+            "fa-ban",
+          );
+        if (staged) return uploadStaged();
+        startSelectedSummarization();
+      }
+      function setCtl(on) {
+        $("jobCtl").classList.toggle("hidden", !on);
+        $("jobCtl").style.display = on ? "flex" : "";
+      }
+      async function pauseResume() {
+        if (!curJob) return;
+        const paused = $("btnPause").dataset.paused === "1";
+        try {
+          await Auth.call(
+            "POST",
+            "/api/pipeline/jobs/" + curJob + (paused ? "/resume" : "/pause"),
+          );
+        } catch (m) {
+          return toast(esc(m), "fa-triangle-exclamation");
+        }
+        $("btnPause").dataset.paused = paused ? "0" : "1";
+        $("btnPause").innerHTML = paused
+          ? '<i class="fa-solid fa-pause"></i> Pause'
+          : '<i class="fa-solid fa-play"></i> Resume';
+        $("nowLine").textContent = paused
+          ? "Resumed."
+          : "Pausing after the current step…";
+      }
+      async function stopJob() {
+        if (
+          !curJob ||
+          !confirm("Stop this summary? What is finished so far is kept.")
+        )
+          return;
+        try {
+          await Auth.call("POST", "/api/pipeline/jobs/" + curJob + "/cancel");
+          $("nowLine").textContent = "Stopping…";
+        } catch (m) {
+          toast(esc(m), "fa-triangle-exclamation");
+        }
+      }
+      function nowText(job) {
+        const run = (job.stages || []).find((s) => s.status === "running");
+        if (job.paused) return "Paused. Press Resume to continue.";
+        if (job.status === "queued") return "Waiting in the queue…";
+        return run
+          ? "Working on: " + run.label + (run.detail ? " — " + run.detail : "")
+          : "Working…";
+      }
+      async function refreshPreview(vid, force) {
+        if (!force && Date.now() - lastPrev < 6000) return;
+        lastPrev = Date.now();
+        try {
+          const w = await Auth.call(
+            "GET",
+            "/api/pipeline/videos/" + vid + "/workspace",
+          );
+          const cfg = $("upCfg").value;
+          const arr =
+            (w.snapshots &&
+              (w.snapshots[cfg] || Object.values(w.snapshots)[0])) ||
+            [];
+          const last = arr[arr.length - 1];
+          const done =
+            w.summaries && (w.summaries[cfg] || Object.values(w.summaries)[0]);
+          const txt =
+            done && done.summary && done.summary.short_summary
+              ? done.summary.short_summary
+              : last
+                ? last.rolling
+                : "";
+          $("liveOut").classList.toggle("hidden", !txt);
+          $("liveOutText").textContent = txt || "";
+        } catch (e) {}
+      }
+      /* ---------- real pipeline (POST /api/pipeline/videos/{id}/process) ---------- */
+      const REAL_IC = {
+        input: "fa-video",
+        audio: "fa-wave-square",
+        slides: "fa-images",
+        ocr: "fa-language",
+        visual: "fa-eye",
+        asr: "fa-microphone",
+        fusion: "fa-circle-nodes",
+        summary: "fa-brain",
+      };
+      function renderRealStages(job) {
+        $("stageList").innerHTML = job.stages
+          .map((s) => {
+            const cls =
+              s.status === "done" || s.status === "skipped"
+                ? "done"
+                : s.status === "running"
+                  ? "run"
+                  : "";
+            const ic =
+              s.status === "done"
+                ? "fa-check"
+                : s.status === "failed"
+                  ? "fa-xmark"
+                  : s.status === "skipped"
+                    ? "fa-forward"
+                    : REAL_IC[s.key] || "fa-circle";
+            return `<div class="stage ${cls}"><div class="sic"><i class="fa-solid ${ic}"></i></div><div><b>${esc(s.label)}</b><small>${esc(s.detail || s.status)}</small></div></div>`;
+          })
+          .join("");
+        curJob = job.id;
+        curVideo = job.video_id;
+        if (job.status === "done") $("savedBox").classList.add("hidden");
+        const live = job.status === "queued" || job.status === "running";
+        setCtl(live);
+        $("nowLine").textContent =
+          job.status === "done"
+            ? "Finished."
+            : job.status === "failed"
+              ? "It failed: " + (job.error || "see the steps below")
+              : job.status === "cancelled"
+                ? "Stopped."
+                : nowText(job);
+        if (live) refreshPreview(job.video_id, false);
+        else refreshPreview(job.video_id, true);
+        $("procPct").textContent =
+          job.status === "done"
+            ? "Done ✅"
+            : job.status === "failed"
+              ? "Failed"
+              : job.status === "cancelled"
+                ? "Stopped"
+                : job.paused
+                  ? "Paused"
+                  : job.percent + "%";
+        $("procFill").style.width =
+          (job.status === "done" ? 100 : job.percent) + "%";
+        if (job.log !== undefined) {
+          $("procLog").textContent = job.log || "…";
+          $("procLog").scrollTop = 1e6;
+        }
+      }
+      function openStudio(v) {
+        go("lecture", v.id);
+      }
+      async function trackLatestJob(v) {
+        try {
+          const jobs = await Auth.call(
+            "GET",
+            "/api/pipeline/videos/" + v.id + "/jobs",
+          );
+          if (!jobs.length) return;
+          upRun = true;
+          const tick = async () => {
+            try {
+              const j = await Auth.call(
+                "GET",
+                "/api/pipeline/jobs/" + jobs[0].id,
+              );
+              renderRealStages(j);
+              if (j.status === "queued" || j.status === "running")
+                return setTimeout(tick, 2000);
+              upRun = false;
+              if (j.status === "done") {
+                $("doneBox").classList.remove("hidden");
+                $("btnOpenWorkspace").onclick = (e) => {
+                  e.stopPropagation();
+                  openStudio(v);
+                };
+                toast("Processing complete — summary ready 🎉");
+              } else
+                toast(
+                  "Job " + j.status + ": " + esc(j.error || ""),
+                  "fa-triangle-exclamation",
+                );
+              loadLibrary();
+              loadNotifs();
+            } catch (e) {
+              setTimeout(tick, 4000);
+            }
+          };
+          tick();
+        } catch (e) {
+          /* the pipeline may be switched off */
+        }
+      }
+      async function realProcess(v) {
+        if (upRun)
+          return toast("একটা job ইতিমধ্যে চলছে…", "fa-triangle-exclamation");
+        let job;
+        try {
+          job = await Auth.call(
+            "POST",
+            "/api/pipeline/videos/" + v.id + "/process",
+            {
+              configs: [$("upCfg").value],
+              level: $("upLvl").value,
+              language: $("upLang").value,
+              reuse: !($("upFresh") && $("upFresh").checked),
+              redo_ocr: !!($("upFreshOcr") && $("upFreshOcr").checked),
+            },
+          );
+        } catch (msg) {
+          if (/already/i.test(String(msg))) {
+            toast(esc(msg));
+            return openStudio(v);
+          }
+          return toast(esc(msg), "fa-triangle-exclamation");
+        }
+        upRun = true;
+        $("doneBox").classList.add("hidden");
+        $("liveTxt").textContent = "Processing: " + v.title;
+        toast("Pipeline শুরু হলো — " + esc(v.title), "fa-cloud-arrow-up");
+        const tick = async () => {
+          try {
+            const j = await Auth.call("GET", "/api/pipeline/jobs/" + job.id);
+            renderRealStages(j);
+            if (j.status === "queued" || j.status === "running")
+              return setTimeout(tick, 1500);
+            upRun = false;
+            $("liveTxt").textContent = "Pipeline idle — upload a lecture";
+            if (j.status === "done") {
+              $("doneBox").classList.remove("hidden");
+              $("btnOpenWorkspace").onclick = (e) => {
+                e.stopPropagation();
+                openStudio(v);
+              };
+              toast("Processing complete — summary ready 🎉");
+              loadLibrary();
+            } else
+              toast(
+                "Job " + j.status + ": " + esc(j.error || ""),
+                "fa-triangle-exclamation",
+              );
+          } catch (e) {
+            setTimeout(tick, 4000);
+          }
+        };
+        tick();
+      }
+      function renderLib() {
+        const q = ($("libQ").value || "").toLowerCase();
+        const match = (title, sub) =>
+          (libFilter === "all" || sub === libFilter) &&
+          title.toLowerCase().includes(q);
+        const mine = MY_VIDEOS.filter((v) => match(v.title, v.subject));
+        let html = '<div class="lib-h">Course Lectures</div>';
+        if (libState === "loading")
+          html += '<p class="lib-note">Loading course library…</p>';
+        else if (libState === "error")
+          html +=
+            '<p class="lib-note">Couldn\'t load course library. <button class="btn btn-g btn-sm" onclick="loadLibrary()">Try again</button></p>';
+        else if (mine.length) html += mine.map(videoCard).join("");
+        else if (MY_VIDEOS.length)
+          html += '<p class="lib-note">No lectures match this filter.</p>';
+        else
+          html +=
+            '<p class="lib-note">No course lectures uploaded yet by your instructor.</p>';
+
+        const samples = []; // demo lectures removed: only real uploaded lectures are listed
+        if (samples.length) {
+          html += '<div class="lib-h">Sample lectures (demo)</div>';
+          html += samples
+            .map(
+              (l) => `
+ <div class="lect-card" onclick="go('lecture','l0'+(LIB.indexOf(l)+1))"><div class="thumb"><i class="fa-solid ${l.ic}"></i>${l.live ? '<small class="bn">সাম্প্রতিক</small>' : ""}</div>
+ <div class="bd"><b>${l.t}</b><small style="color:var(--muted)">${l.d}</small>
+ <div class="pbar"><div style="width:${l.p}%"></div></div>
+ <div style="display:flex;gap:6px;margin-top:9px"><span class="chip ${l.p === 100 ? "ok" : "on"}">${l.p === 100 ? "completed" : l.p + "% watched"}</span><span class="chip">summary ✓</span></div></div></div>`,
+            )
+            .join("");
+        }
+        $("libGrid").innerHTML = html;
+        updateLectureSelectOptions();
+      }
+      $("libGrid").addEventListener("click", (e) => {
+        if (e.target.closest("a[href]")) return;
+        const card = e.target.closest("[data-vid]");
+        if (!card) return;
+        const v = MY_VIDEOS.find((x) => x.id === +card.dataset.vid);
+        if (!v) return;
+        const btn = e.target.closest("[data-act]");
+        const act = btn ? btn.dataset.act : "play";
+        if (act === "play") openVideo(v);
+      });
+      async function renameVideo(v) {
+        const name = prompt("Rename video", v.title);
+        if (name === null || !name.trim() || name.trim() === v.title) return;
+        try {
+          const upd = await Auth.call("PATCH", "/api/videos/" + v.id, {
+            title: name.trim(),
+          });
+          Object.assign(v, upd);
+          renderLib();
+          toast("Renamed");
+        } catch (msg) {
+          toast(esc(msg), "fa-triangle-exclamation");
+        }
+      }
+      async function deleteVideo(v) {
+        if (
+          !confirm(
+            'Delete "' + v.title + '"? The video file is removed permanently.',
+          )
+        )
+          return;
+        try {
+          await Auth.call("DELETE", "/api/videos/" + v.id);
+          MY_VIDEOS = MY_VIDEOS.filter((x) => x.id !== v.id);
+          renderLib();
+          toast("Video deleted", "fa-trash");
+        } catch (msg) {
+          toast(esc(msg), "fa-triangle-exclamation");
+        }
+      }
+
+      /* ---------- inline video player (lecture workspace) ---------- */
+      let curVid = null,
+        lastSent = -1,
+        lastTick = 0;
+
+      function openVideo(v) {
+        if (!v) return;
+        const el = $("inlineVidEl");
+        if (el) {
+          el.pause();
+          el.removeAttribute("src");
+          el.load();
+        }
+        curVid = v;
+        go("lecture", v.id);
+      }
+
+      function saveProgress() {
+        const v = curVid,
+          el = $("inlineVidEl");
+        if (!v || !(el.duration > 0)) return;
+        const p = el.ended
+          ? 100
+          : Math.min(100, Math.floor((el.currentTime / el.duration) * 100));
+        if (p === lastSent) return;
+        lastSent = v.progress = p;
+        Auth.call("PATCH", "/api/videos/" + v.id, { progress: p }).catch(
+          () => {},
+        );
+      }
+
+      function closeVideo() {
+        const el = $("inlineVidEl");
+        saveProgress();
+        el.pause();
+        el.removeAttribute("src");
+        el.load();
+        // restore simulated screen
+        $("screen").classList.remove("real-video-mode");
+        $("playerCtrl").classList.remove("real-video-active");
+        // restore header
+        const lh = document.querySelector("#view-lecture .lect-head h2");
+        if (lh) lh.textContent = "Lecture 07 \u2014 CPU Scheduling";
+        const lsub = document.querySelector("#view-lecture .lect-head .sub");
+        if (lsub)
+          lsub.textContent =
+            "CSE 3203 \u00b7 Operating Systems \u00b7 Dr. Md. Abdul Awal \u00b7 Duration 10:00";
+        curVid = null;
+        renderLib();
+      }
+
+      $("inlineVidEl").addEventListener("pause", saveProgress);
+      $("inlineVidEl").addEventListener("ended", saveProgress);
+      $("inlineVidEl").addEventListener("timeupdate", () => {
+        if (Date.now() - lastTick > 15000) {
+          lastTick = Date.now();
+          saveProgress();
+        }
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && curVid) closeVideo();
+      });
+      libraryInitialized = true;
+      loadLibrary();
+
+      /* ---------- dashboard continue ---------- */
+
+      /* ---------- search ---------- */
+      const RESULTS = [
+        {
+          t: "00:35",
+          l: "L07 · CPU Scheduling",
+          ty: "Slide OCR",
+          x: "CPU Scheduling: 1. FCFS 2. SJF 3. Round Robin",
+        },
+        {
+          t: "00:52",
+          l: "L07 · CPU Scheduling",
+          ty: "Transcript",
+          x: "FCFS er full form First Come First Serve. Je process age ashe, shei age CPU pabe.",
+        },
+        {
+          t: "01:28",
+          l: "L07 · CPU Scheduling",
+          ty: "Whiteboard OCR",
+          x: "Gantt: P0 24ms, P1 3ms, P2 3ms → avg wait 17 ms",
+        },
+        {
+          t: "03:58",
+          l: "L07 · CPU Scheduling",
+          ty: "Transcript",
+          x: "Turnaround = Completion − Arrival. Waiting = Turnaround − Burst.",
+        },
+        {
+          t: "02:40",
+          l: "L06 · Deadlocks",
+          ty: "Transcript",
+          x: "…starvation-এর সাথে deadlock-এর পার্থক্য আলোচনা করা হয়েছে…",
+        },
+      ];
+      function renderSearch() {
+        const q = ($("searchIn").value || "").toLowerCase();
+        const rs = q
+          ? RESULTS.filter(
+              (r) =>
+                r.x.toLowerCase().includes(q) || r.ty.toLowerCase().includes(q),
+            )
+          : RESULTS;
+        $("searchRes").innerHTML = rs.length
+          ? rs
+              .map((r) => {
+                const re = new RegExp(
+                  q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                  "gi",
+                );
+                return `<div class="sres" onclick="go('lecture');seek(${r.t.split(":")[0] * 60 + +r.t.split(":")[1]})">
+  <div class="top"><span class="chip on mono"><i class="fa-solid fa-play"></i> ${r.t}</span><span class="chip">${r.ty}</span><span class="chip acc">${r.l}</span><span class="chip" style="margin-left:auto">timestamp-linked</span></div>
+  <div class="snip">${q ? r.x.replace(re, (m) => `<mark>${m}</mark>`) : r.x}</div></div>`;
+              })
+              .join("")
+          : '<p class="sub" style="color:var(--muted)">No matches — অন্য শব্দ দিয়ে চেষ্টা করুন।</p>';
+      }
+      renderSearch();
+      const QA = [
+        {
+          k: ["optimal", "sjf"],
+          a: "SJF তাত্ত্বিকভাবে optimal — গড় waiting time সবচেয়ে কম দেয়, যদি সব burst time আগে জানা থাকে। তবে বাস্তবে এটা predict করা কঠিন।",
+          s: "02:23",
+        },
+        {
+          k: ["turnaround", "formula", "tat"],
+          a: "Turnaround Time = Completion − Arrival। আর Waiting Time = Turnaround − Burst। Formulas স্লাইডে ⚡ দেওয়া আছে।",
+          s: "03:58",
+        },
+        {
+          k: ["convoy"],
+          a: "Convoy Effect মানে FCFS-এ একটা বড় প্রসেসের পেছনে ছোট প্রসেসগুলো আটকে যাওয়া। Gantt উদাহরণে গড় wait 17 ms হয়েছিল।",
+          s: "01:10",
+        },
+        {
+          k: ["quantum", "round robin", "rr"],
+          a: "Round Robin-এ time quantum 4 ms ধরা হয়েছে। বড় হলে FCFS-এর মতো, ছোট হলে switching overhead বাড়ে।",
+          s: "03:16",
+        },
+        {
+          k: ["aging", "starvation"],
+          a: "Starvation মানে প্রসেস দীর্ঘদিন CPU পাচ্ছে না। সমাধান: Aging — অপেক্ষার সময়ের সাথে priority ধীরে ধীরে বাড়ানো।",
+          s: "02:58",
+        },
+      ];
+      function ask(preset) {
+        const inp = $("chatIn"),
+          q = (preset || inp.value).trim();
+        if (!q) return;
+        inp.value = "";
+        $("chatB").insertAdjacentHTML(
+          "beforeend",
+          `<div class="msg user">${q}</div>`,
+        );
+        setTimeout(() => {
+          const ql = q.toLowerCase();
+          const hit = QA.find((x) => x.k.some((k) => ql.includes(k)));
+          const ans = hit
+            ? hit.a
+            : "ভালো প্রশ্ন! এই ডেমোতে canned উত্তর আছে — optimal, turnaround formula, convoy effect, quantum, starvation জিজ্ঞেস করে দেখুন। (Production-এ BanglaT5 QA model বসবে।)";
+          const src = hit
+            ? `<span class="src" onclick="go('lecture');seek(${hit.s.split(":")[0] * 60 + +hit.s.split(":")[1]})"><i class="fa-solid fa-play"></i> ${hit.s}</span>`
+            : "";
+          $("chatB").insertAdjacentHTML(
+            "beforeend",
+            `<div class="msg ai bn">${ans}${src}</div>`,
+          );
+          $("chatB").scrollTop = 1e6;
+        }, 700);
+        $("chatB").scrollTop = 1e6;
+      }
+
+      /* ---------- quiz, flashcards, topic notes: real data from the selected lecture ---------- */
+      let QZ = null,
+        QZ_DONE = false,
+        CARDS = [],
+        fcI = 0,
+        STUDY = null;
+      const picks = {};
+      const qzVideo = () =>
+        MY_VIDEOS.find((v) => v.id === +($("qzLecture") || {}).value);
+      function fillQzLectures() {
+        const sel = $("qzLecture");
+        if (!sel) return;
+        const keep = sel.value;
+        sel.innerHTML = MY_VIDEOS.length
+          ? MY_VIDEOS.map(
+              (v) => `<option value="${v.id}">${esc(v.title)}</option>`,
+            ).join("")
+          : '<option value="">(কোনো lecture নেই)</option>';
+        if (keep && MY_VIDEOS.some((v) => String(v.id) === keep))
+          sel.value = keep;
+        loadStudy();
+      }
+      function onQzLectureChange() {
+        QZ = null;
+        QZ_DONE = false;
+        $("quizWrap").innerHTML =
+          '<p class="sub" style="color: var(--muted)">"Generate quiz" চাপো।</p>';
+        $("scoreChip").textContent = "Score: —";
+        loadStudy();
+      }
+      async function loadStudy() {
+        const v = qzVideo();
+        CARDS = [];
+        fcI = 0;
+        STUDY = null;
+        if (!v) {
+          fcShow();
+          renderTopicNotes();
+          return;
+        }
+        try {
+          const ws = await Auth.call(
+            "GET",
+            "/api/pipeline/videos/" + v.id + "/workspace",
+          );
+          const order = ["E3", "E2", "E1"];
+          const cond = order.find((c) => ws.summaries && ws.summaries[c]);
+          STUDY = cond ? { cond, ...ws.summaries[cond] } : null;
+          if (STUDY)
+            CARDS = (STUDY.summary.flashcards || []).map((f) => [
+              f.front,
+              f.back,
+            ]);
+        } catch (e) {
+          STUDY = null;
+        }
+        fcShow();
+        renderTopicNotes();
+      }
+      function renderTopicNotes() {
+        const v = qzVideo();
+        $("tnTitle").textContent = v
+          ? v.title + " — Topic-wise Notes"
+          : "Topic-wise Notes";
+        if (!STUDY) {
+          $("tnWrap").innerHTML =
+            '<p class="sub" style="color: var(--muted)">এই lecture এখনো process হয়নি। Lecture Studio থেকে process করো।</p>';
+          return;
+        }
+        const times = STUDY.chunk_times || {};
+        const rows = (STUDY.summary.key_points || []).map((k) => {
+          const ms = times[(k.evidence_chunks || [])[0]];
+          return `<div class="sumline"><span class="t">${ms == null ? "" : fmt(Math.floor(ms / 1000))}</span><span>${esc(k.point)}</span></div>`;
+        });
+        const exam = (STUDY.summary.exam_important_points || []).map(
+          (k) =>
+            `<div class="sumline"><span class="t">⚡</span><span>${esc(k.point)}</span></div>`,
+        );
+        $("tnWrap").innerHTML =
+          rows.join("") +
+            (exam.length
+              ? '<h4 style="margin:12px 0 4px">Exam-important</h4>' +
+                exam.join("")
+              : "") ||
+          '<p class="sub" style="color: var(--muted)">এখনো কোনো key point নেই।</p>';
+      }
+      async function generateQuiz() {
+        const v = qzVideo();
+        if (!v)
+          return toast("আগে একটা lecture বাছো", "fa-triangle-exclamation");
+        const btn = $("qzGen");
+        btn.disabled = true;
+        $("quizWrap").innerHTML =
+          '<p class="sub" style="color: var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i> Quiz তৈরি হচ্ছে… (AI-র উপর নির্ভর করে ১০–৬০ সেকেন্ড)</p>';
+        try {
+          QZ = await Auth.call("POST", "/api/learn/quizzes", {
+            title: "Quiz — " + v.title,
+            difficulty: "medium",
+            language: "auto",
+            question_count: +$("qzCount").value,
+            sources: [{ kind: "video", id: v.id }],
+          });
+          QZ_DONE = false;
+          for (const k in picks) delete picks[k];
+          renderQuiz();
+          toast("Quiz তৈরি হয়েছে ✨");
+        } catch (e) {
+          $("quizWrap").innerHTML =
+            `<p class="sub" style="color: var(--danger, #e66)">${esc(e)}</p>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      function renderQuiz() {
+        if (!QZ) return;
+        $("quizWrap").innerHTML = QZ.questions
+          .map(
+            (q, i) =>
+              `<div class="qcard" data-i="${i}"><div class="qq bn">${i + 1}. ${esc(q.question)}</div><div class="opts">${q.options.map((o, j) => `<button class="opt bn" data-j="${j}" onclick="pickOpt(this,${i},${j})">${String.fromCharCode(65 + j)}. ${esc(o)}</button>`).join("")}</div><div class="qexp hidden bn"></div></div>`,
+          )
+          .join("");
+        $("scoreChip").textContent = "Score: —";
+      }
+      function pickOpt(el, i, j) {
+        if (QZ_DONE) return;
+        picks[i] = j;
+        el.closest(".opts")
+          .querySelectorAll(".opt")
+          .forEach((o) => o.classList.remove("sel"));
+        el.classList.add("sel");
+      }
+      async function gradeQuiz() {
+        if (!QZ) return toast("আগে quiz তৈরি করো", "fa-triangle-exclamation");
+        if (QZ_DONE) return;
+        const answers = QZ.questions.map((_, i) => picks[i]);
+        if (answers.some((a) => a === undefined))
+          return toast("সব প্রশ্নের উত্তর দাও", "fa-triangle-exclamation");
+        try {
+          const r = await Auth.call(
+            "POST",
+            "/api/learn/quizzes/" + QZ.id + "/attempts",
+            { answers },
+          );
+          QZ_DONE = true;
+          document.querySelectorAll(".qcard").forEach((card) => {
+            const i = +card.dataset.i,
+              rv = r.review[i];
+            card.querySelectorAll(".opt").forEach((o, j) => {
+              o.classList.remove("sel");
+              if (j === rv.correct_index) o.classList.add("right");
+              else if (j === rv.your_answer) o.classList.add("wrong");
+            });
+            const ex = card.querySelector(".qexp");
+            ex.innerHTML =
+              "💡 " +
+              esc(rv.explanation || "") +
+              (rv.source_ms == null
+                ? ""
+                : ` <span class="chip on mono" style="margin-left:6px"><i class="fa-solid fa-play"></i> ${fmt(Math.floor(rv.source_ms / 1000))}</span>`);
+            ex.classList.remove("hidden");
+          });
+          $("scoreChip").textContent =
+            `Score: ${r.score} / ${r.total} (${r.percent}%)`;
+          toast(`Quiz graded — ${r.score}/${r.total} সঠিক`);
+        } catch (e) {
+          toast(String(e), "fa-triangle-exclamation");
+        }
+      }
+      function fcShow() {
+        const has = CARDS.length > 0;
+        $("fcF").textContent = has
+          ? CARDS[fcI][0]
+          : "এই lecture-এর flashcard এখনো নেই (আগে process করো)";
+        $("fcB").textContent = has ? CARDS[fcI][1] : "…";
+        $("fcN").textContent = has ? fcI + 1 + " / " + CARDS.length : "0 / 0";
+        $("flash").classList.remove("flip");
+      }
+      function fcNav(d) {
+        if (!CARDS.length) return;
+        fcI = (fcI + d + CARDS.length) % CARDS.length;
+        fcShow();
+      }
+      function exportDeck() {
+        if (!CARDS.length)
+          return toast(
+            "এই lecture-এর flashcard নেই",
+            "fa-triangle-exclamation",
+          );
+        const q = (t) => '"' + String(t).replace(/"/g, '""') + '"';
+        const csv =
+          "\ufefffront,back\n" +
+          CARDS.map((c) => q(c[0]) + "," + q(c[1])).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([csv], { type: "text/csv;charset=utf-8" }),
+        );
+        a.download = "flashcards.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      /* ---------- notes ---------- */
+      const BM = [
+        { t: 88, txt: "Gantt chart worked example (whiteboard)" },
+        { t: 255, txt: "Formulas slide — exam important ⚡" },
+      ];
+      function renderNotes() {
+        $("noteList").innerHTML =
+          BM.map(
+            (b, i) =>
+              `<div class="note-it" onclick="go('lecture');seek(${b.t})"><b class="mono" style="color:var(--primary)"><i class="fa-solid fa-play"></i> ${fmt(b.t)}</b> — ${b.txt}</div>`,
+          ).join("") ||
+          '<p class="sub" style="color:var(--muted)">এখনো কোনো note নেই।</p>';
+        setInterval(() => {
+          $("noteT").textContent = fmt(sim.t);
+        }, 300);
+      }
+      function saveNote() {
+        const v = $("noteTxt").value.trim();
+        if (!v) return toast("আগে note লিখুন", "fa-triangle-exclamation");
+        BM.unshift({ t: sim.t, txt: `${$("noteTag").value} — ${v}` });
+        $("noteTxt").value = "";
+        renderNotes();
+        toast("Note saved @ " + fmt(sim.t) + " ✅");
+      }
+      renderNotes();
+
+      /* ---------- analytics ---------- */
+      (function () {
+        const wk = [35, 52, 40, 68, 90, 25, 74],
+          lb = ["S", "M", "T", "W", "T", "F", "S"];
+        $("barChart").innerHTML = wk
+          .map(
+            (v, i) =>
+              `<div class="bcol" title="${v} min"><div class="bar" style="height:${(v / 90) * 100}%"></div><span>${lb[i]}</span></div>`,
+          )
+          .join("");
+        let off = 0;
+        const seg = [
+          [62, "#0d9488"],
+          [22, "#5b6cf0"],
+          [10, "#f59e0b"],
+          [6, "#e11d48"],
+        ];
+        $("donut").innerHTML =
+          seg
+            .map((s) => {
+              const c = `<circle r="15.9" cx="21" cy="21" fill="transparent" stroke="${s[1]}" stroke-width="6" stroke-dasharray="${s[0]} ${100 - s[0]}" stroke-dashoffset="${25 - off}"/>`;
+              off += s[0];
+              return c;
+            })
+            .join("") +
+          '<text x="21" y="23" text-anchor="middle" font-size="7" fill="#8fb8ad">12 lectures</text>';
+        let st = "";
+        for (let i = 0; i < 28; i++) {
+          st += `<i class="${i > 20 ? "hot" : Math.random() > 0.3 ? "on" : ""}"></i>`;
+        }
+        $("streak").innerHTML = st;
+        $("engage").innerHTML = LIB.map(
+          (l) =>
+            `<div style="margin-bottom:10px"><div style="display:flex;font-size:12px;margin-bottom:4px"><span>${l.t.split("—")[0]}</span><b style="margin-left:auto">${l.p}%</b></div><div class="pbar"><div style="width:${l.p}%"></div></div></div>`,
+        ).join("");
+      })();
+
+      /* ---------- export ---------- */
+      function exportSum(kind) {
+        if (kind === "pdf")
+          return toast(
+            "PDF export production-এ backend (ReportLab) দিয়ে হবে",
+            "fa-circle-info",
+          );
+        let txt =
+          "BUJHIAI — LECTURE SUMMARY EXPORT\n================================\nLecture 07 — CPU Scheduling (CSE 3203)\nConfig: " +
+          sim.config +
+          "\n\n--- TRANSCRIPT ---\n" +
+          SEG.map((s) => `[${fmt(s[0])}] ${s[1]}`).join("\n");
+        txt +=
+          "\n\n--- SLIDE / WHITEBOARD TEXT ---\n" +
+          SLIDES.map(
+            (s) =>
+              `[${fmt(s.t)}] (${s.type}) ${s.title}: ${s.lines.join(" | ")}`,
+          ).join("\n");
+        txt +=
+          "\n\n--- BANGLA SUMMARY ---\n" +
+          SUM2.map((s) => `[${fmt(s[0])}] ${s[1]}`).join("\n");
+        if (kind === "txt") {
+          const b = new Blob([txt], { type: "text/plain;charset=utf-8" });
+          dl(b, "LectureLens_L07_summary.txt");
+        } else {
+          const b = new Blob(
+            [
+              '<html><head><meta charset="utf-8"><\/head><body><pre style="font-family:Calibri">' +
+                txt.replace(/</g, "&lt;") +
+                "<\/pre><\/body><\/html>",
+            ],
+            { type: "application/msword" },
+          );
+          dl(b, "LectureLens_L07_summary.doc");
+        }
+        toast(
+          (kind === "txt" ? "TXT" : "DOCX") + " export downloaded ✅",
+          "fa-file-export",
+        );
+      }
+      function dl(blob, name) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+      }
+
+      /* ---------- session, greeting, profile ---------- */
+      const ME = Auth.me() || { name: "Student", email: "" },
+        _f = ME.name.split(" ")[0],
+        _h = new Date().getHours();
+      $("greet").textContent =
+        _h < 12 ? "Good Morning" : _h < 17 ? "Good Afternoon" : "Good Evening";
+      ["gName", "tName"].forEach((k) => ($(k).textContent = _f));
+      $("uName").textContent = ME.name;
+      $("uMail").textContent = ME.email;
+      $("uAva").textContent = ME.name
+        .split(" ")
+        .map((w) => w[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+      $("pfName").value = ME.name;
+      $("pfMail").value = ME.email;
+      $("pfDept").value = ME.dept || "";
+      $("pfLvl").value = ME.level || "short";
+      $("pfLang").value = ME.lang || "en";
+      sim.level = ME.level || "short";
+      $("lvlSel").value = sim.level;
+      $("upLvl").value = sim.level;
+      async function saveProfile() {
+        try {
+          await Auth.update({
+            name: $("pfName").value.trim() || ME.name,
+            dept: $("pfDept").value.trim(),
+            level: $("pfLvl").value,
+            lang: $("pfLang").value,
+          });
+          toast("Profile saved");
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          toast(typeof e === "string" ? e : "Could not save profile");
+        }
+      }
+
+      /* ---------- system settings & summarization restriction ---------- */
+      let sysSettings = window.__SYSTEM_SETTINGS__ || {
+        disable_student_summarization: false,
+      };
+
+      function isSummarizationDisabled() {
+        const isStudent = ME && ME.role === "student";
+        return isStudent && !!sysSettings.disable_student_summarization;
+      }
+
+      function applySummarizationRestriction() {
+        const disabled = isSummarizationDisabled();
+        const notice = $("summarizationDisabledNotice");
+        if (notice) notice.classList.toggle("hidden", !disabled);
+
+        const btnRun = $("btnRunSummarization");
+        const btnLive = $("btnSimulateLive");
+        if (btnRun) {
+          btnRun.disabled = disabled;
+          btnRun.style.opacity = disabled ? "0.55" : "1";
+          btnRun.style.cursor = disabled ? "not-allowed" : "pointer";
+          btnRun.title = disabled
+            ? "অ্যাডমিন কর্তৃক ভিডিও সামারাইজেশন বন্ধ রাখা হয়েছে"
+            : "";
+        }
+        if (btnLive) {
+          btnLive.disabled = disabled;
+          btnLive.style.opacity = disabled ? "0.55" : "1";
+          btnLive.style.cursor = disabled ? "not-allowed" : "pointer";
+          btnLive.title = disabled
+            ? "অ্যাডমিন কর্তৃক ভিডিও সামারাইজেশন বন্ধ রাখা হয়েছে"
+            : "";
+        }
+
+        // Nav item badge in sidebar
+        const navUpload = document.querySelector(
+          '.nav-item[data-view="upload"]',
+        );
+        if (navUpload) {
+          let badge = navUpload.querySelector(".lock-badge");
+          if (disabled) {
+            if (!badge) {
+              navUpload.insertAdjacentHTML(
+                "beforeend",
+                '<span class="lock-badge chip bad" style="margin-left:auto;padding:2px 7px;font-size:10px;line-height:1;"><i class="fa-solid fa-ban"></i> Off</span>',
+              );
+            }
+          } else if (badge) {
+            badge.remove();
+          }
+        }
+
+        // Lecture summary tab notice
+        const sumTabNotice = $("sumTabNotice");
+        if (sumTabNotice) {
+          sumTabNotice.classList.toggle("hidden", !disabled);
+        }
+      }
+
+      async function refreshSystemSettings() {
+        try {
+          const res = await Auth.call("GET", "/api/system/settings");
+          if (res && typeof res.disable_student_summarization === "boolean") {
+            sysSettings = res;
+            applySummarizationRestriction();
+          }
+        } catch (e) {}
+      }
+
+      applySummarizationRestriction();
+      setInterval(refreshSystemSettings, 8000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshSystemSettings();
+      });
+    </script>
+  </body>
+</html>

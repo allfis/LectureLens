@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TITLE}} — LectureLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/card.css"></head>
+<body><main class="box center-t"><a class="logo" href="/">Lecture<i>Lens</i></a>
+<div class="code">{{CODE}}</div><h1 style="margin:10px 0 6px">{{TITLE}}</h1><p class="s">{{DETAIL}}</p>
+<div id="act" class="actions"></div></main>
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+const m=Auth.me(),a=document.getElementById('act');
+function btn(t,h,g){const x=document.createElement('a');x.className='btn'+(g?' ghost':'');x.href=h;x.textContent=t;a.appendChild(x);return x}
+if(m){btn('Go to my dashboard',Auth.home());const o=btn('Log out','#',true);o.onclick=e=>{e.preventDefault();Auth.logout()}}
+else{btn('Log in','/auth/login');btn('Return home','/',true)}
+</script></body></html>

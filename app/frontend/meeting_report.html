@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meeting Report & Notes - LectureLens</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #087f78;
+        --primary-dark: #065e59;
+        --primary-light: #e6f7f6;
+        --bg: #f5f8f8;
+        --card: #ffffff;
+        --ink: #102a2b;
+        --muted: #55716d;
+        --border: #d4e2e0;
+        --danger: #d9383a;
+        --danger-light: #fbe9e9;
+        --radius: 12px;
+        --shadow: 0 4px 16px rgba(8, 127, 120, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header.top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 28px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--primary);
+        text-decoration: none;
+      }
+      .brand i {
+        font-style: italic;
+        color: #e67e22;
+      }
+      .container {
+        max-width: 1050px;
+        margin: 28px auto;
+        padding: 0 16px;
+        width: 100%;
+        flex: 1;
+      }
+      .nav-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 24px 28px;
+        margin-bottom: 24px;
+      }
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .meta {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        transition: 0.2s ease;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      .btn-alt {
+        background: var(--primary-light);
+        color: var(--primary);
+        border: 1px solid var(--primary);
+      }
+      .btn-alt:hover {
+        background: #d6f2f0;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .badge-ended {
+        background: #eef2f5;
+        color: #64748b;
+      }
+      .badge-active {
+        background: #e6f9ed;
+        color: #10b981;
+      }
+      .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--primary-dark);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+      .summary-box {
+        background: #fdfdfd;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        margin-top: 14px;
+      }
+      .insight-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+      .insight-item b {
+        color: var(--primary);
+        display: block;
+        margin-bottom: 4px;
+      }
+      .frames-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+      .frame-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .frame-card img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        display: block;
+      }
+      .frame-meta {
+        padding: 8px 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .empty-state {
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .actions-bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .notice {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        display: none;
+      }
+      .notice.error {
+        background: var(--danger-light);
+        color: var(--danger);
+        display: block;
+      }
+      .notice.success {
+        background: #e6f9ed;
+        color: #0d8a5b;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!--SERVER_USER-->
+    <header class="top">
+      <a class="brand" href="/">Lecture<i>Lens</i></a>
+      <div>
+        <span id="who" class="meta" style="margin-right: 12px"></span>
+        <button class="btn btn-alt" onclick="Auth.logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <a class="nav-back" href="/meeting">
+        <i class="fa-solid fa-arrow-left"></i> Back to Live Classes
+      </a>
+
+      <div id="noticeBox" class="notice"></div>
+
+      <!-- Main Meeting Header Card -->
+      <div class="card">
+        <div class="header-row">
+          <div>
+            <h1 id="meetingTitle">Loading meeting details...</h1>
+            <p id="meetingMeta" class="meta" style="margin-top: 6px"></p>
+          </div>
+          <div class="actions-bar" id="reportActions">
+            <span id="statusBadge" class="badge"></span>
+            <button id="btnGenReport" class="btn btn-primary" onclick="generateReport()">
+              <i class="fa-solid fa-file-pdf"></i> Generate PDF Report
+            </button>
+            <a id="btnDownloadReport" class="btn btn-alt" style="display:none;" target="_blank">
+              <i class="fa-solid fa-download"></i> Download Report (PDF)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Summary / PDF Preview Section -->
+      <div class="card">
+        <div class="section-title">
+          <i class="fa-solid fa-book-open"></i> Lecture Summary
+        </div>
+        <div id="summaryContent">
+          <div class="empty-state">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size:24px;margin-bottom:8px"></i>
+            <p>Loading or generating summary...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes, Insights & Key Decisions -->
+      <div class="card">
+        <div class="section-title">
+          <i class="fa-solid fa-list-check"></i> Key Insights & Action Items
+        </div>
+        <div id="insightsList" class="grid-2">
+          <div class="empty-state">No recorded insights yet.</div>
+        </div>
+      </div>
+
+      <!-- Screen Captures & Frames -->
+      <div class="card">
+        <div class="section-title">
+          <i class="fa-solid fa-images"></i> Board & Slide Captures
+        </div>
+        <div id="framesList" class="frames-grid">
+          <div class="empty-state">No slide captures recorded for this meeting.</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/auth.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const meetingId = parseInt(params.get("meeting_id") || "0", 10);
+      let currentMeeting = null;
+      let currentReport = null;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function showNotice(text, isError = false) {
+        const el = $("noticeBox");
+        el.textContent = text;
+        el.className = "notice " + (isError ? "error" : "success");
+        setTimeout(() => (el.className = "notice"), 6000);
+      }
+
+      function esc(t) {
+        return String(t || "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[c]);
+      }
+
+      async function loadAll() {
+        if (!meetingId) {
+          showNotice("Invalid meeting ID specified in URL.", true);
+          return;
+        }
+
+        try {
+          const user = Auth.me();
+          if (user) $("who").textContent = `${user.full_name} (${user.role})`;
+
+          // 1. Load meeting details
+          currentMeeting = await Auth.call("GET", `/api/meetings/${meetingId}`);
+          $("meetingTitle").textContent = currentMeeting.title || `Meeting #${meetingId}`;
+          $("meetingMeta").textContent = `${currentMeeting.scheduled_at ? new Date(currentMeeting.scheduled_at).toLocaleString() : "Ad-hoc meeting"} · Hosted by ${currentMeeting.host?.name || "Teacher"}`;
+          $("statusBadge").textContent = currentMeeting.status;
+          $("statusBadge").className = "badge badge-" + currentMeeting.status;
+
+          // 2. Load insights & frames concurrently
+          const [insights, frames] = await Promise.all([
+            Auth.call("GET", `/api/meetings/${meetingId}/insights`).catch(() => []),
+            Auth.call("GET", `/api/meetings/${meetingId}/frames`).catch(() => []),
+          ]);
+
+          renderInsights(insights);
+          renderFrames(frames);
+
+          // 3. Check if report already generated
+          if (currentMeeting.reports && currentMeeting.reports.length) {
+            const latest = currentMeeting.reports[currentMeeting.reports.length - 1];
+            loadReport(latest.id);
+          } else {
+            $("summaryContent").innerHTML = `
+              <div class="empty-state">
+                <p>No final report has been generated yet.</p>
+                <button class="btn btn-primary" style="margin-top:10px;" onclick="generateReport()">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Report Now
+                </button>
+              </div>`;
+          }
+        } catch (e) {
+          showNotice(typeof e === "string" ? e : (e.message || "Failed to load meeting details."), true);
+        }
+      }
+
+      async function loadReport(reportId) {
+        try {
+          const rep = await Auth.call("GET", `/api/meetings/${meetingId}/report/${reportId}`);
+          currentReport = rep;
+          renderReport(rep);
+          $("btnDownloadReport").href = `/api/meetings/${meetingId}/report/${reportId}/download`;
+          $("btnDownloadReport").style.display = "inline-flex";
+          $("btnGenReport").textContent = "Re-generate PDF Report";
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function renderReport(rep) {
+        if (!rep || !rep.summary) return;
+        const s = rep.summary;
+        let html = "";
+        if (s.overview) {
+          html += `<div class="summary-box"><b><i class="fa-solid fa-align-left" style="color:var(--primary);margin-right:6px"></i> Summary:</b>${s.source ? `<div class="meta" style="font-size:12px;margin-top:2px">${esc(s.source)}</div>` : ""}<div style="margin-top:6px">${esc(s.overview)}</div></div>`;
+        }
+        if (s.topics && s.topics.length) {
+          html += `<div class="summary-box"><b><i class="fa-solid fa-bookmark" style="color:var(--primary);margin-right:6px"></i> Key Points:</b><ul style="margin-left:22px;margin-top:6px">` +
+                  s.topics.map(t => `<li style="margin-bottom:4px">${esc(typeof t === 'string' ? t : t.title || JSON.stringify(t))}</li>`).join("") +
+                  `</ul></div>`;
+        }
+        if (s.decisions && s.decisions.length) {
+          html += `<div class="summary-box"><b><i class="fa-solid fa-gavel" style="color:var(--primary);margin-right:6px"></i> Key Decisions:</b><ul style="margin-left:22px;margin-top:6px">` +
+                  s.decisions.map(d => `<li style="margin-bottom:4px">${esc(typeof d === 'string' ? d : d.text || JSON.stringify(d))}</li>`).join("") +
+                  `</ul></div>`;
+        }
+        if (s.action_items && s.action_items.length) {
+          html += `<div class="summary-box"><b><i class="fa-solid fa-check-double" style="color:var(--primary);margin-right:6px"></i> Action Items:</b><ul style="margin-left:22px;margin-top:6px">` +
+                  s.action_items.map(a => `<li style="margin-bottom:4px">${esc(typeof a === 'string' ? a : a.text || JSON.stringify(a))}</li>`).join("") +
+                  `</ul></div>`;
+        }
+        if (s.questions && s.questions.length) {
+          html += `<div class="summary-box"><b><i class="fa-solid fa-circle-question" style="color:var(--primary);margin-right:6px"></i> Questions Raised:</b><ul style="margin-left:22px;margin-top:6px">` +
+                  s.questions.map(q => `<li style="margin-bottom:4px">${esc(typeof q === 'string' ? q : q.text || JSON.stringify(q))}</li>`).join("") +
+                  `</ul></div>`;
+        }
+        if (s.conclusions) {
+          const concHtml = Array.isArray(s.conclusions)
+            ? `<ul style="margin-left:22px;margin-top:6px">` + s.conclusions.map(c => `<li style="margin-bottom:4px">${esc(typeof c === 'string' ? c : JSON.stringify(c))}</li>`).join("") + `</ul>`
+            : `<div style="margin-top:6px">${esc(s.conclusions)}</div>`;
+          html += `<div class="summary-box"><b><i class="fa-solid fa-flag-checkered" style="color:var(--primary);margin-right:6px"></i> Conclusions:</b><br>${concHtml}</div>`;
+        }
+        if (s.visual_context) {
+          let vcHtml = "";
+          if (typeof s.visual_context === "object") {
+            if (s.visual_context.slide_content && Array.isArray(s.visual_context.slide_content)) {
+              vcHtml = `<ul style="margin-left:22px;margin-top:6px">` + s.visual_context.slide_content.map(c => `<li style="margin-bottom:4px">${esc(c)}</li>`).join("") + `</ul>`;
+            } else {
+              vcHtml = `<pre style="white-space:pre-wrap;font-family:inherit;margin-top:6px">${esc(JSON.stringify(s.visual_context, null, 2))}</pre>`;
+            }
+          } else {
+            vcHtml = `<div style="margin-top:6px">${esc(s.visual_context)}</div>`;
+          }
+          html += `<div class="summary-box"><b><i class="fa-solid fa-image" style="color:var(--primary);margin-right:6px"></i> Visual & Slide Analysis:</b><br>${vcHtml}</div>`;
+        }
+        $("summaryContent").innerHTML = html || `<div class="summary-box">Report ready. Click Download to save PDF.</div>`;
+      }
+
+      async function generateReport() {
+        $("btnGenReport").disabled = true;
+        $("btnGenReport").innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating Report...`;
+        try {
+          const res = await Auth.call("POST", `/api/meetings/${meetingId}/report`);
+          showNotice("Meeting report generated successfully!");
+          await loadReport(res.id);
+          const [insights, frames] = await Promise.all([
+            Auth.call("GET", `/api/meetings/${meetingId}/insights`).catch(() => []),
+            Auth.call("GET", `/api/meetings/${meetingId}/frames`).catch(() => []),
+          ]);
+          renderInsights(insights);
+          renderFrames(frames);
+        } catch (e) {
+          showNotice(typeof e === "string" ? e : (e.message || "Could not generate report. Make sure meeting is ended."), true);
+        } finally {
+          $("btnGenReport").disabled = false;
+          $("btnGenReport").innerHTML = `<i class="fa-solid fa-file-pdf"></i> Generate PDF Report`;
+        }
+      }
+
+      function renderInsights(items) {
+        if (!items || !items.length) {
+          $("insightsList").innerHTML = `<div class="empty-state" style="grid-column: 1/-1">No recorded notes or insights for this meeting.</div>`;
+          return;
+        }
+        $("insightsList").innerHTML = items.map(item => `
+          <div class="insight-item">
+            <b>${esc(item.title || item.kind || "Note")}</b>
+            <div>${esc(item.content)}</div>
+            <div class="meta" style="margin-top:6px;font-size:11px">${new Date(item.created_at).toLocaleTimeString()}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderFrames(items) {
+        if (!items || !items.length) {
+          $("framesList").innerHTML = `<div class="empty-state" style="grid-column: 1/-1">No slide captures found.</div>`;
+          return;
+        }
+        $("framesList").innerHTML = items.map(f => `
+          <div class="frame-card">
+            <a href="${f.url}" target="_blank">
+              <img src="${f.url}" alt="Capture frame" />
+            </a>
+            <div class="frame-meta">${new Date(f.captured_at).toLocaleTimeString()}</div>
+          </div>
+        `).join("");
+      }
+
+      loadAll();
+    </script>
+  </body>
+</html>
