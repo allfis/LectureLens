@@ -1,0 +1,6 @@
+role,full_name,email,password
+teacher,Prof. Sarah Teacher,sarah.teacher@example.com,
+student,Rahim Uddin,rahim.uddin@example.com,Rahim2026
+student,Karim Ali,karim.ali@example.com,
+student,Bad Password,bad.pass@example.com,short
+
