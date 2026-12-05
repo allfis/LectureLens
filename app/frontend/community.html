@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Community - LectureLens</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root { --ink:#102a2b; --muted:#55716d; --bg:#edf8f3; --paper:#fff; --line:#c8e0d5; --soft:#f3f8f5; --teal:#087f78; --red:#bd3d45; --amber:#c58a00; --shadow:0 10px 26px #174c3d14; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:linear-gradient(135deg,#edf8f3,#f7fbf8); color:var(--ink); font:14px/1.5 "Plus Jakarta Sans","Hind Siliguri",sans-serif; min-height:100vh; }
+      a { color: var(--teal); }
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; }
+      .topbar { position:sticky; top:0; z-index:5; height:56px; display:flex; align-items:center; gap:12px; padding:0 18px; background:#ffffffcc; backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+      .back { display:inline-flex; align-items:center; gap:6px; padding:7px 12px 7px 9px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); font-weight:600; font-size:13px; text-decoration:none; white-space:nowrap; }
+      .back:hover { background:var(--soft); border-color:var(--teal); color:var(--teal); }
+      .back svg { width:16px; height:16px; }
+      .brand { font-weight:800; font-size:19px; color:var(--ink); text-decoration:none; }
+      .brand i { font-style:normal; color:var(--teal); }
+      .links { display:flex; gap:4px; margin-left:8px; }
+      .links a { padding:6px 10px; border-radius:8px; color:var(--muted); font-weight:600; font-size:13px; text-decoration:none; }
+      .links a:hover { background:var(--soft); color:var(--ink); }
+      .who { margin-left:auto; display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; }
+      .who b { color:var(--ink); font-weight:700; }
+      .role { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e5f3ed; color:var(--teal); text-transform:capitalize; }
+      .who button { background:none; border:0; color:var(--muted); padding:6px 8px; border-radius:8px; }
+      .who button:hover { background:var(--soft); color:var(--ink); }
+      .shell { max-width:1240px; margin:auto; padding:18px 18px 40px; }
+      .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+      .page-head h1 { font-size:24px; line-height:1.15; margin:0; }
+      .page-head p { margin:3px 0 0; color:var(--muted); font-size:13px; }
+      .grid { display:grid; grid-template-columns:270px minmax(0,1fr) 300px; gap:16px; align-items:start; }
+      .grid.empty { grid-template-columns:minmax(0,1fr) 300px; }
+      .side { position:sticky; top:74px; display:grid; gap:16px; min-width:0; max-height:calc(100vh - 92px); overflow:auto; }
+      .panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:16px; min-width:0; }
+      .side .panel { margin-bottom:0; }
+      .panel-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+      h2 { margin:0; font-size:15px; display:flex; align-items:center; gap:8px; }
+      h3 { margin:0; font-size:17px; }
+      .meta { color:var(--muted); font-size:12.5px; }
+      .btn { border:0; border-radius:9px; padding:8px 13px; background:var(--teal); color:#fff; font-weight:700; font-size:13px; }
+      .btn:hover { filter:brightness(1.06); }
+      .btn.alt { background:#e5f3ed; color:var(--teal); }
+      .btn.danger { background:#fff0f0; color:var(--red); }
+      .btn.small { padding:5px 10px; font-size:12px; border-radius:8px; }
+      .btn:disabled { opacity:.5; cursor:not-allowed; }
+      input, select, textarea { width:100%; border:1px solid var(--line); border-radius:9px; padding:8px 10px; font-size:13px; background:#fbfefd; color:var(--ink); }
+      input:focus, textarea:focus, select:focus { outline:2px solid #087f7833; border-color:var(--teal); }
+      textarea { min-height:64px; resize:vertical; }
+      input[type=checkbox], input[type=file] { width:auto; }
+      .stack { display:grid; gap:8px; }
+      .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .msg { min-height:16px; font-size:12.5px; margin:6px 0 0; }
+      .msg.bad { color:var(--red); } .msg.ok { color:var(--teal); }
+      .count-pill { font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px; background:var(--soft); color:var(--muted); }
+      .group { display:flex; gap:10px; align-items:center; width:100%; text-align:left; border:1px solid var(--line); background:#fbfefc; border-radius:11px; padding:9px 10px; margin-bottom:7px; color:var(--ink); }
+      .group:hover { border-color:var(--teal); }
+      .group.active { border-color:var(--teal); background:#e5f3ed; box-shadow:inset 3px 0 0 var(--teal); }
+      .avatar { flex:none; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-weight:800; color:#fff; background:linear-gradient(135deg,#087f78,#2878b5); font-size:14px; }
+      .group strong { display:block; font-size:13.5px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .group .info { min-width:0; }
+      details.new { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+      details.new summary { cursor:pointer; font-weight:700; color:var(--teal); font-size:13px; list-style:none; }
+      details.new summary::-webkit-details-marker { display:none; }
+      details.new[open] summary { margin-bottom:8px; }
+      .ghead { display:flex; gap:12px; align-items:flex-start; }
+      .ghead .avatar { width:46px; height:46px; font-size:18px; border-radius:12px; }
+      .members { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+      .members span { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; background:var(--soft); border:1px solid var(--line); border-radius:999px; padding:3px 4px 3px 10px; }
+      .members span.owner { background:#e5f3ed; border-color:#b7dccd; padding-right:10px; }
+      .members button { border:0; background:#fff0f0; color:var(--red); border-radius:999px; width:20px; height:20px; line-height:20px; padding:0; font-weight:800; }
+      .invite { margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+      .invite .row input { flex:1; min-width:200px; }
+      .post { border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; background:#fff; }
+      .post.pinned { border-color:#e3b341; background:#fffdf5; }
+      .post h3 { font-size:15.5px; margin:8px 0 0; }
+      .badge { display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px; background:#e5f3ed; color:var(--teal); text-transform:uppercase; letter-spacing:.03em; }
+      .badge.notice { background:#fff4d6; color:#8a6100; }
+      .badge.meeting_reminder { background:#e7efff; color:#2d4f9c; }
+      .badge.pin { background:#fff4d6; color:#8a6100; }
+      .body { white-space:pre-wrap; margin:8px 0; }
+      .attach { display:inline-flex; gap:6px; align-items:center; margin-top:6px; padding:6px 10px; border:1px solid var(--line); border-radius:9px; background:var(--soft); text-decoration:none; font-weight:600; font-size:13px; }
+      .reactions { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+      .reactions button { border:1px solid var(--line); background:#fff; border-radius:20px; padding:3px 10px; font-size:14px; }
+      .reactions button.on { background:#e5f3ed; border-color:var(--teal); }
+      .post-actions { display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--soft); }
+      .notif { border-bottom:1px solid var(--soft); padding:9px 4px; cursor:pointer; border-radius:8px; }
+      .notif:hover { background:var(--soft); }
+      .notif.unread div { font-weight:700; }
+      .notif.unread div::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--teal); margin-right:6px; vertical-align:middle; }
+      .notif small { display:block; font-weight:400; color:var(--muted); }
+      .unread-count { background:var(--red); color:#fff; border-radius:20px; padding:0 7px; font-size:11px; }
+      .empty-state { text-align:center; padding:44px 24px; }
+      .empty-state .big { width:64px; height:64px; margin:0 auto 14px; border-radius:18px; display:grid; place-items:center; background:#e5f3ed; color:var(--teal); }
+      .empty-state .big svg { width:32px; height:32px; }
+      .empty-state h3 { font-size:19px; margin-bottom:6px; }
+      .empty-state p { color:var(--muted); margin:0 auto 6px; max-width:440px; }
+      .email-box { display:inline-block; margin-top:8px; padding:6px 12px; border-radius:9px; background:var(--soft); border:1px dashed var(--line); font-weight:700; }
+      .ghead-bar { display:flex; align-items:center; gap:12px; }
+      .ghead-bar .avatar { width:42px; height:42px; font-size:17px; border-radius:12px; }
+      .ghead-bar .t { min-width:0; flex:1; }
+      .ghead-bar h3 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .compose-bar { display:flex; align-items:center; gap:10px; width:100%; border:1px dashed var(--line); background:var(--soft); border-radius:11px; padding:10px 12px; color:var(--muted); font-weight:600; text-align:left; margin-top:12px; }
+      .compose-bar:hover { border-color:var(--teal); color:var(--teal); }
+      .compose { margin-top:12px; padding-top:12px; border-top:1px solid var(--soft); }
+      .feed-h { display:flex; align-items:center; justify-content:space-between; margin:16px 0 10px; }
+      .mlist { display:grid; gap:4px; max-height:260px; overflow:auto; margin:0 -4px; padding:0 4px; }
+      .mrow { display:flex; align-items:center; gap:8px; padding:5px 4px; border-radius:8px; }
+      .mrow:hover { background:var(--soft); }
+      .mrow .avatar { width:26px; height:26px; font-size:11px; border-radius:8px; }
+      .mrow .avatar.t { background:linear-gradient(135deg,#c58a00,#e3b341); }
+      .mrow .n { min-width:0; flex:1; line-height:1.2; }
+      .mrow .n b { display:block; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mrow .n small { display:block; color:var(--muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mrow button { border:0; background:none; color:var(--muted); width:22px; height:22px; border-radius:6px; font-weight:800; opacity:0; }
+      .mrow:hover button { opacity:1; }
+      .mrow button:hover { background:#fff0f0; color:var(--red); }
+      .add-row { display:flex; gap:6px; margin-top:10px; }
+      .add-row input { padding:7px 9px; font-size:12.5px; }
+      .add-row .btn { white-space:nowrap; }
+      .notif-list { max-height:300px; overflow:auto; }
+      .hidden { display:none !important; }
+      @media (max-width: 1080px) { .grid { grid-template-columns:250px minmax(0,1fr); } .grid > .right { grid-column:1 / -1; position:static; } .grid.empty { grid-template-columns:1fr; } }
+      @media (max-width: 760px) { .grid { grid-template-columns:1fr; } .side { position:static; } .links { display:none; } .topbar { padding:0 10px; gap:8px; } .who #whoName { display:none; } }
+    </style>
+  </head>
+  <body>
+    <!--SERVER_USER-->
+    <header class="topbar">
+      <a class="back" href="/dashboard" title="Back to the dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Dashboard
+      </a>
+      <a class="brand" href="/dashboard">Lecture<i>Lens</i></a>
+      <nav class="links"><a href="/meeting">Live Classes</a><a href="/learn" id="learnLink">Learn</a></nav>
+      <div class="who"><b id="whoName"></b><span class="role" id="whoRole"></span><button id="logout" type="button">Sign out</button></div>
+    </header>
+
+    <div class="shell">
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle">Community</h1>
+          <p id="pageSub"></p>
+        </div>
+      </div>
+
+      <div class="grid" id="grid">
+        <aside class="side left" id="leftCol">
+          <section class="panel">
+            <div class="panel-h"><h2>My classes <span class="count-pill" id="groupCount">0</span></h2></div>
+            <div id="groupList"><span class="meta">Loading...</span></div>
+            <details class="new hidden" id="newGroupBox">
+              <summary>+ Create a new class</summary>
+              <div class="stack">
+                <input id="gName" maxlength="120" placeholder="e.g. CSE 3201 – Sec A" />
+                <textarea id="gDesc" maxlength="1000" placeholder="What is this class for? (optional)"></textarea>
+                <button class="btn" id="gCreate" type="button">Create class</button>
+              </div>
+              <p class="msg" id="gMsg"></p>
+            </details>
+          </section>
+        </aside>
+
+        <main id="mainCol">
+          <section class="panel empty-state hidden" id="emptyState">
+            <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <h3 id="emptyTitle"></h3>
+            <p id="emptyText"></p>
+            <div id="emptyExtra"></div>
+          </section>
+
+          <section class="panel hidden" id="groupHead">
+            <div class="ghead-bar">
+              <div class="avatar" id="gAvatar">C</div>
+              <div class="t">
+                <h3 id="gTitle"></h3>
+                <p class="meta" id="gInfo" style="margin:2px 0 0"></p>
+              </div>
+            </div>
+            <div id="composer" class="hidden">
+              <button class="compose-bar" id="openCompose" type="button">✏️ Write a post for this class…</button>
+              <div class="compose hidden" id="composeBox">
+                <div class="stack">
+                  <div class="row">
+                    <select id="pKind" aria-label="Post type" style="width:auto">
+                      <option value="announcement">Announcement</option>
+                      <option value="notice">Important notice</option>
+                      <option value="text">Text update</option>
+                    </select>
+                    <label class="meta row" style="gap:6px"><input id="pPin" type="checkbox" /> Pin to top</label>
+                  </div>
+                  <input id="pTitle" maxlength="200" placeholder="Title (optional for text updates)" />
+                  <textarea id="pBody" maxlength="4000" placeholder="Write the announcement..."></textarea>
+                  <div class="row" style="justify-content:space-between">
+                    <input id="pFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" />
+                    <div class="row"><button class="btn alt" id="pCancel" type="button">Cancel</button><button class="btn" id="pSend" type="button">Post</button></div>
+                  </div>
+                  <p class="meta" style="margin:0">Students can read and react, but cannot post or comment.</p>
+                </div>
+              </div>
+              <p class="msg" id="pMsg"></p>
+            </div>
+          </section>
+
+          <section class="hidden" id="feedPanel">
+            <div class="feed-h"><h2>Posts <span class="count-pill" id="postCount">0</span></h2></div>
+            <div id="feed"><span class="meta">No posts yet.</span></div>
+          </section>
+        </main>
+
+        <aside class="side right">
+          <section class="panel hidden" id="membersPanel">
+            <div class="panel-h"><h2>Members <span class="count-pill" id="memberCount">0</span></h2></div>
+            <div class="mlist" id="memberList"></div>
+            <div id="inviteBox" class="hidden">
+              <div class="add-row">
+                <input id="inviteEmail" type="email" maxlength="254" placeholder="student@email.com" />
+                <button class="btn small" id="inviteGo" type="button">Add</button>
+              </div>
+              <p class="msg" id="inviteMsg"></p>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-h">
+              <h2>Notifications <span class="unread-count hidden" id="unreadBadge">0</span></h2>
+              <button class="btn alt small" id="readAll" type="button">Mark all read</button>
+            </div>
+            <div id="notifList" class="notif-list"><span class="meta">No notifications.</span></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <script src="/static/auth.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const me = Auth.me();
+      const isTeacher = !!me && me.role === "teacher";
+      const REACTIONS = ["👍", "❤️", "👏", "🎉", "😮", "🙏"];
+      const KIND = { announcement: "Announcement", notice: "Important notice", text: "Update", meeting_reminder: "Meeting reminder" };
+      let groups = [];
+      let current = null;
+      let isOwner = false;
+      let posts = [];
+
+      async function api(method, url, body) {
+        const opts = { method, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } };
+        if (body instanceof FormData) opts.body = body;
+        else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+        const res = await fetch(url, opts);
+        if (res.status === 204) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const d = data.detail;
+          const text = typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(" ") : "Something went wrong.";
+          throw new Error(text);
+        }
+        return data;
+      }
+      const say = (id, text, bad = false) => { const n = $(id); n.textContent = text || ""; n.className = "msg " + (bad ? "bad" : "ok"); };
+      const when = (v) => (v ? new Date(/Z|[+-]\d\d:\d\d$/.test(v) ? v : v + "Z").toLocaleString() : "");
+      const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); Object.assign(n, props); n.append(...kids); return n; };
+
+      const initial = (name) => (String(name || "?").trim()[0] || "?").toUpperCase();
+      const studentsIn = (g) => Math.max(0, (g.member_count || 0) - 1);
+
+      function renderGroups() {
+        const box = $("groupList");
+        box.replaceChildren();
+        $("groupCount").textContent = groups.length;
+        const none = !groups.length;
+        $("emptyState").classList.toggle("hidden", !none);
+        ["groupHead", "composer", "feedPanel", "membersPanel"].forEach((id) => none && $(id).classList.add("hidden"));
+        $("leftCol").classList.toggle("hidden", none && !isTeacher);
+        $("grid").classList.toggle("empty", none && !isTeacher);
+        if (none) {
+          if (isTeacher) {
+            $("emptyTitle").textContent = "Create your first class";
+            $("emptyText").textContent = "A class is a group of your students. Add students by email, post announcements, and only they will see the lectures you share with that class.";
+            $("emptyExtra").replaceChildren(el("button", { className: "btn", type: "button", textContent: "+ Create a class", onclick: () => { $("newGroupBox").open = true; $("gName").focus(); } }));
+            box.append(el("span", { className: "meta", textContent: "No classes yet." }));
+          } else {
+            $("emptyTitle").textContent = "You are not in a class yet";
+            $("emptyText").textContent = "Ask your teacher to add you to their class with your account email. Once added, you will see the class announcements here and the teacher's lectures in your library.";
+            $("emptyExtra").replaceChildren(el("div", { className: "email-box", textContent: me.email || "" }));
+          }
+          return;
+        }
+        for (const g of groups) {
+          const btn = el("button", { className: "group" + (current && current.id === g.id ? " active" : ""), type: "button" },
+            el("span", { className: "avatar", textContent: initial(g.name) }),
+            el("span", { className: "info" },
+              el("strong", { textContent: g.name }),
+              el("span", { className: "meta", textContent: studentsIn(g) + " student" + (studentsIn(g) === 1 ? "" : "s") + (g.is_owner ? " · you teach" : " · " + g.owner_name) })));
+          btn.onclick = () => selectGroup(g.id);
+          box.append(btn);
+        }
+      }
+
+      async function selectGroup(id) {
+        current = groups.find((g) => g.id === id) || null;
+        if (!current) return;
+        isOwner = !!current.is_owner;
+        renderGroups();
+        $("groupHead").classList.remove("hidden");
+        $("gAvatar").textContent = initial(current.name);
+        $("gTitle").textContent = current.name;
+        $("gInfo").textContent = (current.description ? current.description + " · " : "") + "Teacher: " + current.owner_name + " · " + studentsIn(current) + " student(s)";
+        $("inviteBox").classList.toggle("hidden", !isOwner);
+        $("composer").classList.toggle("hidden", !isOwner);
+        $("composeBox").classList.add("hidden");
+        $("openCompose").classList.remove("hidden");
+        $("feedPanel").classList.remove("hidden");
+        $("membersPanel").classList.remove("hidden");
+        await Promise.all([loadMembers(), loadPosts()]);
+        history.replaceState(null, "", "/community?group=" + id);
+      }
+
+      async function loadMembers() {
+        const box = $("memberList");
+        box.replaceChildren();
+        try {
+          const members = await api("GET", `/api/community/groups/${current.id}/members`);
+          members.sort((x, y) => (x.role === "owner" ? -1 : y.role === "owner" ? 1 : x.name.localeCompare(y.name)));
+          $("memberCount").textContent = members.filter((m) => m.role !== "owner").length;
+          for (const m of members) {
+            const teacher = m.role === "owner";
+            const row = el("div", { className: "mrow" },
+              el("span", { className: "avatar" + (teacher ? " t" : ""), textContent: initial(m.name) }),
+              el("span", { className: "n" },
+                el("b", { textContent: m.name }),
+                el("small", { textContent: teacher ? "Teacher" : (isOwner && m.email ? m.email : "Student") })));
+            if (isOwner && !teacher) {
+              row.append(el("button", { type: "button", title: "Remove " + m.name, textContent: "×",
+                onclick: async () => { if (!confirm("Remove " + m.name + " from this class?")) return; try { await api("DELETE", `/api/community/groups/${current.id}/members/${m.user_id}`); await refreshGroups(); } catch (e) { say("inviteMsg", e.message, true); } } }));
+            }
+            box.append(row);
+          }
+        } catch (e) { box.append(el("span", { className: "msg bad", textContent: e.message })); }
+      }
+
+      async function loadPosts() {
+        try { posts = await api("GET", `/api/community/groups/${current.id}/posts`); }
+        catch (e) { posts = []; $("feed").replaceChildren(el("span", { className: "msg bad", textContent: e.message })); return; }
+        renderFeed();
+      }
+
+      function renderFeed() {
+        const feed = $("feed");
+        feed.replaceChildren();
+        $("postCount").textContent = posts.length;
+        if (!posts.length) { feed.append(el("div", { className: "panel meta", style: "text-align:center", textContent: isOwner ? "No posts yet. Write the first announcement above." : "No posts in this class yet." })); return; }
+        for (const p of posts) feed.append(postCard(p));
+        const hash = new URLSearchParams(location.search).get("post");
+        if (hash) { const node = document.getElementById("post-" + hash); if (node) node.scrollIntoView({ block: "center" }); }
+      }
+
+      function postCard(p) {
+        const head = el("div", { className: "row" },
+          el("span", { className: "badge " + p.kind, textContent: KIND[p.kind] || p.kind }),
+          p.is_pinned ? el("span", { className: "badge pin", textContent: "Pinned" }) : "",
+          el("span", { className: "meta", textContent: p.author_name + " · " + when(p.created_at) }));
+        const card = el("article", { className: "post" + (p.is_pinned ? " pinned" : ""), id: "post-" + p.id }, head);
+        if (p.title) card.append(el("h3", { textContent: p.title }));
+        if (p.body) card.append(el("div", { className: "body", textContent: p.body }));
+        if (p.meeting) {
+          card.append(el("div", { className: "meta", textContent: "Live class: " + p.meeting.title + (p.meeting.scheduled_at ? " · " + when(p.meeting.scheduled_at) : "") + " · " + p.meeting.status }));
+        }
+        if (p.attachment) {
+          card.append(el("a", { className: "attach", href: p.attachment.url, target: "_blank", rel: "noopener", textContent: "📎 " + p.attachment.name }));
+        }
+        const bar = el("div", { className: "reactions" });
+        for (const e of p.allowed_reactions || REACTIONS) {
+          const count = (p.reactions && p.reactions[e]) || 0;
+          const mine = (p.my_reactions || []).includes(e);
+          const b = el("button", { type: "button", className: mine ? "on" : "", textContent: e + (count ? " " + count : "") });
+          b.onclick = async () => {
+            try {
+              const updated = await api("POST", `/api/community/groups/${current.id}/posts/${p.id}/reactions`, { emoji: e });
+              posts = posts.map((x) => (x.id === p.id ? updated : x));
+              renderFeed();
+            } catch (err) { say("pMsg", err.message, true); }
+          };
+          bar.append(b);
+        }
+        card.append(bar);
+        if (isOwner) {
+          card.append(el("div", { className: "post-actions" },
+            el("button", { className: "btn alt small", type: "button", textContent: p.is_pinned ? "Unpin" : "Pin", onclick: async () => {
+              try { await api("PATCH", `/api/community/groups/${current.id}/posts/${p.id}/pin`, { pinned: !p.is_pinned }); await loadPosts(); }
+              catch (err) { say("pMsg", err.message, true); } } }),
+            el("button", { className: "btn danger small", type: "button", textContent: "Delete", onclick: async () => {
+              if (!confirm("Delete this post for everyone in the group?")) return;
+              try { await api("DELETE", `/api/community/groups/${current.id}/posts/${p.id}`); await loadPosts(); }
+              catch (err) { say("pMsg", err.message, true); } } })));
+        }
+        return card;
+      }
+
+      async function loadGroups() {
+        try {
+          groups = await api("GET", "/api/community/groups");
+        } catch (e) { $("groupList").replaceChildren(el("span", { className: "msg bad", textContent: e.message })); return; }
+        renderGroups();
+        const wanted = Number(new URLSearchParams(location.search).get("group"));
+        const first = groups.find((g) => g.id === wanted) || groups[0];
+        if (first) selectGroup(first.id);
+      }
+
+      async function loadNotifications() {
+        try {
+          const data = await api("GET", "/api/community/notifications");
+          const badge = $("unreadBadge");
+          badge.textContent = data.unread;
+          badge.classList.toggle("hidden", !data.unread);
+          const box = $("notifList");
+          box.replaceChildren();
+          if (!data.items.length) { box.append(el("span", { className: "meta", textContent: "No notifications." })); return; }
+          for (const n of data.items) {
+            const row = el("div", { className: "notif" + (n.is_read ? "" : " unread") },
+              el("div", { textContent: n.title }),
+              el("small", { textContent: (n.body || "").slice(0, 140) + " · " + when(n.created_at) }));
+            row.onclick = async () => {
+              try { await api("POST", `/api/community/notifications/${n.id}/read`); } catch (e) {}
+              if (n.link && n.link.startsWith("/")) location.href = n.link;
+            };
+            box.append(row);
+          }
+        } catch (e) {}
+      }
+
+      $("gCreate").onclick = async () => {
+        try {
+          const g = await api("POST", "/api/community/groups", { name: $("gName").value, description: $("gDesc").value });
+          $("gName").value = ""; $("gDesc").value = "";
+          say("gMsg", "Class created. Now add students by email.");
+          $("newGroupBox").open = false;
+          await loadGroups();
+          selectGroup(g.id);
+        } catch (e) { say("gMsg", e.message, true); }
+      };
+      $("inviteGo").onclick = async () => {
+        const email = $("inviteEmail").value.trim();
+        if (!email) return;
+        try {
+          const r = await api("POST", `/api/community/groups/${current.id}/members`, { email });
+          $("inviteEmail").value = "";
+          say("inviteMsg", r.name + " was added.");
+          await refreshGroups();
+        } catch (e) { say("inviteMsg", e.message, true); }
+      };
+      $("pSend").onclick = async () => {
+        const title = $("pTitle").value.trim(), body = $("pBody").value.trim(), file = $("pFile").files[0];
+        if (!title && !body && !file) { say("pMsg", "Write a title, a message, or attach a file.", true); return; }
+        const form = new FormData();
+        form.append("kind", $("pKind").value);
+        form.append("title", title);
+        form.append("body", body);
+        form.append("pin", $("pPin").checked ? "true" : "false");
+        if (file) form.append("file", file, file.name);
+        $("pSend").disabled = true;
+        try {
+          await api("POST", `/api/community/groups/${current.id}/posts`, form);
+          $("pTitle").value = ""; $("pBody").value = ""; $("pFile").value = ""; $("pPin").checked = false;
+          say("pMsg", "Posted. Members have been notified.");
+          $("composeBox").classList.add("hidden");
+          $("openCompose").classList.remove("hidden");
+          await loadPosts();
+        } catch (e) { say("pMsg", e.message, true); }
+        $("pSend").disabled = false;
+      };
+      async function refreshGroups() {
+        const keep = current && current.id;
+        try { groups = await api("GET", "/api/community/groups"); } catch (e) { return; }
+        renderGroups();
+        if (keep && groups.some((g) => g.id === keep)) await selectGroup(keep);
+      }
+      $("openCompose").onclick = () => { $("openCompose").classList.add("hidden"); $("composeBox").classList.remove("hidden"); say("pMsg", ""); $("pTitle").focus(); };
+      $("pCancel").onclick = () => { $("composeBox").classList.add("hidden"); $("openCompose").classList.remove("hidden"); };
+      $("inviteEmail").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inviteGo").click(); });
+      $("readAll").onclick = async () => { try { await api("POST", "/api/community/notifications/read-all"); await loadNotifications(); } catch (e) {} };
+      $("logout").onclick = async () => { try { await Auth.logout(); } catch (e) {} location.href = "/auth/login"; };
+
+      function start() {
+        if (!me) { location.replace("/auth/login"); return; }
+        $("whoName").textContent = me.name;
+        $("whoRole").textContent = me.role;
+        $("pageTitle").textContent = isTeacher ? "Teacher Community" : "Class Community";
+        $("pageSub").textContent = isTeacher
+          ? "Your classes: add students, post announcements, and share lectures with them."
+          : "Announcements and updates from the classes your teachers added you to.";
+        document.title = $("pageTitle").textContent + " - LectureLens";
+        if (isTeacher) { $("newGroupBox").classList.remove("hidden"); $("learnLink").remove(); }
+        loadGroups();
+        loadNotifications();
+        setInterval(() => {
+          if (document.hidden) return;
+          loadNotifications();
+          if (!groups.length) refreshGroups();
+        }, 30000);
+      }
+      start();
+    </script>
+  </body>
+</html>
