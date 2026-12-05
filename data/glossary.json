@@ -1,0 +1,60 @@
+{
+ "terms": [
+  {
+   "canonical": "ওজোনীকরণ",
+   "bn": [
+    "ওজনীকরণ",
+    "ওজোনীকরণ",
+    "উজনিকরণ"
+   ],
+   "en": "Ozonolysis"
+  },
+  {
+   "canonical": "অ্যালডিহাইড",
+   "bn": [
+    "অ্যালডিহাইড",
+    "আলডিহাইড"
+   ],
+   "en": "aldehyde"
+  },
+  {
+   "canonical": "কিটোন",
+   "bn": [
+    "কিটোন",
+    "কিটন"
+   ],
+   "en": "ketone"
+  },
+  {
+   "canonical": "ডাইকিটোন",
+   "bn": [
+    "ডাইকিটোন",
+    "ডাইকিটন"
+   ],
+   "en": "diketone"
+  },
+  {
+   "canonical": "কার্বনিল",
+   "bn": [
+    "কার্বনিল",
+    "কার্বোনাইল"
+   ],
+   "en": "carbonyl"
+  },
+  {
+   "canonical": "অ্যালকিন",
+   "bn": [
+    "অ্যালকিন"
+   ],
+   "en": "alkene"
+  },
+  {
+   "canonical": "অ্যালকাইন",
+   "bn": [
+    "অ্যালকাইন"
+   ],
+   "en": "alkyne"
+  }
+ ],
+ "_note": "Add terms from your own lectures. bn = spellings the ASR produces; canonical = correct spelling; en = English term."
+}
