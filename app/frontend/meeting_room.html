@@ -1,0 +1,2508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meeting room - LectureLens</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #102a2b;
+        --muted: #55716d;
+        --bg: #edf8f3;
+        --paper: #fff;
+        --line: #c8e0d5;
+        --soft: #f3f8f5;
+        --teal: #087f78;
+        --teal-2: #0a9a91;
+        --blue: #2878b5;
+        --red: #bd3d45;
+        --shadow: 0 10px 26px #174c3d14;
+        --top-h: 56px;
+        --bar-h: 64px;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #edf8f3, #f7fbf8);
+        color: var(--ink);
+        font: 14px/1.5 "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+      }
+      .hidden { display: none !important; }
+      .meta { color: var(--muted); font-size: 12px; }
+      .meta.good { color: var(--teal); font-weight: 600; }
+      .meta.bad, .error { color: #8e2932; }
+
+      /* ---------------------------------------------------------------- top bar */
+      .topbar {
+        height: var(--top-h);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 18px;
+        background: #ffffffcc;
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line);
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink);
+        font: 600 13px inherit;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .back:hover { background: var(--soft); border-color: var(--teal); color: var(--teal); }
+      .back svg { width: 16px; height: 16px; }
+      .brand {
+        color: var(--ink);
+        font-size: 19px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .brand i { font-style: normal; color: var(--teal); }
+      .room-title {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: 6px;
+        padding-left: 14px;
+        border-left: 1px solid var(--line);
+      }
+      #meetingTitle {
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        background: #fff2d8;
+        color: #8a5d00;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .status.ok { background: #e5f3ed; color: var(--teal); }
+      .status.bad { background: #fff0f0; color: var(--red); }
+
+      /* ---------------------------------------------------------------- layout */
+      .room {
+        height: calc(100vh - var(--top-h));
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 14px;
+        padding: 14px;
+      }
+      .main-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .stage {
+        flex: 1;
+        min-height: 300px;
+        background: #102a2b;
+        border-radius: 14px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      #videoSurface { position: absolute; inset: 0; }
+      #videoSurface iframe {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        border: 0;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 25px;
+        text-align: center;
+        background: #102a2bf2;
+        color: #fff;
+      }
+      .overlay[hidden] { display: none; }
+      .overlay h1 { font-size: 22px; margin: 0 0 8px; }
+      .overlay p { max-width: 500px; margin: 0 auto 15px; color: #c7e1da; }
+
+      /* ---------------------------------------------------------------- control bar */
+      .callbar {
+        min-height: var(--bar-h);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        position: relative;
+      }
+      .callbar .tip {
+        position: absolute;
+        left: 14px;
+        font-size: 12px;
+        color: var(--muted);
+        cursor: help;
+        border-bottom: 1px dashed var(--muted);
+      }
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: var(--teal);
+        color: #fff;
+        font: 600 13px inherit;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 0.15s, filter 0.15s;
+      }
+      .btn:hover { filter: brightness(1.06); }
+      .btn.alt { background: #e5f3ed; color: var(--teal); }
+      .btn.alt:hover { background: #d7ede3; }
+      .btn.danger { background: #fff0f0; color: var(--red); }
+      .btn.danger:hover { background: #ffe2e2; }
+      .btn.solid-danger { background: var(--red); color: #fff; }
+      .btn.block { width: 100%; }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      .callbar .btn { border-radius: 999px; padding: 10px 18px; }
+
+      /* ---------------------------------------------------------------- side panel */
+      .side {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .side-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px 0;
+      }
+      .side-head h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 7px; }
+      #aiStateBadge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .ai-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 10px 10px 0;
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .ai-tabs::-webkit-scrollbar { display: none; }
+      .ai-tab-btn {
+        border: 0;
+        background: transparent;
+        padding: 8px 10px;
+        font: 600 12.5px inherit;
+        font-family: inherit;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        white-space: nowrap;
+      }
+      .ai-tab-btn:hover { color: var(--ink); }
+      .ai-tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 700; }
+      .count {
+        display: inline-block;
+        min-width: 18px;
+        padding: 0 5px;
+        margin-left: 3px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+      }
+      .ai-tab-btn.active .count { background: #e0f1ea; color: var(--teal); }
+      .panes { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 14px; }
+      .ai-tab-pane { display: none; }
+      .ai-tab-pane.active { display: block; }
+      .sub {
+        margin: 14px 0 6px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .sub:first-child { margin-top: 0; }
+      .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+      /* host controls */
+      .ai-ctrl-bar {
+        background: #f2faf6;
+        border: 1px solid #cce5da;
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+      .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+      .ctrl-grid label:first-child { grid-column: 1 / -1; }
+      #btnToggleAi { width: 100%; }
+      .ctrl-grid label { display: grid; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+      .ctrl-grid select, .note-add select, .note-add input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 7px;
+        font: inherit;
+        font-size: 12px;
+        background: #fff;
+        color: var(--ink);
+      }
+      #aiPendingStatus { display: block; margin-top: 6px; text-align: center; }
+      #btnAiFinish { margin-top: 6px; }
+      .mode-hint { margin: 0 0 8px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+      .cap { margin-top: 8px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 6px; }
+      .cap-row { display: grid; grid-template-columns: 92px 1fr 104px; align-items: center; gap: 8px; font-size: 12px; }
+      .cap-row span { font-weight: 700; color: var(--ink); }
+      .cap-row em { font-style: normal; color: var(--muted); font-size: 11px; text-align: right; }
+      .cap-row em.wide { grid-column: 2 / -1; text-align: left; }
+      .meter { display: block; height: 6px; background: #e6f1ec; border-radius: 99px; overflow: hidden; }
+      .meter b { display: block; height: 100%; width: 0; background: var(--teal); transition: width 0.25s; }
+      .cap-warn { margin: 0; padding: 6px 8px; font-size: 11px; line-height: 1.4; color: #7a4b00; background: #fff6e0; border-radius: 8px; }
+      .cap-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .cap-actions .btn { flex: 1 1 auto; padding: 7px 10px; font-size: 12px; }
+      .cap-line { margin: 0 0 10px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--teal); background: #eef8f4; border: 1px solid #cce5da; border-radius: 10px; }
+      .cap-line.bad { color: #8e2932; background: #fff1f1; border-color: #f0c9c9; }
+      #aiScreenPreview {
+        width: 100%;
+        max-height: 120px;
+        object-fit: contain;
+        background: #102a2b;
+        border-radius: 8px;
+        margin-top: 8px;
+      }
+
+      /* summary */
+      .live-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--red);
+        display: inline-block;
+        animation: pulse-dot 1.2s infinite;
+      }
+      @keyframes pulse-dot {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.3; transform: scale(0.85); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      .ai-box {
+        background: linear-gradient(180deg, #f7fcf9, #fff);
+        border: 1px solid #d5ece2;
+        border-left: 4px solid var(--teal);
+        border-radius: 10px;
+        padding: 12px 13px;
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--ink);
+        white-space: pre-wrap;
+      }
+      .ai-win-list { display: grid; gap: 7px; }
+      .ai-win-item {
+        background: var(--soft);
+        border-left: 3px solid var(--blue);
+        padding: 7px 9px;
+        border-radius: 0 9px 9px 0;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .ai-win-item.newest { border-left-color: var(--teal); background: #eef8f3; }
+      .ai-win-header { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+      details.stats { margin-top: 12px; }
+      details.stats summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600; }
+      .ai-metrics { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; font-size: 11px; color: var(--muted); }
+      .ai-metrics span { background: #eaf3ee; padding: 3px 8px; border-radius: 999px; }
+
+      /* transcript */
+      .transcript-list { display: grid; gap: 7px; }
+      .segment {
+        padding: 7px 9px;
+        border-left: 3px solid var(--teal);
+        background: var(--soft);
+        border-radius: 0 8px 8px 0;
+        font-size: 13px;
+      }
+      .segment time { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+      .partial { border-left-color: #c98d22; color: #80621f; }
+      .consent {
+        padding: 10px;
+        margin-top: 12px;
+        border: 1px solid #d6e5f3;
+        border-radius: 10px;
+        background: #f4f8ff;
+        color: #3d5d72;
+        font-size: 12px;
+      }
+      .consent p { margin: 0 0 6px; font-weight: 700; }
+      .consent label { display: block; margin-top: 3px; }
+      .privacy {
+        margin-top: 12px;
+        padding: 8px 10px;
+        background: #f4f8ff;
+        border: 1px solid #d6e5f3;
+        border-radius: 9px;
+        color: #3d5d72;
+        font-size: 11.5px;
+      }
+
+      /* slides */
+      .ocr-box { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #102a2b; margin-bottom: 8px; }
+      .ocr-box img { width: 100%; max-height: 200px; object-fit: contain; display: block; }
+      .ocr-text {
+        background: var(--soft);
+        border-radius: 9px;
+        padding: 9px 10px;
+        font-size: 13px;
+        white-space: pre-wrap;
+        color: var(--ink);
+      }
+
+      /* people */
+      .participants { display: grid; gap: 7px; }
+      .person {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--soft);
+        font-size: 13px;
+      }
+      .person small { display: block; color: var(--muted); }
+      .dot { width: 8px; height: 8px; background: #9ab0a9; border-radius: 50%; flex: none; }
+      .dot.live { background: #17a673; }
+
+      /* notes */
+      .note-add { display: grid; grid-template-columns: 92px 1fr auto; gap: 6px; margin-bottom: 8px; }
+      .note-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+      .note-tools .btn, .note-add .btn { padding: 7px 11px; font-size: 12px; }
+      .notes-list { display: grid; gap: 6px; }
+      .note {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+        align-items: start;
+        padding: 7px 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font-size: 13px;
+        background: #fbfefc;
+      }
+      .note.pinned { border-color: #e3b341; background: #fffaf0; }
+      .note .kind {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--teal);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding-top: 2px;
+      }
+      .note small { display: block; color: var(--muted); }
+      .note button {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 15px;
+        line-height: 1;
+        padding: 2px 4px;
+        color: var(--muted);
+      }
+      .note button.on { color: #c58a00; }
+      .frames-strip { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px; }
+      .frames-strip figure { margin: 0; flex: 0 0 96px; font-size: 11px; color: var(--muted); }
+      .frames-strip img {
+        width: 96px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        display: block;
+      }
+      .filebtn { display: inline-block; }
+      #reportLink { color: var(--teal); font-weight: 600; text-decoration: none; }
+
+      /* ---------------------------------------------------------------- small screens */
+      @media (max-width: 1100px) {
+        .room { grid-template-columns: minmax(0, 1fr) 330px; }
+      }
+      @media (max-width: 860px) {
+        .room { height: auto; grid-template-columns: 1fr; }
+        .stage { min-height: 56vh; }
+        .side { max-height: none; }
+        .panes { max-height: 70vh; }
+        .brand { display: none; }
+        .room-title { margin-left: 0; }
+        .callbar .tip { position: static; flex-basis: 100%; text-align: center; border: 0; text-decoration: underline dotted; }
+      }
+    </style>
+  </head>
+  <body>
+    <!--SERVER_USER-->
+    <header class="topbar">
+      <a id="backBtn" class="back" href="/meeting" title="Leave the room and go back to meetings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Live Classes
+      </a>
+      <a class="brand" href="/dashboard">Lecture<i>Lens</i></a>
+      <div class="room-title">
+        <span id="meetingTitle">Loading meeting...</span>
+        <span id="state" class="status">Connecting...</span>
+      </div>
+    </header>
+
+    <main class="room">
+      <section class="main-col">
+        <div class="stage">
+          <div id="videoSurface"></div>
+          <div id="overlay" class="overlay">
+            <div>
+              <h1 id="overlayTitle">Joining secure room</h1>
+              <p id="overlayText">Checking your meeting access and connecting to the media provider.</p>
+              <button id="retry" class="btn alt hidden" type="button">Retry connection</button>
+            </div>
+          </div>
+        </div>
+        <div class="callbar">
+          <span class="tip" title="Picture is black? Click the small arrow ^ next to the camera icon, choose your normal webcam (not 'IR camera'), and make sure no other app is using the camera.">Camera black?</span>
+          <button id="mic" class="btn alt" type="button" disabled>Mute microphone</button>
+          <button id="camera" class="btn alt" type="button" disabled>Turn camera off</button>
+          <button id="leave" class="btn solid-danger" type="button">Leave meeting</button>
+          <button id="end" class="btn danger hidden" type="button">End meeting</button>
+        </div>
+      </section>
+
+      <aside id="aiSuitePanel" class="side">
+        <div class="side-head">
+          <h2><span id="aiLiveDot" class="live-dot hidden"></span>AI Meeting Suite</h2>
+          <span id="aiStateBadge">Inactive</span>
+        </div>
+        <nav class="ai-tabs">
+          <button type="button" class="ai-tab-btn active" data-tab="tabAiSummary">Summary</button>
+          <button type="button" class="ai-tab-btn" data-tab="tabAiTranscript">Transcript</button>
+          <button type="button" class="ai-tab-btn" data-tab="tabAiOcr">Slides</button>
+          <button type="button" class="ai-tab-btn" data-tab="tabAiNotes">Notes</button>
+          <button type="button" class="ai-tab-btn" data-tab="tabPeople">People<span id="peopleCount" class="count">0</span></button>
+        </nav>
+
+        <div class="panes">
+          <!-- Summary (everyone sees it; the host also gets the controls) -->
+          <div id="tabAiSummary" class="ai-tab-pane active">
+            <div id="aiHostControls" class="ai-ctrl-bar hidden">
+              <div class="ctrl-grid">
+                <label for="aiAudioSrc">What should the AI listen to?
+                  <select id="aiAudioSrc">
+                    <option value="room">Whole meeting · everyone + my mic (recommended)</option>
+                    <option value="mic">My microphone only</option>
+                    <option value="both">My mic + another tab (YouTube etc.)</option>
+                    <option value="share">Another tab only (audio + video)</option>
+                  </select>
+                </label>
+                <label for="aiConfig">Mode
+                  <select id="aiConfig">
+                    <option value="E3">E3 · Speech + slides</option>
+                    <option value="E1">E1 · Speech only</option>
+                  </select>
+                </label>
+                <label for="aiLevel">Length
+                  <select id="aiLevel">
+                    <option value="short">Short</option>
+                    <option value="detailed">Detailed</option>
+                    <option value="quick">Quick</option>
+                  </select>
+                </label>
+              </div>
+              <p id="aiModeHint" class="mode-hint"></p>
+              <button id="btnToggleAi" class="btn block" type="button">Start Real-Time AI Summary</button>
+              <button id="btnAiFinish" class="btn danger block hidden" type="button">Stop &amp; save</button>
+              <div id="aiCapturePanel" class="cap hidden">
+                <div class="cap-row"><span>Meeting audio</span><i class="meter"><b id="lvRoom"></b></i><em id="capRoom">-</em></div>
+                <div class="cap-row"><span>My mic</span><i class="meter"><b id="lvMic"></b></i><em id="capMic">-</em></div>
+                <div class="cap-row"><span>Slides</span><em id="capSlides" class="wide">-</em></div>
+                <p id="aiCaptureWarn" class="cap-warn hidden"></p>
+                <div class="cap-actions">
+                  <button id="aiRecapture" class="btn alt hidden" type="button">Re-capture meeting audio</button>
+                  <button id="aiAddSlides" class="btn alt hidden" type="button">Let AI see &amp; hear my shared screen</button>
+                </div>
+              </div>
+              <span id="aiPendingStatus" class="meta"></span>
+              <video id="aiScreenPreview" class="hidden" muted autoplay playsinline></video>
+            </div>
+            <div id="aiCaptureLine" class="cap-line hidden"></div>
+
+            <div class="sub">Lecture summary so far</div>
+            <div id="aiSummaryBox" class="ai-box">No live summary yet. When the host starts the AI summary, a new summary appears every minute.</div>
+
+            <div class="sub">Minute by minute</div>
+            <div id="aiWindowList" class="ai-win-list">
+              <span class="meta">Each minute of the lecture gets its own short summary here.</span>
+            </div>
+
+            <details class="stats">
+              <summary>Processing stats</summary>
+              <div id="aiMetrics" class="ai-metrics"><span>No data yet</span></div>
+            </details>
+          </div>
+
+          <!-- Transcript -->
+          <div id="tabAiTranscript" class="ai-tab-pane">
+            <div class="row-between" style="margin-bottom: 8px">
+              <span class="sub" style="margin: 0">Speech to text (Whisper)</span>
+              <span id="transcriptState" class="meta">Not started</span>
+            </div>
+            <div id="aiTranscriptList" class="transcript-list">
+              <div class="person"><span class="dot"></span><span>No speech transcribed yet.</span></div>
+            </div>
+            <div id="consentBox" class="consent hidden">
+              <p>Optional: browser Web Speech recognition</p>
+              <label><input id="consent" type="checkbox" /> Consent to Web Speech</label>
+              <label><input id="saveAudio" type="checkbox" /> Save local audio</label>
+              <button id="startTranscript" class="btn alt" type="button" style="margin-top: 8px">Start Web Speech</button>
+            </div>
+            <div id="transcriptList" class="hidden"></div>
+            <button id="stopTranscript" class="btn danger hidden" type="button" style="margin-top: 8px">Stop Web Speech</button>
+            <div class="privacy">
+              <span id="recordingIndicator">Recording is not active.</span>
+              Web Speech covers only the authorized recorder's local microphone; remote Jitsi audio is not available to it.
+            </div>
+          </div>
+
+          <!-- Slides -->
+          <div id="tabAiOcr" class="ai-tab-pane">
+            <div class="sub">Current slide</div>
+            <div id="aiOcrBox" class="ocr-box hidden">
+              <img id="aiOcrImg" src="" alt="Live detected slide" />
+            </div>
+            <div class="sub">Text on the slide (OCR)</div>
+            <div id="aiOcrText" class="ocr-text">No slide text yet. When the host shares slides or a whiteboard, the text is read here in real time.</div>
+          </div>
+
+          <!-- Notes & frames -->
+          <div id="tabAiNotes" class="ai-tab-pane">
+            <div class="row-between" style="margin-bottom: 8px">
+              <span class="sub" style="margin: 0">Notes & captured frames</span>
+              <a id="reportLink" class="meta" href="/meeting">Report page</a>
+            </div>
+            <div id="notesHostTools" class="hidden">
+              <div class="note-add">
+                <select id="noteKind" aria-label="Note type">
+                  <option value="insight">Insight</option>
+                  <option value="decision">Decision</option>
+                  <option value="question">Question</option>
+                  <option value="action_item">Action item</option>
+                </select>
+                <input id="noteText" maxlength="2000" placeholder="Add a note..." />
+                <button id="noteAdd" class="btn" type="button">Add</button>
+              </div>
+              <div class="note-tools">
+                <button id="captureFrame" class="btn alt" type="button">Capture frame</button>
+                <label class="btn alt filebtn">Upload frames<input id="frameFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden /></label>
+              </div>
+              <p id="notesMsg" class="meta" style="margin: 0 0 8px"></p>
+            </div>
+            <div id="notesList" class="notes-list"><span class="meta">No notes yet.</span></div>
+            <div id="framesStrip" class="frames-strip"></div>
+          </div>
+
+          <!-- People -->
+          <div id="tabPeople" class="ai-tab-pane">
+            <div class="sub">In this meeting</div>
+            <div id="participants" class="participants">
+              <div class="person"><span class="dot"></span><span>Waiting for provider events...</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <script src="/static/auth.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const meetingId = Number(params.get("meeting_id"));
+      let api = null;
+      let provider = null;
+      let connected = false;
+      const participants = new Map();
+      const me = Auth.me();
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      let transcriptSession = null;
+      let recognition = null;
+      let recordingStream = null;
+      let recorder = null;
+      let transcriptRunning = false;
+      let transcriptStartedAt = 0;
+      let transcriptSequence = 0;
+      let audioSequence = 0;
+      let transcriptTimer = null;
+      let recordingTimer = null;
+      let connectionWatchdog = null;
+      let transcriptData = { segments: [] };
+      const pendingAudio = new Set();
+
+      function setState(text, tone = "") {
+        const el = $("state");
+        el.textContent = text;
+        el.className = "status " + tone;
+      }
+      function showOverlay(title, text, retry = false, error = false) {
+        $("overlayTitle").textContent = title;
+        $("overlayText").textContent = text;
+        $("overlayText").className = error ? "error" : "";
+        $("retry").classList.toggle("hidden", !retry);
+        $("overlay").hidden = false;
+      }
+      function hideOverlay() {
+        $("overlay").hidden = true;
+      }
+      function clearConnectionWatchdog() {
+        if (connectionWatchdog) {
+          clearTimeout(connectionWatchdog);
+          connectionWatchdog = null;
+        }
+      }
+      function providerFailure(message) {
+        clearConnectionWatchdog();
+        connected = false;
+        setState("Provider connection failed", "bad");
+        showOverlay("Unable to connect to meeting", message, true, true);
+      }
+      function safe(value) {
+        return String(value || "Unknown participant").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function renderParticipants() {
+        const list = [...participants.values()];
+        $("participants").innerHTML = list.length
+          ? list
+              .map(
+                (p) =>
+                  `<div class="person"><span class="dot ${p.live ? "live" : ""}"></span><span>${safe(p.name)}<small>${p.live ? "Connected" : "Disconnected"}</small></span></div>`,
+              )
+              .join("")
+          : '<div class="person"><span class="dot"></span><span>No provider participants yet</span></div>';
+      }
+      function elapsed(ms) {
+        const total = Math.max(0, Math.floor(ms / 1000));
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      }
+      function renderTranscript(data, partial = "") {
+        if (data && Array.isArray(data.segments)) transcriptData = data;
+        const rows = transcriptData.segments || [];
+        $("transcriptList").innerHTML = rows.length
+          ? rows
+              .map(
+                (segment) =>
+                  `<div class="segment"><time>${elapsed(segment.start_ms)} - ${elapsed(segment.end_ms)} · final</time>${safe(segment.text)}</div>`,
+              )
+              .join("")
+          : '<div class="person"><span class="dot"></span><span>No finalized speech yet.</span></div>';
+        if (partial)
+          $("transcriptList").insertAdjacentHTML(
+            "beforeend",
+            `<div class="segment partial"><time>Partial</time>${safe(partial)}</div>`,
+          );
+        $("transcriptList").scrollTop = $("transcriptList").scrollHeight;
+      }
+      async function loadTranscript() {
+        if (!meetingId || !me) return;
+        try {
+          const data = await Auth.call(
+            "GET",
+            `/api/meetings/${meetingId}/transcript`,
+          );
+          renderTranscript(data);
+          const active = (data.sessions || []).find(
+            (item) => item.status === "active",
+          );
+          if (!transcriptRunning && active)
+            $("transcriptState").textContent = "Active on another recorder";
+        } catch (error) {
+          if (!transcriptRunning)
+            $("transcriptState").textContent = "Unavailable";
+        }
+      }
+      async function sendSegment(text, start, end) {
+        if (!transcriptSession || !transcriptRunning || !text.trim()) return;
+        try {
+          await Auth.call(
+            "POST",
+            `/api/meetings/${meetingId}/transcript/sessions/${transcriptSession.id}/segments`,
+            {
+              sequence_no: transcriptSequence++,
+              start_ms: start,
+              end_ms: Math.max(start, end),
+              text: text.trim(),
+            },
+          );
+          await loadTranscript();
+        } catch (error) {
+          $("transcriptState").textContent = "Segment upload failed";
+        }
+      }
+      async function sendAudioChunk(blob, sequence) {
+        if (!transcriptSession || !blob.size) return;
+        const form = new FormData();
+        form.append("chunk", blob, `microphone-${sequence}.webm`);
+        const request = (async () => {
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            try {
+              const response = await fetch(
+                `/api/meetings/${meetingId}/transcript/sessions/${transcriptSession.id}/chunks?sequence_no=${sequence}`,
+                {
+                  method: "POST",
+                  body: form,
+                  credentials: "same-origin",
+                  headers: { "X-Requested-With": "fetch" },
+                },
+              );
+              if (response.ok) return;
+            } catch (error) {}
+            await new Promise((resolve) =>
+              setTimeout(resolve, 300 * (attempt + 1)),
+            );
+          }
+          $("transcriptState").textContent = "Audio upload failed";
+        })();
+        pendingAudio.add(request);
+        await request;
+        pendingAudio.delete(request);
+      }
+      function setupRecorder() {
+        if (!recordingStream) return;
+        if (!window.MediaRecorder)
+          throw new Error("This browser cannot record microphone audio.");
+        const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(
+          (item) => MediaRecorder.isTypeSupported(item),
+        );
+        recorder = new MediaRecorder(
+          recordingStream,
+          mime ? { mimeType: mime } : undefined,
+        );
+        recorder.ondataavailable = (event) => {
+          if (event.data.size) sendAudioChunk(event.data, audioSequence++);
+        };
+        recorder.onerror = () => {
+          $("transcriptState").textContent = "Recording failed";
+          $("recordingIndicator").textContent = "Recording failed.";
+        };
+        recorder.start(5000);
+        $("recordingIndicator").textContent = "Recording local microphone";
+        const recordingStartedAt = performance.now();
+        recordingTimer = setInterval(() => {
+          if (recorder && recorder.state === "recording")
+            $("recordingIndicator").textContent =
+              `Recording local microphone · ${elapsed(performance.now() - recordingStartedAt)}`;
+        }, 1000);
+      }
+      async function stopTranscription() {
+        transcriptRunning = false;
+        if (recordingTimer) {
+          clearInterval(recordingTimer);
+          recordingTimer = null;
+        }
+        if (transcriptTimer) {
+          clearInterval(transcriptTimer);
+          transcriptTimer = null;
+        }
+        if (recognition) {
+          recognition.onend = null;
+          recognition.stop();
+          recognition = null;
+        }
+        if (recorder && recorder.state !== "inactive") recorder.stop();
+        if (recordingStream)
+          recordingStream.getTracks().forEach((track) => track.stop());
+        recordingStream = null;
+        await Promise.allSettled([...pendingAudio]);
+        if (transcriptSession) {
+          try {
+            await Auth.call(
+              "POST",
+              `/api/meetings/transcript/sessions/${transcriptSession.id}/stop`,
+            );
+          } catch (error) {}
+        }
+        $("stopTranscript").classList.add("hidden");
+        $("consentBox").classList.remove("hidden");
+        $("startTranscript").disabled = false;
+        $("transcriptState").textContent = "Stopped";
+        $("recordingIndicator").textContent = "Recording is not active.";
+      }
+      async function startTranscription() {
+        if (!provider || !provider.is_host) return;
+        if (!SpeechRecognition) {
+          $("transcriptState").textContent =
+            "Browser speech recognition unavailable";
+          return;
+        }
+        if (!$("consent").checked) return;
+        $("startTranscript").disabled = true;
+        $("transcriptState").textContent =
+          "Requesting microphone permission...";
+        try {
+          if ($("saveAudio").checked) {
+            recordingStream = await navigator.mediaDevices.getUserMedia({
+              audio: true,
+              video: false,
+            });
+          }
+          transcriptSession = await Auth.call(
+            "POST",
+            `/api/meetings/${meetingId}/transcript/sessions`,
+            { consent: true, recording_enabled: $("saveAudio").checked },
+          );
+          transcriptStartedAt = performance.now();
+          transcriptSequence = 0;
+          audioSequence = 0;
+          transcriptRunning = true;
+          recognition = new SpeechRecognition();
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.lang = provider.transcript_language || "bn-BD";
+          recognition.onresult = (event) => {
+            let partial = "";
+            for (
+              let index = event.resultIndex;
+              index < event.results.length;
+              index += 1
+            ) {
+              const text = event.results[index][0].transcript;
+              if (event.results[index].isFinal) {
+                const end = Math.floor(performance.now() - transcriptStartedAt);
+                sendSegment(text, Math.max(0, end - 4000), end);
+              } else partial += text;
+            }
+            renderTranscript(null, partial);
+          };
+          recognition.onerror = (event) => {
+            if (
+              event.error === "not-allowed" ||
+              event.error === "service-not-allowed"
+            ) {
+              $("transcriptState").textContent =
+                "Microphone or speech permission denied";
+              stopTranscription();
+            } else
+              $("transcriptState").textContent = `Speech error: ${event.error}`;
+          };
+          recognition.onend = () => {
+            if (transcriptRunning) {
+              try {
+                recognition.start();
+              } catch (error) {}
+            }
+          };
+          recognition.start();
+          if (recordingStream) setupRecorder();
+          $("consentBox").classList.add("hidden");
+          $("stopTranscript").classList.remove("hidden");
+          $("transcriptState").textContent = "Listening locally";
+          transcriptTimer = setInterval(loadTranscript, 3000);
+        } catch (error) {
+          const diagnostic = logMediaDiagnostic(
+            "transcription.getUserMedia",
+            error,
+          );
+          if (recognition) {
+            recognition.onend = null;
+            recognition.stop();
+            recognition = null;
+          }
+          if (transcriptSession) {
+            try {
+              await Auth.call(
+                "POST",
+                `/api/meetings/transcript/sessions/${transcriptSession.id}/stop`,
+              );
+            } catch (stopError) {}
+            transcriptSession = null;
+          }
+          if (recordingStream)
+            recordingStream.getTracks().forEach((track) => track.stop());
+          recordingStream = null;
+          $("startTranscript").disabled = false;
+          $("transcriptState").textContent =
+            typeof error === "string"
+              ? error
+              : diagnostic.name === "NotAllowedError"
+                ? "Microphone permission was denied. Allow it for this site and retry."
+                : diagnostic.name === "NotFoundError"
+                  ? "No microphone was found."
+                  : diagnostic.name === "NotReadableError"
+                    ? "The microphone is busy or unavailable to the operating system."
+                    : diagnostic.name === "OverconstrainedError"
+                      ? "The microphone does not meet the requested constraints."
+                      : "Microphone permission denied or transcription could not start.";
+        }
+      }
+      function addParticipant(id, name, live = true) {
+        participants.set(String(id), { name, live });
+        renderParticipants();
+      }
+      function removeParticipant(id) {
+        const p = participants.get(String(id));
+        if (p) p.live = false;
+        renderParticipants();
+      }
+      function loadProviderScript(base) {
+        return new Promise((resolve, reject) => {
+          if (window.JitsiMeetExternalAPI) return resolve();
+          const script = document.createElement("script");
+          script.src = base.replace(/\/$/, "") + "/external_api.js";
+          script.onload = resolve;
+          script.onerror = () =>
+            reject(new Error("The Jitsi provider script could not be loaded."));
+          document.head.appendChild(script);
+        });
+      }
+      function logMediaDiagnostic(source, event) {
+        const error = event?.error || event;
+        const diagnostic = {
+          source,
+          name: error?.name || event?.name || "UnknownError",
+          message:
+            error?.message || event?.message || String(error || event || ""),
+          constraint: error?.constraint || event?.constraint || null,
+          stack: error?.stack || null,
+        };
+        console.error("[Jitsi media diagnostic]", diagnostic);
+        return diagnostic;
+      }
+      async function logPermissionState() {
+        if (!navigator.permissions?.query) return;
+        for (const name of ["camera", "microphone"]) {
+          try {
+            const result = await navigator.permissions.query({ name });
+            console.info(`[Jitsi media permission] ${name}: ${result.state}`);
+          } catch (error) {
+            console.warn(
+              `[Jitsi media permission] ${name}: unavailable`,
+              error,
+            );
+          }
+        }
+      }
+      function bindProviderEvents() {
+        const openPrejoin = () => {
+          if (connected) return;
+          hideOverlay();
+          setState("Check your camera, then press Join meeting", "");
+        };
+        api.addEventListener("prejoinScreenLoaded", openPrejoin);
+        setTimeout(() => {
+          // fallback: the provider's own screen is ready even if the event never arrives
+          if (
+            !connected &&
+            $("overlayTitle").textContent === "Joining secure room"
+          )
+            openPrejoin();
+        }, 8000);
+        api.addEventListener("connectionEstablished", () => {
+          clearConnectionWatchdog();
+          setState("Provider connected", "ok");
+        });
+        api.addEventListener("connectionInterrupted", () => {
+          connected = false;
+          setState("Reconnecting...", "");
+          showOverlay(
+            "Reconnecting",
+            "The media provider connection was interrupted.",
+          );
+        });
+        api.addEventListener("connectionRestored", () => {
+          clearConnectionWatchdog();
+          connected = true;
+          setState("Connected", "ok");
+          hideOverlay();
+        });
+        api.addEventListener("connectionFailed", (event) => {
+          console.error("[Jitsi] connectionFailed payload:", event);
+          providerFailure(
+            "The Jitsi provider could not establish a media connection.",
+          );
+        });
+        api.addEventListener("errorOccurred", (event) => {
+          console.error("[Jitsi] errorOccurred payload:", event);
+          if (!connected)
+            providerFailure(
+              event?.message ||
+                "The Jitsi provider reported a connection error.",
+            );
+        });
+        api.addEventListener("videoConferenceJoined", (event) => {
+          clearConnectionWatchdog();
+          connected = true;
+          setState("Connected", "ok");
+          hideOverlay();
+          addParticipant(event.id || "local", me.name, true);
+        });
+        api.addEventListener("videoConferenceLeft", () => {
+          connected = false;
+          setState("Left meeting", "");
+        });
+        api.addEventListener("participantJoined", (event) =>
+          addParticipant(event.id, event.displayName || "Participant", true),
+        );
+        api.addEventListener("participantLeft", (event) =>
+          removeParticipant(event.id),
+        );
+        api.addEventListener("audioMuteStatusChanged", (event) => {
+          $("mic").textContent = event.muted
+            ? "Unmute microphone"
+            : "Mute microphone";
+        });
+        api.addEventListener("videoMuteStatusChanged", (event) => {
+          $("camera").textContent = event.muted
+            ? "Turn camera on"
+            : "Turn camera off";
+        });
+        api.addEventListener("cameraError", (event) => {
+          const diagnostic = logMediaDiagnostic("cameraError", event);
+          showOverlay(
+            "Camera unavailable",
+            diagnostic.name === "NotAllowedError"
+              ? "Camera permission was denied. Allow camera access for this site and retry."
+              : diagnostic.name === "NotFoundError"
+                ? "No camera was found. You can continue with audio."
+                : diagnostic.name === "NotReadableError"
+                  ? "The camera is busy or unavailable to the operating system. Close other camera apps and retry."
+                  : diagnostic.name === "OverconstrainedError"
+                    ? "The camera does not meet the provider constraints. Try another camera or browser."
+                    : "The camera could not be started. Check browser and operating-system camera permissions.",
+            false,
+            true,
+          );
+        });
+        api.addEventListener("micError", (event) => {
+          const diagnostic = logMediaDiagnostic("micError", event);
+          showOverlay(
+            "Microphone unavailable",
+            diagnostic.name === "NotAllowedError"
+              ? "Microphone permission was denied. Allow microphone access for this site and retry."
+              : diagnostic.name === "NotFoundError"
+                ? "No microphone was found. You can continue with video."
+                : diagnostic.name === "NotReadableError"
+                  ? "The microphone is busy or unavailable to the operating system. Close other microphone apps and retry."
+                  : diagnostic.name === "OverconstrainedError"
+                    ? "The microphone does not meet the provider constraints. Try another microphone or browser."
+                    : "The microphone could not be started. Check browser and operating-system microphone permissions.",
+            false,
+            true,
+          );
+        });
+        api.addEventListener("readyToClose", () => {
+          if (!location.pathname.endsWith("/meeting"))
+            location.replace("/meeting");
+        });
+      }
+      async function connect() {
+        if (!meetingId)
+          return showOverlay(
+            "Invalid meeting room",
+            "This link does not contain a valid meeting identity.",
+            false,
+            true,
+          );
+        showOverlay(
+          "Joining secure room",
+          "Checking authorization and loading the media provider.",
+        );
+        setState("Authorizing...", "");
+        try {
+          provider = await Auth.call("GET", `/api/meetings/${meetingId}/call`);
+          $("meetingTitle").textContent = provider.title;
+          if (!provider.provider_base_url)
+            throw new Error("Meeting provider is not configured.");
+          await loadProviderScript(provider.provider_base_url);
+          if (!window.JitsiMeetExternalAPI)
+            throw new Error("Meeting provider API is unavailable.");
+          await logPermissionState();
+          api = new window.JitsiMeetExternalAPI(
+            new URL(provider.provider_base_url).hostname,
+            {
+              roomName: provider.room_name,
+              ...(provider.jitsi_jwt ? { jwt: provider.jitsi_jwt } : {}),
+              parentNode: $("videoSurface"),
+              width: "100%",
+              height: "100%",
+              userInfo: { displayName: provider.display_name },
+              configOverwrite: {
+                // The pre-join screen lets you SEE your camera and pick the right one before entering.
+                // (Laptops often default to an "IR camera" used for face login: it shows a black picture.)
+                prejoinConfig: { enabled: true, hideDisplayName: true },
+                disableDeepLinking: true,
+                startWithAudioMuted: false,
+                startWithVideoMuted: false,
+                resolution: 720,
+              },
+              interfaceConfigOverwrite: {
+                DISABLE_JOIN_LEAVE_NOTIFICATIONS: false,
+              },
+            },
+          );
+          bindProviderEvents();
+          connectionWatchdog = setTimeout(() => {
+            if (!connected)
+              providerFailure(
+                "Jitsi loaded, but the conference connection did not complete. Check microphone/camera permissions, network access, and the meeting expiry.",
+              );
+          }, 180000); // long enough to use the pre-join camera check
+          $("mic").disabled = false;
+          $("camera").disabled = false;
+          $("end").classList.toggle("hidden", !provider.is_host);
+          $("consentBox").classList.toggle("hidden", !provider.is_host);
+          if (!provider.is_host)
+            $("transcriptState").textContent = "Waiting for host transcription";
+          addParticipant("local", provider.display_name, false);
+        } catch (error) {
+          const message =
+            typeof error === "string"
+              ? error
+              : error.message || "Unable to join this meeting room.";
+          setState("Provider unavailable", "bad");
+          showOverlay("Unable to join meeting", message, true, true);
+        }
+      }
+      $("mic").onclick = () => api && api.executeCommand("toggleAudio");
+      $("camera").onclick = () => api && api.executeCommand("toggleVideo");
+      $("consent").onchange = () => {
+        $("startTranscript").disabled = !$("consent").checked;
+      };
+      $("startTranscript").onclick = startTranscription;
+      $("stopTranscript").onclick = stopTranscription;
+      $("retry").onclick = () => {
+        if (api) {
+          api.dispose();
+          api = null;
+        }
+        connect();
+      };
+      $("leave").onclick = async () => {
+        if (provider && provider.is_host && transcriptRunning)
+          await stopTranscription();
+        if (provider && provider.is_host && window.aiSummaryCapturing && window.aiSummaryCapturing())
+          await window.aiSummaryStop();
+        try {
+          if (provider && !provider.is_host)
+            await Auth.call("POST", `/api/meetings/${meetingId}/leave`);
+        } catch (e) {}
+        if (api) api.executeCommand("hangup");
+        location.replace("/meeting");
+      };
+      $("end").onclick = async () => {
+        if (
+          !provider ||
+          !provider.is_host ||
+          !confirm("End this meeting for everyone who has not connected yet?")
+        )
+          return;
+        try {
+          if (transcriptRunning) await stopTranscription();
+          if (window.aiSummaryCapturing && window.aiSummaryCapturing()) await window.aiSummaryStop();
+          await Auth.call("POST", `/api/meetings/${meetingId}/end`);
+          if (api) api.executeCommand("hangup");
+          location.replace("/meeting");
+        } catch (e) {
+          showOverlay(
+            "Could not end meeting",
+            typeof e === "string" ? e : "The host action failed.",
+            false,
+            true,
+          );
+        }
+      };
+      if (!me) location.replace("/auth/login");
+      else connect();
+    </script>
+    <script>
+      /* Meeting notes: insights (pin/unpin) and frame capture/upload. Reads `provider`, `meetingId`,
+         `transcriptRunning` and `transcriptStartedAt` from the room script above. */
+      (() => {
+        const roomLoadedAt = performance.now();
+        const KIND = {
+          insight: "Insight",
+          decision: "Decision",
+          question: "Question",
+          action_item: "Action",
+          action_items: "Action",
+          decisions: "Decision",
+          questions: "Question",
+          topics: "Topic",
+          note: "Note",
+        };
+        let captureStream = null;
+        let captureVideo = null;
+        let busy = false;
+        const msg = (text, bad = false) => {
+          const el = $("notesMsg");
+          el.textContent = text || "";
+          el.style.color = bad ? "var(--red)" : "var(--muted)";
+        };
+        const nowMs = () =>
+          Math.max(
+            0,
+            Math.round(
+              transcriptRunning
+                ? performance.now() - transcriptStartedAt
+                : performance.now() - roomLoadedAt,
+            ),
+          );
+        const fmt = (ms) => {
+          const t = Math.floor(ms / 1000);
+          return (
+            String(Math.floor(t / 60)).padStart(2, "0") +
+            ":" +
+            String(t % 60).padStart(2, "0")
+          );
+        };
+        const url = (suffix) => "/api/meetings/" + meetingId + suffix;
+
+        function renderInsights(items) {
+          const box = $("notesList");
+          box.replaceChildren();
+          if (!items.length) {
+            const empty = document.createElement("span");
+            empty.className = "meta";
+            empty.textContent = "No notes yet.";
+            box.append(empty);
+            return;
+          }
+          const host = provider && provider.is_host;
+          for (const item of items) {
+            const row = document.createElement("div");
+            row.className = "note" + (item.pinned ? " pinned" : "");
+            const kind = document.createElement("span");
+            kind.className = "kind";
+            kind.textContent = KIND[item.kind] || item.kind;
+            const body = document.createElement("div");
+            body.textContent = item.content || item.text || "";
+            if (item.owner) {
+              const owner = document.createElement("small");
+              owner.textContent = "Owner: " + item.owner;
+              body.append(owner);
+            }
+            const actions = document.createElement("div");
+            if (host) {
+              const pin = document.createElement("button");
+              pin.type = "button";
+              pin.title = item.pinned ? "Unpin" : "Pin";
+              pin.className = item.pinned ? "on" : "";
+              pin.textContent = item.pinned ? "\u2605" : "\u2606";
+              pin.onclick = () =>
+                change(() =>
+                  Auth.call("PATCH", url("/insights/" + item.id), {
+                    pinned: !item.pinned,
+                  }),
+                );
+              const del = document.createElement("button");
+              del.type = "button";
+              del.title = "Delete";
+              del.textContent = "\u00d7";
+              del.onclick = () =>
+                change(() => Auth.call("DELETE", url("/insights/" + item.id)));
+              actions.append(pin, del);
+            } else if (item.pinned) {
+              actions.textContent = "\u2605";
+            }
+            row.append(kind, body, actions);
+            box.append(row);
+          }
+        }
+
+        function renderFrames(items) {
+          const strip = $("framesStrip");
+          strip.replaceChildren();
+          for (const f of items) {
+            const fig = document.createElement("figure");
+            const img = document.createElement("img");
+            img.src = f.url;
+            img.alt = f.caption || "Meeting frame";
+            img.loading = "lazy";
+            const cap = document.createElement("span");
+            const when =
+              typeof f.t_ms === "number"
+                ? "AI · " + fmt(f.t_ms)
+                : f.captured_at
+                  ? new Date(f.captured_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                  : "";
+            cap.textContent = when + (f.caption ? " " + f.caption : "");
+            const link = document.createElement("a");
+            link.href = f.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.append(img);
+            fig.append(link, cap);
+            strip.append(fig);
+          }
+        }
+
+        async function load() {
+          try {
+            const [insights, frames] = await Promise.all([
+              Auth.call("GET", url("/insights")),
+              Auth.call("GET", url("/frames")),
+            ]);
+            renderInsights(insights);
+            renderFrames(frames);
+          } catch (e) {
+            msg(typeof e === "string" ? e : "Could not load notes.", true);
+          }
+        }
+        window.refreshMeetingNotesAndFrames = load;
+
+        async function change(action) {
+          msg("");
+          try {
+            await action();
+            await load();
+          } catch (e) {
+            msg(typeof e === "string" ? e : "That did not work.", true);
+          }
+        }
+
+        async function postFrame(blob, filename, source) {
+          const form = new FormData();
+          form.append("file", blob, filename);
+          form.append("t_ms", String(nowMs()));
+          form.append("source", source);
+          let res;
+          try {
+            res = await fetch(url("/frames"), {
+              method: "POST",
+              headers: { "X-Requested-With": "fetch" },
+              credentials: "same-origin",
+              body: form,
+            });
+          } catch (e) {
+            throw "Can't reach the server.";
+          }
+          if (!res.ok) {
+            let detail = "";
+            try {
+              detail = (await res.json()).detail;
+            } catch (e) {}
+            throw typeof detail === "string" && detail
+              ? detail
+              : "The frame was rejected.";
+          }
+        }
+
+        async function capture() {
+          if (busy) return;
+          busy = true;
+          try {
+            if (typeof api !== "undefined" && api && api.captureLargeVideoScreenshot) {
+              try {
+                const shot = await Promise.race([
+                  api.captureLargeVideoScreenshot(),
+                  new Promise((_, rej) => setTimeout(() => rej("timeout"), 4000)),
+                ]);
+                const u = shot && (shot.dataURL || shot);
+                if (typeof u === "string" && u.startsWith("data:image")) {
+                  const [head, body] = u.split(",");
+                  const bin = atob(body);
+                  const arr = new Uint8Array(bin.length);
+                  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                  const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/png";
+                  const ext = mime.includes("png") ? "png" : "jpg";
+                  await postFrame(new Blob([arr], { type: mime }), "stage-" + Date.now() + "." + ext, "capture");
+                  msg("Frame saved from the meeting stage.");
+                  await load();
+                  return;
+                }
+              } catch (e) {}
+            }
+            if (
+              !navigator.mediaDevices ||
+              !navigator.mediaDevices.getDisplayMedia
+            )
+              throw "This browser cannot capture the screen.";
+            if (!captureStream || !captureStream.active) {
+              captureStream = await navigator.mediaDevices.getDisplayMedia({
+                video: true,
+                audio: false,
+              });
+              captureStream
+                .getVideoTracks()[0]
+                .addEventListener("ended", () => {
+                  captureStream = null;
+                  captureVideo = null;
+                  msg("Screen sharing stopped.");
+                });
+              captureVideo = document.createElement("video");
+              captureVideo.muted = true;
+              captureVideo.srcObject = captureStream;
+              await captureVideo.play();
+              await new Promise((r) => setTimeout(r, 400));
+            }
+            const w = captureVideo.videoWidth,
+              h = captureVideo.videoHeight;
+            if (!w || !h) throw "Nothing to capture yet. Try again.";
+            const scale = Math.min(1, 1600 / Math.max(w, h));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            canvas
+              .getContext("2d")
+              .drawImage(captureVideo, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise((r) =>
+              canvas.toBlob(r, "image/jpeg", 0.85),
+            );
+            if (!blob) throw "Could not encode the frame.";
+            await postFrame(blob, "capture-" + Date.now() + ".jpg", "capture");
+            msg("Frame saved. Click again for the next frame.");
+            await load();
+          } catch (e) {
+            msg(
+              typeof e === "string"
+                ? e
+                : e && e.name === "NotAllowedError"
+                  ? "Screen capture was not allowed."
+                  : "Capture failed.",
+              true,
+            );
+          } finally {
+            busy = false;
+          }
+        }
+
+        async function addNote() {
+          const text = $("noteText").value.trim();
+          if (!text) return;
+          await change(async () => {
+            await Auth.call("POST", url("/insights"), {
+              kind: $("noteKind").value,
+              text,
+            });
+            $("noteText").value = "";
+          });
+        }
+
+        function init() {
+          $("reportLink").href = "/meeting/report?meeting_id=" + meetingId;
+          if (provider.is_host) {
+            $("notesHostTools").classList.remove("hidden");
+            $("noteAdd").onclick = addNote;
+            $("noteText").addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addNote();
+              }
+            });
+            $("captureFrame").onclick = capture;
+            $("frameFiles").onchange = async (e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = "";
+              let ok = 0;
+              for (const file of files) {
+                try {
+                  await postFrame(file, file.name, "upload");
+                  ok++;
+                } catch (err) {
+                  msg(
+                    file.name +
+                      ": " +
+                      (typeof err === "string" ? err : "failed"),
+                    true,
+                  );
+                }
+              }
+              if (ok) {
+                msg(ok + " frame(s) saved.");
+                await load();
+              }
+            };
+          }
+          load();
+          setInterval(() => {
+            if (!document.hidden) load();
+          }, 15000);
+        }
+
+        const wait = setInterval(() => {
+          if (typeof provider !== "undefined" && provider) {
+            clearInterval(wait);
+            init();
+          }
+        }, 500);
+      })();
+    </script>
+    <script>
+      (() => {
+        const AI = {
+          sess: null,
+          capturing: false,
+          remoteActive: false,
+          stopping: false,
+          t0: 0,
+          since: 0,
+          mime: "",
+          mode: "room",
+          cfg: "E3",
+          queue: Promise.resolve(),
+          pending: 0,
+          pollTimer: null,
+          ws: null,
+          ticker: null,
+          ticks: {},
+          actx: null,
+          dest: null,
+          nodes: {},
+          tabStream: null,
+          shareStream: null,
+          slidesStream: null,
+          rec: null,
+          frameVideos: {},
+          framePending: false,
+          slideSrc: "none",
+          sharers: [],
+          localSharing: false,
+          sharing: false,
+          micMuted: false,
+          boundApi: null,
+          warning: "",
+          lastReport: "",
+        };
+
+        const HINTS = {
+          room: 'Chrome asks once: pick "This tab" and keep "Also share tab audio" on. Every participant\'s voice and any screen they share are captured. If YOU present a YouTube tab, also press "Let AI see & hear my shared screen" (its sound plays in that tab, not here). Headphones give the cleanest transcript.',
+          mic: "Only your microphone is recorded. Slides that others share in the meeting are still read automatically.",
+          both: "Your microphone plus the audio and video of another tab or window (for example a YouTube lecture).",
+          share: "Only the audio and video of another tab or window (for example a YouTube lecture).",
+        };
+
+        const esc = (t) =>
+          String(t || "").replace(
+            /[&<>"']/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+          );
+
+        const mmss = (sec) => {
+          const s = Math.max(0, Math.floor(sec || 0));
+          return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        };
+
+        const errText = (e) =>
+          typeof e === "string" ? e : (e && (e.message || e.detail)) || JSON.stringify(e);
+
+        function pickMime() {
+          const types = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+          for (const m of types) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+          return "";
+        }
+
+        document.querySelectorAll(".ai-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".ai-tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".ai-tab-pane").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            const pane = $(btn.getAttribute("data-tab"));
+            if (pane) pane.classList.add("active");
+          });
+        });
+
+        function setAiStatus(badge, dot = false, pending = "") {
+          $("aiStateBadge").textContent = badge;
+          $("aiLiveDot").classList.toggle("hidden", !dot);
+          if ($("aiPendingStatus")) $("aiPendingStatus").textContent = pending;
+        }
+
+        function setButtons() {
+          const b = $("btnToggleAi");
+          if (AI.capturing) {
+            b.textContent = AI.stopping ? "Saving..." : "Stop Real-Time AI Summary";
+            b.className = "btn danger";
+            b.disabled = AI.stopping;
+          } else if (AI.remoteActive) {
+            b.textContent = "Resume AI capture in this room";
+            b.className = "btn";
+            b.disabled = false;
+          } else {
+            b.textContent = "Start Real-Time AI Summary";
+            b.className = "btn";
+            b.disabled = false;
+          }
+          $("btnAiFinish").classList.toggle("hidden", !(AI.remoteActive && !AI.capturing));
+          $("aiCapturePanel").classList.toggle("hidden", !AI.capturing);
+          ["aiAudioSrc", "aiConfig", "aiLevel"].forEach((id) => ($(id).disabled = AI.capturing || AI.remoteActive));
+        }
+
+        function setWarning(text) {
+          AI.warning = text || "";
+          $("aiCaptureWarn").textContent = AI.warning;
+          $("aiCaptureWarn").classList.toggle("hidden", !AI.warning);
+        }
+
+        /* timers run in a worker so they keep their pace when this tab is in the background */
+        function startTicker() {
+          if (AI.ticker) return;
+          try {
+            AI.ticker = new Worker("/static/ai_ticker.js");
+            AI.ticker.onmessage = (e) => {
+              const fn = AI.ticks[e.data];
+              if (fn) fn();
+            };
+          } catch (e) {
+            AI.ticker = null;
+          }
+        }
+        function every(id, ms, fn) {
+          cancel(id);
+          AI.ticks[id] = fn;
+          if (AI.ticker) AI.ticker.postMessage({ cmd: "start", id, ms });
+          else AI.ticks["iv_" + id] = setInterval(fn, ms);
+        }
+        function cancel(id) {
+          if (AI.ticker) AI.ticker.postMessage({ cmd: "stop", id });
+          clearInterval(AI.ticks["iv_" + id]);
+          delete AI.ticks[id];
+          delete AI.ticks["iv_" + id];
+        }
+
+        function enqueue(fn) {
+          AI.pending++;
+          updatePending();
+          AI.queue = AI.queue
+            .then(fn)
+            .catch((e) => console.warn(e))
+            .finally(() => {
+              AI.pending--;
+              updatePending();
+            });
+        }
+
+        function updatePending() {
+          if (!AI.capturing) return;
+          const sec = Math.round((Date.now() - AI.t0) / 1000);
+          setAiStatus(
+            AI.stopping ? "Finishing..." : "Recording & Summarizing",
+            !AI.stopping,
+            `${mmss(sec)} · ${AI.pending} piece(s) queued`,
+          );
+        }
+
+        async function postForm(url, fd) {
+          const r = await fetch(url, {
+            method: "POST",
+            body: fd,
+            headers: { "X-Requested-With": "fetch" },
+            credentials: "same-origin",
+          });
+          let d = {};
+          try {
+            d = await r.json();
+          } catch (e) {}
+          if (!r.ok) throw d.detail || "HTTP " + r.status;
+          return d;
+        }
+
+        /* ---------- capture sources ---------- */
+        async function grabThisTab() {
+          const s = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: { ideal: 2, max: 5 } },
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              suppressLocalAudioPlayback: false,
+            },
+            preferCurrentTab: true,
+            selfBrowserSurface: "include",
+            surfaceSwitching: "exclude",
+            systemAudio: "exclude",
+            monitorTypeSurfaces: "exclude",
+          });
+          const v = s.getVideoTracks()[0];
+          if (v && window.CropTarget && v.cropTo) {
+            try {
+              await v.cropTo(await CropTarget.fromElement($("videoSurface")));
+            } catch (e) {}
+          }
+          return s;
+        }
+
+        function grabOtherTab(withAudio = true) {
+          return navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: { ideal: 2, max: 5 } },
+            audio: withAudio ? { suppressLocalAudioPlayback: false } : false,
+            selfBrowserSurface: "exclude",
+            surfaceSwitching: "include",
+            systemAudio: withAudio ? "include" : "exclude",
+          });
+        }
+
+        function grabMic() {
+          return navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+        }
+
+        function ensureGraph() {
+          if (AI.actx) return;
+          AI.actx = new (window.AudioContext || window.webkitAudioContext)();
+          AI.dest = AI.actx.createMediaStreamDestination();
+        }
+
+        function attachAudio(key, stream) {
+          detachAudio(key);
+          const tracks = stream.getAudioTracks();
+          if (!tracks.length) return false;
+          const src = AI.actx.createMediaStreamSource(new MediaStream(tracks));
+          const gain = AI.actx.createGain();
+          const an = AI.actx.createAnalyser();
+          an.fftSize = 1024;
+          src.connect(gain);
+          gain.connect(AI.dest);
+          gain.connect(an);
+          AI.nodes[key] = { src, gain, an, buf: new Float32Array(an.fftSize) };
+          tracks.forEach((t) => t.addEventListener("ended", () => onSourceEnded(key)));
+          applyMute();
+          return true;
+        }
+
+        function detachAudio(key) {
+          const n = AI.nodes[key];
+          if (!n) return;
+          try {
+            n.src.disconnect();
+            n.gain.disconnect();
+          } catch (e) {}
+          delete AI.nodes[key];
+        }
+
+        function applyMute() {
+          if (AI.nodes.mic) AI.nodes.mic.gain.gain.value = AI.micMuted ? 0 : 1;
+        }
+
+        function stopStream(s) {
+          if (s) s.getTracks().forEach((t) => t.stop());
+        }
+
+        function liveVideo(stream) {
+          const t = stream && stream.getVideoTracks()[0];
+          return t && t.readyState === "live" ? t : null;
+        }
+
+        function onSourceEnded(key) {
+          if (!AI.capturing || AI.stopping) return;
+          detachAudio(key);
+          if (key === "room") {
+            stopStream(AI.tabStream);
+            AI.tabStream = null;
+            setWarning("Meeting audio capture was stopped. Your microphone and slides continue. Press Re-capture to hear everyone again.");
+            $("aiRecapture").textContent = "Re-capture meeting audio";
+            $("aiRecapture").classList.remove("hidden");
+          } else if (key === "share") {
+            stopStream(AI.shareStream);
+            AI.shareStream = null;
+            setWarning("The shared tab was closed or stopped. Press Re-capture to pick it again.");
+            $("aiRecapture").textContent = "Re-capture shared tab";
+            $("aiRecapture").classList.remove("hidden");
+            $("aiScreenPreview").classList.add("hidden");
+          } else if (key === "mic") {
+            setWarning("Your microphone stopped. Meeting audio and slides continue.");
+          }
+          if (!Object.keys(AI.nodes).length)
+            setWarning("Nothing is being recorded right now. Press Re-capture, or stop the summary.");
+          report(true);
+        }
+
+        async function recapture() {
+          try {
+            if (AI.mode === "room") {
+              const s = await grabThisTab();
+              AI.tabStream = s;
+              if (!attachAudio("room", s))
+                setWarning('Tab audio was not shared. Pick "This tab" and keep "Also share tab audio" on.');
+              else setWarning("");
+              s.getVideoTracks().forEach((t) => t.addEventListener("ended", () => onSourceEnded("room")));
+            } else {
+              const s = await grabOtherTab(true);
+              AI.shareStream = s;
+              attachAudio("share", s);
+              s.getVideoTracks().forEach((t) => t.addEventListener("ended", () => onSourceEnded("share")));
+              showPreview(s);
+              setWarning("");
+            }
+            $("aiRecapture").classList.add("hidden");
+            report(true);
+          } catch (e) {
+            setWarning("Capture was not allowed: " + errText(e));
+          }
+        }
+
+        async function addSlides() {
+          try {
+            const s = await grabOtherTab(true);
+            stopStream(AI.slidesStream);
+            AI.slidesStream = s;
+            if (s.getAudioTracks().length) attachAudio("slides", s);
+            s.getVideoTracks().forEach((t) =>
+              t.addEventListener("ended", () => {
+                detachAudio("slides");
+                AI.slidesStream = null;
+                updateSharingUi();
+                report(true);
+              }),
+            );
+            updateSharingUi();
+            report(true);
+          } catch (e) {}
+        }
+
+        function showPreview(stream) {
+          const v = $("aiScreenPreview");
+          v.srcObject = new MediaStream(stream.getVideoTracks());
+          v.classList.remove("hidden");
+          v.play().catch(() => {});
+        }
+
+        /* ---------- audio pieces ---------- */
+        function startPiece() {
+          const parts = [];
+          const rec = new MediaRecorder(AI.dest.stream, AI.mime ? { mimeType: AI.mime } : undefined);
+          rec.ondataavailable = (e) => {
+            if (e.data && e.data.size) parts.push(e.data);
+          };
+          rec.onstop = () => uploadPiece(parts);
+          rec.start();
+          AI.rec = rec;
+        }
+
+        function rotatePiece() {
+          if (!AI.capturing || AI.stopping) return;
+          if (AI.actx && AI.actx.state === "suspended") AI.actx.resume().catch(() => {});
+          const old = AI.rec;
+          startPiece();
+          if (old && old.state !== "inactive") old.stop();
+        }
+
+        function uploadPiece(parts) {
+          const end = Date.now();
+          const blob = new Blob(parts, { type: (AI.mime || "audio/webm").split(";")[0] });
+          if (blob.size < 2000) return;
+          enqueue(async () => {
+            const fd = new FormData();
+            const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+            fd.append("file", blob, `chunk.${ext}`);
+            fd.append("client_end_ms", String(end));
+            try {
+              await postForm(`/api/meetings/${meetingId}/live-summary/audio`, fd);
+            } catch (x) {
+              const el = $("transcriptState");
+              if (el) {
+                el.textContent = "Audio upload failed: " + errText(x);
+                el.className = "meta bad";
+              }
+            }
+          });
+        }
+
+        /* ---------- slides ---------- */
+        function dataUrlToBlob(u) {
+          const [head, body] = u.split(",");
+          const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/png";
+          const bin = atob(body);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: mime });
+        }
+
+        function toJpeg(src) {
+          const w0 = src.videoWidth || src.width;
+          const h0 = src.videoHeight || src.height;
+          if (!w0 || !h0) return Promise.resolve(null);
+          const w = Math.min(1280, w0);
+          const h = Math.round((h0 * w) / w0);
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(src, 0, 0, w, h);
+          return new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+        }
+
+        function videoFor(track) {
+          let v = AI.frameVideos[track.id];
+          if (!v) {
+            v = document.createElement("video");
+            v.muted = true;
+            v.playsInline = true;
+            v.srcObject = new MediaStream([track]);
+            v.play().catch(() => {});
+            AI.frameVideos[track.id] = v;
+          }
+          return v;
+        }
+
+        async function trackToJpeg(track) {
+          if (!track) return null;
+          if (window.ImageCapture) {
+            try {
+              return await toJpeg(await new ImageCapture(track).grabFrame());
+            } catch (e) {}
+          }
+          return toJpeg(videoFor(track));
+        }
+
+        async function jitsiShot() {
+          if (typeof api === "undefined" || !api || !api.captureLargeVideoScreenshot) return null;
+          try {
+            const r = await Promise.race([
+              api.captureLargeVideoScreenshot(),
+              new Promise((_, rej) => setTimeout(() => rej("timeout"), 4000)),
+            ]);
+            const url = r && (r.dataURL || r);
+            if (typeof url !== "string" || !url.startsWith("data:image")) return null;
+            const bmp = await createImageBitmap(dataUrlToBlob(url));
+            return toJpeg(bmp);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function frameTick() {
+          if (!AI.capturing || AI.stopping || AI.cfg === "E1" || AI.framePending) return;
+          bindJitsi();
+          AI.framePending = true;
+          let blob = null;
+          let src = "none";
+          try {
+            const own = liveVideo(AI.slidesStream) || liveVideo(AI.shareStream);
+            if (own) {
+              blob = await trackToJpeg(own);
+              src = "share";
+            } else if (AI.sharing) {
+              blob = await jitsiShot();
+              src = "jitsi";
+              if (!blob && liveVideo(AI.tabStream)) {
+                blob = await trackToJpeg(liveVideo(AI.tabStream));
+                src = "tab";
+              }
+            }
+            if (src !== AI.slideSrc) {
+              AI.slideSrc = blob ? src : "none";
+              updateSharingUi();
+              report(true);
+            }
+            if (!blob) return;
+            const fd = new FormData();
+            fd.append("file", blob, "frame.jpg");
+            fd.append("t_ms", String(Date.now() - AI.t0));
+            await postForm(`/api/meetings/${meetingId}/live-summary/frame`, fd);
+          } catch (x) {
+            console.warn("Frame upload failed:", x);
+          } finally {
+            AI.framePending = false;
+          }
+        }
+
+        /* ---------- meeting events ---------- */
+        function bindJitsi() {
+          if (typeof api === "undefined" || !api || AI.boundApi === api) return;
+          AI.boundApi = api;
+          const setSharers = (ids) => {
+            AI.sharers = Array.isArray(ids) ? ids : [];
+            updateSharingUi();
+          };
+          try {
+            api.addEventListener("contentSharingParticipantsChanged", (e) => setSharers(e && e.data));
+            api.addEventListener("screenSharingStatusChanged", (e) => {
+              AI.localSharing = !!(e && e.on);
+              updateSharingUi();
+            });
+            api.addEventListener("audioMuteStatusChanged", (e) => {
+              AI.micMuted = !!(e && e.muted);
+              applyMute();
+              report(true);
+            });
+          } catch (e) {}
+          try {
+            if (api.getContentSharingParticipants)
+              api.getContentSharingParticipants()
+                .then((r) => setSharers(r && r.sharingParticipantIds))
+                .catch(() => {});
+            if (api.isAudioMuted)
+              api.isAudioMuted()
+                .then((m) => {
+                  AI.micMuted = !!m;
+                  applyMute();
+                })
+                .catch(() => {});
+          } catch (e) {}
+        }
+
+        function updateSharingUi() {
+          const remote = AI.sharers.length - (AI.localSharing && AI.sharers.length ? 1 : 0);
+          const was = AI.sharing;
+          AI.sharing = remote > 0;
+          const needOwn = AI.capturing && AI.localSharing && !liveVideo(AI.slidesStream) && !liveVideo(AI.shareStream);
+          $("aiAddSlides").classList.toggle("hidden", !needOwn);
+          let txt = "Waiting for someone to share a screen";
+          if (AI.cfg === "E1") txt = "Off (E1 is speech only)";
+          else if (liveVideo(AI.slidesStream)) txt = "Your shared slides · read every 4 s";
+          else if (liveVideo(AI.shareStream)) txt = "Shared tab · read every 4 s";
+          else if (AI.sharing) txt = AI.slideSrc === "tab" ? "Shared screen (from this room view)" : "Shared screen in the meeting · read every 4 s";
+          else if (AI.localSharing) txt = "You are presenting: press the button below so the AI can see and hear it";
+          $("capSlides").textContent = txt;
+          if (was !== AI.sharing) report(true);
+        }
+
+        /* ---------- status ---------- */
+        function meterTick() {
+          const lvl = (key) => {
+            const n = AI.nodes[key];
+            if (!n) return -1;
+            n.an.getFloatTimeDomainData(n.buf);
+            let s = 0;
+            for (let i = 0; i < n.buf.length; i++) s += n.buf[i] * n.buf[i];
+            return Math.sqrt(s / n.buf.length);
+          };
+          const paint = (meter, label, v, okText, offText) => {
+            $(meter).style.width = v < 0 ? "0%" : Math.min(100, Math.round(v * 400)) + "%";
+            $(label).textContent = v < 0 ? offText : okText;
+          };
+          const roomKey = AI.nodes.share ? "share" : AI.nodes.room ? "room" : "slides";
+          const both = AI.nodes.room && AI.nodes.slides ? Math.max(lvl("room"), lvl("slides")) : lvl(roomKey);
+          paint("lvRoom", "capRoom", both, AI.nodes.slides ? "Everyone + your share" : roomKey === "share" ? "Shared tab" : "Everyone", AI.mode === "mic" ? "Not used" : "Not captured");
+          paint("lvMic", "capMic", lvl("mic"), AI.micMuted ? "Muted in meeting" : "On", AI.mode === "share" ? "Not used" : "Off");
+          updatePending();
+        }
+
+        function captureInfo() {
+          return {
+            audio_mode: AI.mode,
+            room_audio: !!(AI.nodes.room || AI.nodes.share || AI.nodes.slides),
+            mic: !!AI.nodes.mic,
+            mic_muted: AI.micMuted,
+            slides: ["jitsi", "tab", "share"].includes(AI.slideSrc) ? AI.slideSrc : "none",
+            sharing: AI.sharing || AI.localSharing,
+            warning: AI.warning.slice(0, 200),
+          };
+        }
+
+        async function report(force = false) {
+          if (!AI.capturing || AI.stopping) return;
+          const info = captureInfo();
+          const key = JSON.stringify(info);
+          if (!force && key === AI.lastReport && Date.now() - (AI.lastReportAt || 0) < 10000) return;
+          AI.lastReport = key;
+          AI.lastReportAt = Date.now();
+          try {
+            const st = await Auth.call("POST", `/api/meetings/${meetingId}/live-summary/capture`, info);
+            renderCapture(st, true);
+          } catch (e) {}
+        }
+
+        function renderCapture(c, active) {
+          const el = $("aiCaptureLine");
+          if (!c || !active || !c.audio_mode) {
+            el.classList.add("hidden");
+            return;
+          }
+          const parts = [];
+          if (c.room_audio) parts.push(c.audio_mode === "room" ? "all participants" : "shared tab audio");
+          if (c.mic) parts.push(c.mic_muted ? "host mic (muted)" : "host mic");
+          const slides =
+            c.slides === "none" ? (c.sharing ? "screen share (waiting)" : "no screen shared") : "shared screen";
+          let text = `AI is listening to: ${parts.length ? parts.join(" + ") : "nothing"} · Slides: ${slides}`;
+          let bad = !parts.length;
+          if (c.host_connected === false) {
+            text = "Host's AI capture is paused (host tab closed or offline). The summary resumes when the host returns.";
+            bad = true;
+          } else if (c.audio_age_s != null && c.audio_age_s > 60) {
+            text += " · no audio received for " + c.audio_age_s + " s";
+            bad = true;
+          }
+          el.textContent = text;
+          el.classList.toggle("bad", bad);
+          el.classList.remove("hidden");
+        }
+
+        /* ---------- start / stop ---------- */
+        function releaseAll() {
+          ["piece", "frame", "meter", "report"].forEach(cancel);
+          Object.keys(AI.nodes).forEach(detachAudio);
+          [AI.tabStream, AI.shareStream, AI.slidesStream].forEach(stopStream);
+          AI.tabStream = AI.shareStream = AI.slidesStream = null;
+          Object.values(AI.frameVideos).forEach((v) => (v.srcObject = null));
+          AI.frameVideos = {};
+          if (AI.actx) AI.actx.close().catch(() => {});
+          AI.actx = AI.dest = null;
+          if (AI.mic) stopStream(AI.mic);
+          AI.mic = null;
+          $("aiScreenPreview").classList.add("hidden");
+          $("aiRecapture").classList.add("hidden");
+          $("aiAddSlides").classList.add("hidden");
+        }
+
+        async function startAiSummary() {
+          if (!window.MediaRecorder || !navigator.mediaDevices) {
+            alert("This browser cannot record audio for the AI summary. Please use Chrome or Edge.");
+            return;
+          }
+          AI.mime = pickMime();
+          AI.mode = $("aiAudioSrc").value;
+          AI.cfg = $("aiConfig").value;
+          const lvl = $("aiLevel").value;
+          const warnings = [];
+          let tab = null;
+          let share = null;
+          let mic = null;
+          $("btnToggleAi").disabled = true;
+          try {
+            if (AI.mode === "room") {
+              if (navigator.mediaDevices.getDisplayMedia) {
+                try {
+                  tab = await grabThisTab();
+                  if (!tab.getAudioTracks().length)
+                    warnings.push('Tab audio was not shared, so only your mic is heard. Press Re-capture and keep "Also share tab audio" on.');
+                  const surf = (tab.getVideoTracks()[0]?.getSettings?.() || {}).displaySurface;
+                  if (surf && surf !== "browser")
+                    warnings.push('You picked a window or screen. For the meeting audio, pick "This tab".');
+                } catch (e) {
+                  warnings.push("Meeting audio was not shared, so only your microphone is heard. Press Re-capture to add it.");
+                }
+              } else warnings.push("This browser cannot capture the meeting audio; only your microphone is heard.");
+            }
+            if (AI.mode === "share" || AI.mode === "both") {
+              share = await grabOtherTab(true);
+              if (AI.mode === "share" && !share.getAudioTracks().length) {
+                stopStream(share);
+                throw new Error('No tab audio was captured. Share a Chrome tab and check "Share audio".');
+              }
+            }
+            if (AI.mode !== "share") {
+              try {
+                mic = await grabMic();
+              } catch (e) {
+                if (!(tab && tab.getAudioTracks().length) && !share) throw e;
+                warnings.push("Microphone is not available; continuing without it.");
+              }
+            }
+          } catch (err) {
+            [tab, share, mic].forEach(stopStream);
+            $("btnToggleAi").disabled = false;
+            alert("Could not start the capture: " + errText(err));
+            return;
+          }
+
+          let res;
+          try {
+            setAiStatus("Initializing AI pipeline...", true);
+            res = await Auth.call("POST", `/api/meetings/${meetingId}/live-summary/start`, {
+              config: AI.cfg,
+              level: lvl,
+              audio_mode: AI.mode,
+            });
+          } catch (err) {
+            [tab, share, mic].forEach(stopStream);
+            $("btnToggleAi").disabled = false;
+            alert("Could not start AI summary: " + errText(err));
+            setAiStatus("Error starting", false);
+            return;
+          }
+          if (res.already_running && res.config) AI.cfg = res.config;
+
+          AI.sess = res;
+          AI.capturing = true;
+          AI.remoteActive = false;
+          AI.stopping = false;
+          AI.t0 = Date.now() - (res.audio_ms || 0);
+          if (!res.already_running) {
+            AI.since = 0;
+            AI.shown = null;
+          }
+
+          ensureGraph();
+          try {
+            await AI.actx.resume();
+          } catch (e) {}
+          AI.tabStream = tab;
+          AI.shareStream = share;
+          AI.mic = mic;
+          if (tab) {
+            attachAudio("room", tab);
+            tab.getVideoTracks().forEach((t) => t.addEventListener("ended", () => onSourceEnded("room")));
+          }
+          if (share) {
+            attachAudio("share", share);
+            share.getVideoTracks().forEach((t) => t.addEventListener("ended", () => onSourceEnded("share")));
+            showPreview(share);
+          }
+          if (mic) attachAudio("mic", mic);
+          if (AI.mode === "room" && !(tab && tab.getAudioTracks().length)) {
+            $("aiRecapture").textContent = "Re-capture meeting audio";
+            $("aiRecapture").classList.remove("hidden");
+          }
+          setWarning(warnings.join(" "));
+          bindJitsi();
+          updateSharingUi();
+          setButtons();
+          setAiStatus("Recording & Summarizing", true);
+
+          startTicker();
+          startPiece();
+          every("piece", (res.chunk_sec || 15) * 1000, rotatePiece);
+          every("frame", 4000, frameTick);
+          every("meter", 400, meterTick);
+          every("report", 15000, () => report(false));
+          setTimeout(frameTick, 1200);
+          report(true);
+          pollAiState();
+        }
+
+        async function stopAiSummary() {
+          if (AI.stopping) return;
+          if (!AI.capturing && !AI.remoteActive) return;
+          AI.stopping = true;
+          setButtons();
+          ["piece", "frame", "meter", "report"].forEach(cancel);
+          if (AI.rec && AI.rec.state !== "inactive") AI.rec.stop();
+          setAiStatus("Finalizing AI summary & saving to My Library...", true);
+          await new Promise((r) => setTimeout(r, 600));
+          await AI.queue;
+          releaseAll();
+          try {
+            await Auth.call("POST", `/api/meetings/${meetingId}/live-summary/stop`);
+          } catch (x) {
+            console.warn(x);
+          }
+          AI.capturing = false;
+          AI.remoteActive = false;
+          AI.stopping = false;
+          AI.sess = null;
+          setButtons();
+          setAiStatus("Saved to My Library & Studio", false);
+        }
+        window.aiSummaryStop = stopAiSummary;
+        window.aiSummaryCapturing = () => AI.capturing;
+
+        /* ---------- live state for everyone ---------- */
+        function renderAiState(s) {
+          if (!s) return;
+          if (s.active) {
+            if (!AI.capturing)
+              setAiStatus("Active · Transcribing", true, `${mmss((s.audio_ms || 0) / 1000)} processed`);
+            if (provider && provider.is_host && !AI.capturing && !AI.remoteActive) {
+              AI.remoteActive = true;
+              if (s.config) $("aiConfig").value = s.config;
+              if (s.capture && s.capture.audio_mode) $("aiAudioSrc").value = s.capture.audio_mode;
+              setButtons();
+              setWarning("");
+            }
+            if ($("transcriptState")) {
+              const has = s.transcript && s.transcript.length;
+              $("transcriptState").textContent = has ? "Active" : "Listening & Transcribing...";
+              $("transcriptState").className = "meta " + (has ? "good" : "");
+            }
+          } else if (s.status === "ended") {
+            setAiStatus("Ended · Saved to Library", false);
+            if ($("transcriptState")) $("transcriptState").textContent = "Completed";
+            if (provider && provider.is_host && !AI.capturing && AI.remoteActive) {
+              AI.remoteActive = false;
+              setButtons();
+            }
+          }
+          renderCapture(s.capture, s.active);
+
+          if (s.running_summary) $("aiSummaryBox").textContent = s.running_summary;
+
+          if (s.windows && s.windows.length) {
+            $("aiWindowList").innerHTML = s.windows
+              .slice()
+              .sort((a, b) => b.idx - a.idx)
+              .map(
+                (w, i) => `
+              <div class="ai-win-item${i === 0 ? " newest" : ""}">
+                <div class="ai-win-header">
+                  <span><b>Minute ${w.idx + 1}</b> · ${mmss(w.t_start_ms / 1000)} - ${mmss(w.t_end_ms / 1000)}</span>
+                  <span>${i === 0 ? "latest" : ""}</span>
+                </div>
+                <div>${esc(w.text)}</div>
+              </div>`,
+              )
+              .join("");
+          }
+
+          if (s.latency) {
+            const L = s.latency;
+            const W = (s.windows || []).filter((w) => w.process_ms != null);
+            $("aiMetrics").innerHTML = `
+              <span>Audio: ${mmss((s.audio_ms || 0) / 1000)}</span>
+              <span>Frames: ${s.frames_received || 0}</span>
+              <span>Summary time: ${W.length ? Math.round(W.reduce((t, w) => t + w.process_ms, 0) / W.length) + "ms" : "—"}</span>
+              <span>ASR avg: ${L.asr_ms_avg ? L.asr_ms_avg + "ms" : "—"}</span>
+              <span>RTF: ${L.asr_rtf ?? "—"}</span>
+              <span>Avg lag: ${L.lag_ms_avg != null ? (L.lag_ms_avg / 1000).toFixed(1) + "s" : "—"}</span>
+            `;
+          }
+
+          if (s.transcript && s.transcript.length) {
+            if (!AI.shown) {
+              AI.shown = new Set();
+              $("aiTranscriptList").innerHTML = "";
+            }
+            s.transcript.forEach((c) => {
+              if (AI.shown.has(c.idx) || !(c.text || "").trim()) return;
+              AI.shown.add(c.idx);
+              const row = document.createElement("div");
+              row.className = "segment";
+              row.innerHTML = `<time>${mmss(c.start_ms / 1000)} - ${mmss(c.end_ms / 1000)} · chunk #${c.idx + 1}</time>${esc(c.text || "(" + c.status + ")")}`;
+              $("aiTranscriptList").appendChild(row);
+            });
+            AI.since = Math.max(AI.since, s.transcript[s.transcript.length - 1].idx + 1);
+            $("aiTranscriptList").scrollTop = $("aiTranscriptList").scrollHeight;
+          }
+
+          if (s.slide) {
+            $("aiOcrBox").classList.remove("hidden");
+            $("aiOcrImg").src = s.slide.url;
+            $("aiOcrText").textContent = s.slide.ocr_text || `(No text recognized on ${s.slide.kind || "slide"})`;
+          }
+        }
+
+        async function pollAiState() {
+          clearTimeout(AI.pollTimer);
+          if (!meetingId) return;
+          try {
+            const s = await Auth.call("GET", `/api/meetings/${meetingId}/live-summary/state?since=${AI.since}`);
+            renderAiState(s);
+            AI.pollTimer = setTimeout(pollAiState, s.active || s.status === "finishing" || AI.capturing ? 2500 : 5000);
+          } catch (x) {
+            AI.pollTimer = setTimeout(pollAiState, 5000);
+          }
+        }
+
+        function initWS() {
+          const proto = location.protocol === "https:" ? "wss:" : "ws:";
+          try {
+            const ws = new WebSocket(`${proto}//${location.host}/api/meetings/${meetingId}/ws`);
+            ws.onmessage = (e) => {
+              try {
+                const msg = JSON.parse(e.data);
+                if (msg.type === "initial_state" && msg.data) renderAiState(msg.data);
+                else if (msg.type === "audio_chunk_processed" || msg.type === "frame_processed") {
+                  pollAiState();
+                  if (msg.type === "frame_processed" && window.refreshMeetingNotesAndFrames)
+                    window.refreshMeetingNotesAndFrames();
+                } else if (msg.type === "capture_status") renderCapture(msg.data, true);
+                else if (msg.type === "session_finishing") {
+                  setAiStatus("Finalizing summary...", true);
+                  $("aiCaptureLine").classList.add("hidden");
+                } else if (msg.type === "session_saved_to_library") {
+                  setAiStatus("Saved to My Library & Studio", false);
+                  pollAiState();
+                }
+              } catch (err) {}
+            };
+            ws.onclose = () => setTimeout(initWS, 5000);
+            AI.ws = ws;
+          } catch (err) {
+            console.warn("WebSocket not available, relying on polling:", err);
+          }
+        }
+
+        function setupAiUi() {
+          if (!provider) return;
+          if (provider.is_host) {
+            $("aiHostControls").classList.remove("hidden");
+            const hint = () => ($("aiModeHint").textContent = HINTS[$("aiAudioSrc").value] || "");
+            $("aiAudioSrc").onchange = hint;
+            hint();
+            $("btnToggleAi").onclick = () => {
+              if (AI.capturing) stopAiSummary();
+              else startAiSummary();
+            };
+            $("btnAiFinish").onclick = () => {
+              if (confirm("Stop the AI summary and save it to your library?")) stopAiSummary();
+            };
+            $("aiRecapture").onclick = recapture;
+            $("aiAddSlides").onclick = addSlides;
+            setButtons();
+          }
+          pollAiState();
+          initWS();
+        }
+
+        const checkReady = setInterval(() => {
+          if (typeof provider !== "undefined" && provider) {
+            clearInterval(checkReady);
+            setupAiUi();
+          }
+        }, 400);
+      })();
+    </script>
+    <script>
+      (() => {
+        const back = document.getElementById("backBtn");
+        back.addEventListener("click", (e) => {
+          e.preventDefault();
+          const inRoom = document.getElementById("overlay").hidden;
+          if (!inRoom || confirm("Leave this class and go back to Live Classes?")) {
+            document.getElementById("leave").click();
+          }
+        });
+        const list = document.getElementById("participants");
+        const count = () => {
+          const n = [...list.querySelectorAll(".person")].filter(
+            (p) => !/^Waiting for/i.test(p.textContent.trim()),
+          ).length;
+          document.getElementById("peopleCount").textContent = n;
+        };
+        new MutationObserver(count).observe(list, { childList: true, subtree: true });
+        count();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Live Classes - LectureLens</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root { --primary:#0d9488; --primary2:#22a6e8; --bg:#ecf8f1; --card:#fff; --card2:#f4fbf7; --text:#0f2a24; --muted:#48645a; --border:#c3dfd0; --danger:#dc2626; --side:#0b2a2e; --side2:#0f3d44; --shadow:0 8px 24px rgba(13,90,70,.08); }
+      *{box-sizing:border-box}
+      html,body{margin:0;min-height:100%;background:var(--bg)}
+      body{color:var(--text);font:14.5px/1.55 "Plus Jakarta Sans","Hind Siliguri",sans-serif}
+      .app{display:flex;min-height:100vh;align-items:stretch}
+      .sidebar{width:252px;flex:0 0 252px;background:linear-gradient(180deg,var(--side),var(--side2));color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 16px}
+      .side-brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;margin-bottom:26px}
+      .side-logo{width:40px;height:40px;border-radius:10px;background:var(--grad,linear-gradient(135deg,#0d9488,#22a6e8));display:grid;place-items:center;font-weight:800}
+      .side-brand small{display:block;color:#9fd6cf;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+      .nav-label{color:#7fb8b1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:14px 8px 6px}
+      .nav-item{display:flex;gap:10px;align-items:center;color:#e6f5f2;text-decoration:none;padding:10px 12px;border-radius:10px}
+      .nav-item.active{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff}
+      .main{flex:1;min-width:0;padding:22px 30px 60px}
+      .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+      .top h1{margin:0;font-size:24px}
+      .identity{color:var(--muted)}
+      .identity button{border:0;background:none;color:var(--primary);cursor:pointer;font:inherit}
+      .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+      .hero h2{margin:0 0 4px;font-size:34px}
+      .muted{color:var(--muted)}
+      .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+      .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+      .panel.full{grid-column:1/-1}
+      .panel h2{margin:0 0 6px;font-size:18px}
+      .field{display:grid;gap:4px;margin:12px 0}
+      .field label{font-weight:700;font-size:13px}
+      .field input{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit;background:#fbfefc}
+      .field small{color:var(--muted)}
+      .btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;text-decoration:none;font:700 14px inherit;cursor:pointer}
+      .btn.alt{background:#e2f5ef;color:var(--primary)}
+      .btn.small{padding:7px 12px;font-size:13px}
+      .card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+      .meeting{border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;background:#fbfefc}
+      .meeting h3{margin:0 0 4px;font-size:16px}
+      .meeting p{margin:0;color:var(--muted)}
+      .detail{margin:8px 0;color:var(--text)}
+      .actions{display:flex;gap:8px;flex-wrap:wrap}
+      .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eef3f1;color:#344c46;font-weight:700}
+      .badge.invited{background:#e2f5ef;color:var(--primary)} .badge.waiting{background:#fff4d6;color:#8a5d00}
+      .badge.approved{background:#d8f5e8;color:#066d3b} .badge.rejected,.badge.ended{background:#fde7e7;color:#a32931}
+      .badge.active{background:#dff4ff;color:#075985}
+      .tabs{display:flex;gap:8px;margin:10px 0}
+      .tab{flex:1;border:1px solid var(--border);background:#fff;border-radius:10px;padding:9px;cursor:pointer;font:inherit}
+      .tab.active{background:#e5f3ed;color:var(--primary);font-weight:700}
+      .empty{padding:14px;text-align:center;color:var(--muted)}
+      .hint{background:#f4fbf7;border:1px dashed var(--border);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:13px}
+      .notice{display:none;position:fixed;right:24px;bottom:24px;max-width:380px;padding:12px 14px;border-radius:12px;box-shadow:var(--shadow);z-index:9}
+      .notice.show{display:block}
+      @media (max-width:980px){.app{display:block}.sidebar{position:static;height:auto;width:auto}.grid{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <!--SERVER_USER-->
+    <div class="app">
+      <aside class="sidebar">
+        <a class="side-brand" href="/student/dashboard"><span class="side-logo">LL</span><span><b>LectureLens</b><small>Student portal</small></span></a>
+        <nav aria-label="Student">
+          <div class="nav-label">Navigation</div>
+          <a class="nav-item" href="/student/dashboard">⌂ <span>Overview</span></a>
+          <a class="nav-item active" href="/meeting">♟ <span>Live Classes</span></a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <h1>My live classes</h1>
+          <div class="identity"><span id="who"></span> · <button onclick="Auth.logout()">Sign out</button></div>
+        </header>
+
+        <div class="hero">
+          <div>
+            <h2>My meetings</h2>
+            <p class="muted">Review your invitations and join only meetings you are authorized to attend.</p>
+          </div>
+          <a class="btn" href="#join">Join with link or code</a>
+        </div>
+
+        <div id="notice" class="notice" role="alert"></div>
+
+        <div class="grid">
+          <section class="panel" id="join">
+            <h2>Join a meeting</h2>
+            <p class="muted">Paste the invitation link your teacher sent you. Some meetings also need the meeting code. Fill in whichever your teacher gave you (or both).</p>
+            <form id="joinForm">
+              <div class="field">
+                <label for="token">Invitation link or token</label>
+                <input id="token" placeholder="Paste the full link, or only the token" autocomplete="off" />
+                <small>Example: https://…/meeting/join?token=… (the token part is enough)</small>
+              </div>
+              <div class="field">
+                <label for="code">Meeting code (if your teacher gave one)</label>
+                <input id="code" maxlength="16" placeholder="Paste meeting code" autocomplete="off" />
+              </div>
+              <button class="btn" type="submit">Request to join</button>
+            </form>
+            <div class="hint" style="margin-top:12px">Invitations are private to your account. If you are not invited yet, ask your teacher to invite your email.</div>
+          </section>
+
+          <section class="panel">
+            <h2>My invitations</h2>
+            <p class="muted">Invitations are private to your account.</p>
+            <div id="invitations"><div class="empty">Loading invitations...</div></div>
+          </section>
+
+          <section class="panel full">
+            <div class="card-head">
+              <div><h2>My meeting requests</h2><p class="muted">Track your join requests and approvals.</p></div>
+              <button class="btn alt small" id="refresh" type="button">Refresh</button>
+            </div>
+            <div class="tabs">
+              <button class="tab active" data-filter="all">All</button>
+              <button class="tab" data-filter="waiting">Pending</button>
+              <button class="tab" data-filter="approved">Approved</button>
+            </div>
+            <div id="requests"><div class="empty">Loading...</div></div>
+          </section>
+
+          <section class="panel full">
+            <h2>Upcoming and active meetings</h2>
+            <div id="schedule"><div class="empty">Loading meetings...</div></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/auth.js"></script>
+    <script>
+      const me = Auth.me();
+      if (!me) location.replace("/auth/login");
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const date = (v) => (v ? new Date(v).toLocaleString() : "Not scheduled");
+      const badge = (s) => `<span class="badge ${esc(String(s || "").toLowerCase())}">${esc(s || "Unknown")}</span>`;
+      let invitations = [];
+      let filter = "all";
+
+      function notice(text, bad = false) {
+        const el = $("notice");
+        el.textContent = String(text && text.message ? text.message : text);
+        el.style.background = bad ? "#fff0f0" : "#fff2d8";
+        el.style.color = bad ? "#a32931" : "#8a5d00";
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 6000);
+      }
+
+      function explain(status, meetingStatus) {
+        if (meetingStatus === "ended") return "This meeting has ended. Ask your teacher for a new invitation if you still need it.";
+        if (status === "waiting") return "Waiting for your teacher to approve this request.";
+        if (status === "rejected") return "Your teacher rejected this request. Ask them to invite you again.";
+        if (status === "approved") return "Approved. You can enter while the meeting is active.";
+        return "Invitation received. Submit a request to enter.";
+      }
+
+      function card(item, showActions = true) {
+        const m = item.meeting;
+        const status = item.participant_status;
+        const enter = showActions && status === "approved" && m.status === "active"
+          ? `<button class="btn small" onclick="enter(${m.id})">Enter meeting</button>` : "";
+        const request = showActions && ["invited", "left"].includes(status) && m.status !== "ended"
+          ? `<button class="btn alt small" onclick="requestJoin(${m.id})">${m.approval_required ? "Request to join" : "Join meeting"}</button>` : "";
+        return `<article class="meeting">
+          <div class="card-head"><div><h3>${esc(m.title)}</h3><p>${esc(m.host_name)}<br>${date(m.scheduled_at)} · Expires ${date(m.expires_at)}</p></div>${badge(status)}</div>
+          <div class="detail">${esc(explain(status, m.status))} Meeting status: ${badge(m.status)}</div>
+          <div class="actions">${enter}${request}</div>
+        </article>`;
+      }
+
+      function render() {
+        const shown = invitations.filter((i) => filter === "all" || i.participant_status === filter);
+        $("invitations").innerHTML = invitations.length
+          ? invitations.map((i) => card(i)).join("")
+          : '<div class="empty">No invitations yet. Your teacher can invite this account by email.</div>';
+        $("requests").innerHTML = shown.length
+          ? shown.map((i) => card(i, false)).join("")
+          : '<div class="empty">No requests in this category.</div>';
+      }
+
+      async function load() {
+        try {
+          invitations = await Auth.call("GET", "/api/meetings/invitations");
+          render();
+        } catch (e) {
+          notice(e, true);
+          $("invitations").innerHTML = '<div class="empty">Unable to load invitations.</div>';
+        }
+        try {
+          const meetings = await Auth.call("GET", "/api/meetings");
+          const upcoming = meetings.filter((m) => m.status !== "ended");
+          $("schedule").innerHTML = upcoming.length
+            ? upcoming.map((m) => `<article class="meeting"><h3>${esc(m.title)} ${badge(m.status)}</h3><p>${esc(m.host_name)} · ${date(m.scheduled_at)}</p></article>`).join("")
+            : '<div class="empty">No upcoming or active meetings.</div>';
+        } catch (e) {
+          $("schedule").innerHTML = '<div class="empty">Unable to load meetings.</div>';
+        }
+      }
+
+      // Accept a full invitation link or just the token value.
+      function tokenFrom(value) {
+        const v = value.trim();
+        const m = v.match(/[?&]token=([^&\s]+)/);
+        return m ? decodeURIComponent(m[1]) : v;
+      }
+
+      async function sendJoin(params) {
+        return Auth.call("POST", "/api/meetings/join?" + params.toString());
+      }
+
+      async function requestJoin(id) {
+        try {
+          const r = await Auth.call("POST", `/api/meetings/join?meeting_id=${id}`);
+          notice(r.participant_status === "waiting" ? "Request submitted. Wait for host approval." : "You are approved to join.");
+          await load();
+          if (r.participant_status === "approved") enter(id);
+        } catch (e) { notice(e, true); }
+      }
+
+      function enter(id) { location.href = "/meeting/room?meeting_id=" + id; }
+
+      $("joinForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const token = tokenFrom($("token").value);
+        const code = $("code").value.trim().toUpperCase();
+        if (!token && !code) { notice("Paste the invitation link or token, the meeting code, or both.", true); return; }
+        const params = new URLSearchParams();
+        if (token) params.set("token", token);
+        if (code) params.set("code", code);
+        try {
+          const r = await sendJoin(params);
+          notice(r.participant_status === "waiting" ? "Request submitted. Wait for host approval." : "You are approved to join.");
+          $("token").value = ""; $("code").value = "";
+          if (r.participant_status === "approved") enter(r.meeting.id);
+          await load();
+        } catch (err) { notice(err, true); }
+      };
+
+      $("refresh").onclick = load;
+      document.querySelectorAll(".tab").forEach((tab) => tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        tab.classList.add("active");
+        filter = tab.dataset.filter;
+        render();
+      });
+
+      // Opening an invitation link from e-mail or chat: accept it directly.
+      const linkToken = new URLSearchParams(location.search).get("token");
+      if (linkToken) {
+        sendJoin(new URLSearchParams({ token: linkToken }))
+          .then((r) => {
+            notice(r.participant_status === "waiting" ? "Invitation accepted. Waiting for host approval." : "Invitation accepted.");
+            if (r.participant_status === "approved") enter(r.meeting.id);
+            load();
+          })
+          .catch((e) => { notice(e, true); load(); });
+      } else {
+        load();
+      }
+      if (me) $("who").textContent = me.name || me.full_name || "";
+    </script>
+  </body>
+</html>
