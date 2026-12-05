@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login — LectureLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#111827;--card:#1f2937;--line:#374151;--tx:#f9fafb;--mut:#9ca3af;--a:#f59e0b}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 75% 20%,#b4530933,transparent),var(--bg);color:var(--tx);font:16px/1.6 'Plus Jakarta Sans','Hind Siliguri',sans-serif}
+.box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 6px 30px rgba(0,0,0,.3)}
+a{color:inherit;text-decoration:none}.logo{font-weight:800;font-size:21px;display:flex;align-items:center;margin-bottom:18px;color:#fff}.logo i{color:var(--a);font-style:normal;margin-right:8px}.badge{background:#451a03;color:#fbbf24;font-size:12px;padding:2px 8px;border-radius:12px;font-weight:800;margin-left:auto;border:1px solid #78350f}
+h1{font-size:26px;line-height:1.2;margin-bottom:4px}.s{color:var(--mut);font-size:15px;margin-bottom:18px}label{font-size:14px;font-weight:600}
+input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);padding:12px 14px;border-radius:10px;font:inherit;margin:6px 0 14px}input:focus-visible{outline:2px solid var(--a);border-color:var(--a)}
+button{width:100%;border:0;border-radius:10px;padding:12px;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#000;background:linear-gradient(135deg,#fbbf24,#f59e0b);cursor:pointer}button:hover{box-shadow:0 8px 28px rgba(245,158,11,.25)}
+.err{color:#ef4444;font-size:14px;min-height:22px}.alt{text-align:center;margin-top:14px;font-size:14px;color:var(--mut)}.alt a{color:var(--a);font-weight:600}
+.portals{display:flex;justify-content:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.portals a{font-size:13px;color:var(--mut);background:var(--bg);padding:6px 12px;border-radius:8px;font-weight:600;border:1px solid var(--line)}.portals a:hover{border-color:var(--a);color:var(--a)}
+</style></head>
+<body><main class="box"><a class="logo" href="/">Lecture<i>Lens</i> <span class="badge">🛡️ ADMIN</span></a><h1>Secure Access</h1><p class="s">Log in to your administrator dashboard.</p>
+<form id="f"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<p class="alt" style="margin:-6px 0 8px;text-align:right"><a href="/auth/forgot-password">Forgot password?</a></p><div class="err" id="er" role="alert"></div><button id="go">Login</button></form><p class="alt">New administrator? <a href="/auth/admin/signup">Request access</a></p>
+<div class="portals"><a href="/auth/student/login">🎓 Student Portal</a><a href="/auth/teacher/login">👨‍🏫 Teacher Portal</a></div>
+</main>
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+if(Auth.me())location.replace(Auth.home());
+f.onsubmit=async e=>{e.preventDefault();er.textContent='';go.disabled=true;
+try{location.replace(await Auth.login(em.value,pw.value,'admin'))}
+catch(x){er.textContent=typeof x==='string'?x:'Something went wrong. Try again.';go.disabled=false}}
+</script></body></html>

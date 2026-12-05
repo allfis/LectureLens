@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset password — LectureLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/card.css"></head>
+<body><main class="box"><a class="logo" href="/">Lecture<i>Lens</i></a><h1>Set a new password</h1><p class="s">Choose a new password for your account.</p>
+<form id="f"><label for="p1">New password (8+ characters, letters &amp; numbers)</label><input id="p1" type="password" autocomplete="new-password" required>
+<label for="p2">Confirm password</label><input id="p2" type="password" autocomplete="new-password" required>
+<div class="err" id="er" role="alert"></div><div class="ok" id="ok" role="status"></div><button class="full" id="go">Update password</button></form>
+<p class="alt"><a href="/auth/login">Back to login</a></p></main>
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+/* Read the token from ?token= and remove it from the address bar right away. */
+const token=new URLSearchParams(location.search).get('token')||'';
+if(token)history.replaceState(null,'',location.pathname);
+if(!token)er.textContent='This reset link is missing its token. Request a new one from the Forgot password page.';
+f.onsubmit=async e=>{e.preventDefault();er.textContent='';ok.textContent='';
+if(!token){er.textContent='Missing reset token. Request a new link.';return}
+if(p1.value!==p2.value){er.textContent='Passwords do not match.';return}
+go.disabled=true;
+try{const d=await Auth.call('POST','/auth/api/reset-password',{token,new_password:p1.value});ok.textContent=d.message+' Redirecting…';setTimeout(()=>location.replace('/auth/login'),1500);return}
+catch(x){er.textContent=typeof x==='string'?x:'Something went wrong. Try again.'}go.disabled=false}
+</script></body></html>

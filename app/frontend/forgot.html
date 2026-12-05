@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgot password — LectureLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/card.css">
+<style>
+.steps{display:flex;gap:6px;margin:0 0 18px}.steps i{flex:1;height:4px;border-radius:9px;background:var(--line)}.steps i.on{background:linear-gradient(135deg,var(--a),var(--a2))}
+.step{display:none}.step.on{display:block}
+.pin{display:flex;gap:8px;justify-content:space-between;margin:6px 0 14px}
+.pin input{width:46px;height:54px;margin:0;padding:0;text-align:center;font-size:24px;font-weight:800;letter-spacing:0}
+.sent{background:#e8f6ef;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:12px;color:var(--mut)}
+.linkbtn{background:none;border:0;padding:0;color:var(--a);font-weight:600;font-size:14px;cursor:pointer}.linkbtn:hover{box-shadow:none;text-decoration:underline}
+.linkbtn:disabled{color:var(--mut);text-decoration:none}
+.done{text-align:center}.done .tick{width:62px;height:62px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,var(--a),var(--a2))}
+</style></head>
+<body><main class="box"><a class="logo" href="/">Lecture<i>Lens</i></a>
+<div class="steps" aria-hidden="true"><i id="s1" class="on"></i><i id="s2"></i><i id="s3"></i></div>
+
+<section class="step on" id="stepEmail">
+  <h1>Forgot password?</h1><p class="s">Enter your account email. We'll send you a 6-digit PIN.</p>
+  <form id="fEmail"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+  <div class="err" id="er1" role="alert"></div><button class="full" id="go1">Send PIN</button></form>
+</section>
+
+<section class="step" id="stepPin">
+  <h1>Enter the PIN</h1>
+  <div class="sent">We sent a 6-digit PIN to <b id="toEmail"></b>. It expires in <span id="mins">10</span> minutes. Check your spam folder too.</div>
+  <form id="fPin"><label>6-digit PIN</label>
+  <div class="pin" id="pinBoxes">
+    <input inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+  </div>
+  <div class="err" id="er2" role="alert"></div><button class="full" id="go2">Confirm PIN</button></form>
+  <div class="row"><button class="linkbtn" id="changeEmail" type="button">Use another email</button><button class="linkbtn" id="resend" type="button">Resend PIN</button></div>
+</section>
+
+<section class="step" id="stepPass">
+  <h1>Set a new password</h1><p class="s">PIN confirmed. Choose a new password for <b id="forEmail"></b>.</p>
+  <form id="fPass"><label for="p1">New password (8+ characters, letters &amp; numbers)</label><input id="p1" type="password" autocomplete="new-password" required>
+  <label for="p2">Confirm new password</label><input id="p2" type="password" autocomplete="new-password" required>
+  <div class="err" id="er3" role="alert"></div><button class="full" id="go3">Update password</button></form>
+</section>
+
+<section class="step done" id="stepDone">
+  <div class="tick">✓</div><h1>Password updated</h1><p class="s">You can now log in with your new password.</p>
+  <a class="btn" href="/auth/login" style="width:100%">Go to login</a>
+</section>
+
+<p class="alt" id="back"><a href="/auth/login">Back to login</a></p></main>
+<!--SERVER_USER--><script src="/static/auth.js"></script><script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const msg = (x) => (typeof x === "string" ? x : "Something went wrong. Try again.");
+  const boxes = [...document.querySelectorAll("#pinBoxes input")];
+  let email = "", token = "", cooldown = 0, timer = null;
+
+  function show(step) {
+    ["stepEmail", "stepPin", "stepPass", "stepDone"].forEach((id) => $(id).classList.toggle("on", id === step));
+    const n = { stepEmail: 1, stepPin: 2, stepPass: 3, stepDone: 3 }[step];
+    ["s1", "s2", "s3"].forEach((id, i) => $(id).classList.toggle("on", i < n));
+    $("back").style.display = step === "stepDone" ? "none" : "";
+  }
+
+  function startCooldown(sec) {
+    cooldown = sec;
+    clearInterval(timer);
+    const tick = () => {
+      $("resend").disabled = cooldown > 0;
+      $("resend").textContent = cooldown > 0 ? `Resend PIN (${cooldown}s)` : "Resend PIN";
+      if (cooldown-- <= 0) clearInterval(timer);
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  async function sendPin() {
+    const d = await Auth.call("POST", "/auth/api/forgot-password", { email });
+    $("toEmail").textContent = email;
+    $("mins").textContent = d.expires_minutes || 10;
+    boxes.forEach((b) => (b.value = ""));
+    show("stepPin");
+    boxes[0].focus();
+    startCooldown(45);
+  }
+
+  $("fEmail").onsubmit = async (e) => {
+    e.preventDefault();
+    $("er1").textContent = "";
+    $("go1").disabled = true;
+    email = $("em").value.trim().toLowerCase();
+    try { await sendPin(); } catch (x) { $("er1").textContent = msg(x); }
+    $("go1").disabled = false;
+  };
+
+  boxes.forEach((b, i) => {
+    b.addEventListener("input", () => {
+      b.value = b.value.replace(/\D/g, "").slice(-1);
+      if (b.value && i < 5) boxes[i + 1].focus();
+      if (boxes.every((x) => x.value)) $("fPin").requestSubmit();
+    });
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !b.value && i > 0) boxes[i - 1].focus();
+    });
+    b.addEventListener("paste", (e) => {
+      const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+      if (!digits) return;
+      e.preventDefault();
+      digits.split("").forEach((d, k) => (boxes[k].value = d));
+      boxes[Math.min(digits.length, 5)].focus();
+      if (digits.length === 6) $("fPin").requestSubmit();
+    });
+  });
+
+  $("fPin").onsubmit = async (e) => {
+    e.preventDefault();
+    const pin = boxes.map((b) => b.value).join("");
+    $("er2").textContent = "";
+    if (pin.length !== 6) { $("er2").textContent = "Enter all 6 digits."; return; }
+    $("go2").disabled = true;
+    try {
+      const d = await Auth.call("POST", "/auth/api/verify-reset-pin", { email, pin });
+      token = d.reset_token;
+      $("forEmail").textContent = email;
+      show("stepPass");
+      $("p1").focus();
+    } catch (x) {
+      $("er2").textContent = msg(x);
+      boxes.forEach((b) => (b.value = ""));
+      boxes[0].focus();
+    }
+    $("go2").disabled = false;
+  };
+
+  $("resend").onclick = async () => {
+    $("er2").textContent = "";
+    try { await sendPin(); $("er2").style.color = "var(--ok)"; $("er2").textContent = "A new PIN was sent."; setTimeout(() => ($("er2").style.color = ""), 3000); }
+    catch (x) { $("er2").textContent = msg(x); }
+  };
+  $("changeEmail").onclick = () => { show("stepEmail"); $("em").focus(); };
+
+  $("fPass").onsubmit = async (e) => {
+    e.preventDefault();
+    $("er3").textContent = "";
+    if ($("p1").value !== $("p2").value) { $("er3").textContent = "Passwords do not match."; return; }
+    $("go3").disabled = true;
+    try {
+      await Auth.call("POST", "/auth/api/reset-password", { token, new_password: $("p1").value });
+      show("stepDone");
+    } catch (x) {
+      $("er3").textContent = msg(x);
+      if (/expired|invalid/i.test(msg(x))) $("er3").textContent += " Start again with a new PIN.";
+    }
+    $("go3").disabled = false;
+  };
+})();
+</script></body></html>
