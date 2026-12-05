@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teacher Portal — LectureLens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/panel.css" />
+    <script src="/static/panel.js"></script>
+    <style>
+      /* Custom enhancements for Teacher Video Upload & Library */
+      .dropzone {
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+        background: var(--card2);
+        padding: 38px 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        position: relative;
+      }
+      .dropzone:hover,
+      .dropzone.dragover {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 8%, var(--card2));
+        transform: translateY(-2px);
+      }
+      .dropzone .icon-circle {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: var(--grad);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        margin: 0 auto 14px;
+        box-shadow: 0 8px 20px #0d948833;
+      }
+      .dropzone h4 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .dropzone p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+      }
+
+      /* File preview card */
+      .file-preview {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-top: 14px;
+        box-shadow: var(--shadow);
+      }
+      .file-preview .pv-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #0d948818;
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        flex: none;
+      }
+      .file-preview .pv-meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .file-preview .pv-title {
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .file-preview .pv-sub {
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        gap: 10px;
+        margin-top: 2px;
+      }
+
+      /* Inline video preview */
+      .mini-player-box {
+        margin-top: 14px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: #000;
+        max-height: 220px;
+        display: flex;
+        justify-content: center;
+      }
+      .mini-player-box video {
+        max-height: 220px;
+        width: 100%;
+        object-fit: contain;
+      }
+
+      /* Upload progress bar */
+      .up-progress-wrap {
+        margin-top: 16px;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .up-progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .up-progress-track {
+        height: 8px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .up-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--grad);
+        border-radius: 99px;
+        transition: width 0.2s ease;
+      }
+
+      /* Modal Styling */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: fadeIn 0.2s ease;
+      }
+      .modal-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 680px;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+        animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-header h3 {
+        margin: 0;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .modal-body {
+        padding: 20px 22px;
+      }
+      .modal-body video {
+        width: 100%;
+        max-height: 400px;
+        background: #000;
+        border-radius: 12px;
+        display: block;
+      }
+      .modal-footer {
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        background: var(--card2);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes scaleUp {
+        from {
+          transform: scale(0.92);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Form inputs styling */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .form-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .form-group input,
+      .form-group select {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 10px 13px;
+        font-size: 13.5px;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: var(--primary);
+      }
+
+      /* Action button icons in table */
+      .act-btns {
+        display: flex;
+        gap: 6px;
+      }
+      .act-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        font-size: 12.5px;
+        transition: all 0.18s ease;
+      }
+      .act-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-1px);
+      }
+      .act-btn.del:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+        background: #fee2e222;
+      }
+      .class-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+      .class-pick .cp { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: var(--card, #fff); }
+      .class-pick .cp small { color: var(--muted); font-weight: 500; }
+      .class-pick .cp input { width: auto; margin: 0; }
+      .class-pick .cp:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+    </style>
+    <link rel="stylesheet" href="/static/compact.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">LL</div>
+        <div><b>LectureLens</b><small>Teacher portal</small></div>
+      </div>
+      <nav class="nav" aria-label="Teacher">
+        <div class="nav-label">Navigation</div>
+        <a class="nav-item" href="/meeting"
+          ><i class="fa-solid fa-video"></i> Live Classes</a
+        >
+        <a class="nav-item" href="/studio"
+          ><i class="fa-solid fa-diagram-project"></i> Lecture Studio</a
+        >
+        <a class="nav-item" href="/community"
+          ><i class="fa-solid fa-comments"></i> Teacher Community</a
+        >
+        <a class="nav-item active" href="#overview" onclick="setActiveNav(this)"
+          ><i class="fa-solid fa-chalkboard-user"></i> Overview</a
+        >
+        <a class="nav-item" href="#upload-section" onclick="setActiveNav(this)"
+          ><i class="fa-solid fa-cloud-arrow-up"></i> Upload Lecture</a
+        >
+        <a class="nav-item" href="#library-section" onclick="setActiveNav(this)"
+          ><i class="fa-solid fa-film"></i> Lecture Library</a
+        >
+        <a class="nav-item" href="#classes-section" onclick="setActiveNav(this)"
+          ><i class="fa-solid fa-comments"></i> Community</a
+        >
+
+        <div id="more" class="hidden">
+          <div class="nav-label">Switch view</div>
+          <a class="nav-item" href="/student/dashboard"
+            ><i class="fa-solid fa-graduation-cap"></i> Student view</a
+          >
+          <a class="nav-item" href="/admin/dashboard"
+            ><i class="fa-solid fa-user-shield"></i> Admin panel</a
+          >
+        </div>
+
+        <div class="nav-label">Site</div>
+        <a class="nav-item" href="/"><i class="fa-solid fa-house"></i> Home</a>
+      </nav>
+      <div class="side-foot">
+        <div class="ava" id="uAva"></div>
+        <div style="flex: 1; min-width: 0">
+          <b id="uName"></b><small id="uMail"></small>
+        </div>
+        <button
+          class="icon-btn"
+          style="background: none; border-color: #ffffff25; color: #fff"
+          onclick="Auth.logout()"
+          title="Logout"
+          aria-label="Logout"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="hamb" id="hamb" aria-label="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div id="pageTitle">Teacher Portal</div>
+        <span class="chip on spacer" id="roleChip">teacher</span>
+        <button
+          class="icon-btn"
+          id="themeBtn"
+          title="Toggle theme"
+          aria-label="Toggle theme"
+        >
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </header>
+
+      <main class="content">
+        <!-- OVERVIEW HEADER -->
+        <div class="page-h" id="overview">
+          <h1>Welcome back, <span id="first">Teacher</span> 👋</h1>
+          <p id="sub">Signed in as teacher</p>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="stats">
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-video"></i></div>
+            <div>
+              <b id="statLectures">0</b><small>Uploaded lectures</small>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-hard-drive"></i></div>
+            <div><b id="statStorage">0 MB</b><small>Storage used</small></div>
+          </div>
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-circle-check"></i></div>
+            <div><b id="statReady">0</b><small>Summaries ready</small></div>
+          </div>
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-users"></i></div>
+            <div><b id="statMeetings">0</b><small>Live classes hosted</small></div>
+          </div>
+        </div>
+
+        <!-- VIDEO UPLOAD SECTION -->
+        <div class="card mt" id="upload-section">
+          <h3>
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Lecture Video
+          </h3>
+          <div class="sub">
+            Upload a lecture recording (up to <b>10 minutes</b>). The summary starts automatically;
+            students can then watch it, read the summary and make quizzes in the Student Portal.
+          </div>
+
+          <!-- Drag & Drop Area -->
+          <div class="dropzone mt" id="dropArea">
+            <input
+              type="file"
+              id="fileInput"
+              accept=".mp4,.m4v,.mov,.webm,.mkv"
+              hidden
+            />
+            <div class="icon-circle">
+              <i class="fa-solid fa-file-arrow-up"></i>
+            </div>
+            <h4>
+              Drop your lecture video here, or
+              <span style="color: var(--primary); text-decoration: underline"
+                >browse files</span
+              >
+            </h4>
+            <p>
+              Supports MP4, MKV, WebM, and QuickTime MOV (Max 2 GB per file)
+            </p>
+          </div>
+
+          <!-- Staged File Preview Card -->
+          <div class="file-preview hidden" id="stagedCard">
+            <div class="pv-icon"><i class="fa-solid fa-film"></i></div>
+            <div class="pv-meta">
+              <div class="pv-title" id="pvFileName">lecture.mp4</div>
+              <div class="pv-sub">
+                <span id="pvFileSize">0 MB</span>
+                <span>•</span>
+                <span id="pvDuration">Detecting duration...</span>
+              </div>
+            </div>
+            <button
+              class="btn btn-g btn-sm"
+              id="btnPreviewToggle"
+              type="button"
+            >
+              <i class="fa-solid fa-play"></i> Preview
+            </button>
+            <button class="btn btn-g btn-sm" id="btnRemoveFile" type="button">
+              <i class="fa-solid fa-xmark"></i> Remove
+            </button>
+          </div>
+
+          <!-- Mini inline preview player -->
+          <div class="mini-player-box hidden" id="miniPlayerBox">
+            <video id="miniVideo" controls preload="metadata"></video>
+          </div>
+
+          <!-- Video Metadata Form (Teacher parameters only) -->
+          <form id="uploadForm" onsubmit="handleUploadSubmit(event)">
+            <div class="form-grid">
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label for="upTitle">Lecture Title</label>
+                <input
+                  type="text"
+                  id="upTitle"
+                  placeholder="e.g. CSE101: Lecture 05 - CPU Scheduling & Deadlock"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="upSubject">Subject</label>
+                <select id="upSubject" required>
+                  <option value="cse" selected>CSE (Computer Science)</option>
+                  <option value="math">Mathematics</option>
+                  <option value="phy">Physics</option>
+                  <option value="ict">ICT</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="upConfig">Summary type</label>
+                <select id="upConfig">
+                  <option value="E3" selected>Speech + slides (best)</option>
+                  <option value="E1">Speech only (fastest)</option>
+                  <option value="E2">Slides / board only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upLang">Summary language</label>
+                <select id="upLang">
+                  <option value="banglish" selected>Banglish (Bangla + English terms)</option>
+                  <option value="bangla">Bangla</option>
+                  <option value="roman">Banglish in English letters</option>
+                  <option value="english">English</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upLevel">Length</label>
+                <select id="upLevel">
+                  <option value="quick">Short — key points</option>
+                  <option value="short" selected>Standard</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px">
+              <label>Who can see this lecture?</label>
+              <div class="class-pick" id="upClasses"><span class="sub">Loading your classes…</span></div>
+            </div>
+
+            <div class="note" style="margin-top: 14px">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span
+                ><b>What happens next:</b> the lecture is transcribed, slides are read and a summary is made
+                automatically. Follow it in the <b>Summary</b> column below, or open
+                <a href="/studio" style="color:var(--primary);font-weight:700">Lecture Studio</a> to re-run with other settings.</span
+              >
+            </div>
+
+            <!-- Progress UI -->
+            <div class="up-progress-wrap hidden" id="progressWrap">
+              <div class="up-progress-head">
+                <span id="progressStatus"
+                  ><i class="fa-solid fa-spinner fa-spin"></i> Uploading
+                  video...</span
+                >
+                <span id="progressPct">0%</span>
+              </div>
+              <div class="up-progress-track">
+                <div class="up-progress-bar" id="progressBar"></div>
+              </div>
+            </div>
+
+            <!-- Form Buttons -->
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                margin-top: 18px;
+                align-items: center;
+              "
+            >
+              <button class="btn btn-p" type="submit" id="submitUploadBtn">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Lecture Video
+              </button>
+              <button
+                class="btn btn-g"
+                type="button"
+                id="cancelUploadBtn"
+                style="display: none"
+                onclick="cancelUpload()"
+              >
+                <i class="fa-solid fa-ban"></i> Cancel Upload
+              </button>
+              <button
+                class="btn btn-g"
+                type="button"
+                id="resetFormBtn"
+                onclick="resetUploadForm()"
+              >
+                <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- MY LECTURE LIBRARY SECTION -->
+        <div class="card mt" id="library-section">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 12px;
+            "
+          >
+            <div>
+              <h3><i class="fa-solid fa-film"></i> My Lecture Library</h3>
+              <div class="sub">
+                All lecture recordings uploaded by your account. Play, inspect,
+                or manage them anytime.
+              </div>
+            </div>
+            <button class="btn btn-g btn-sm" onclick="loadMyVideos()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Library
+            </button>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="toolbar mt">
+            <div class="field">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="text"
+                id="searchVideoInput"
+                placeholder="Search lectures by title..."
+                oninput="filterVideos()"
+              />
+            </div>
+            <select id="filterSubjectSelect" onchange="filterVideos()">
+              <option value="all">All Subjects</option>
+              <option value="cse">CSE</option>
+              <option value="math">Mathematics</option>
+              <option value="phy">Physics</option>
+              <option value="ict">ICT</option>
+            </select>
+          </div>
+
+          <!-- Video List Table -->
+          <div class="tw mt">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lecture Title</th>
+                  <th>Subject</th>
+                  <th>File Size</th>
+                  <th>Duration</th>
+                  <th>Summary</th>
+                  <th>Uploaded Date</th>
+                  <th style="text-align: right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="videoTableBody">
+                <tr>
+                  <td colspan="7" class="empty">
+                    Loading your lecture library...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REAL ACTIVITY -->
+        <div class="two mt" id="classes-section">
+          <div class="card">
+            <h3><i class="fa-solid fa-video"></i> My live classes</h3>
+            <div class="sub">Your latest live classes. <a href="/meeting" style="color:var(--primary);font-weight:700">Open Live Classes</a></div>
+            <div id="meetList"><div class="empty">Loading…</div></div>
+          </div>
+          <div class="card">
+            <h3><i class="fa-solid fa-comments"></i> Community groups &amp; quizzes</h3>
+            <div class="sub"><a href="/community" style="color:var(--primary);font-weight:700">Community</a> ·
+              <a href="/learn" style="color:var(--primary);font-weight:700">Quizzes</a></div>
+            <div id="commList"><div class="empty">Loading…</div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- VIDEO PLAYER MODAL -->
+    <div class="modal-overlay hidden" id="playerModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalVideoTitle">
+            <i class="fa-solid fa-play"></i> Lecture Video
+          </h3>
+          <button class="icon-btn" onclick="closePlayerModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <video
+            id="modalVideoEl"
+            controls
+            autoplay
+            playsinline
+            style="width: 100%; border-radius: 12px; background: #000"
+          ></video>
+          <div
+            style="
+              display: flex;
+              gap: 10px;
+              margin-top: 14px;
+              align-items: center;
+            "
+          >
+            <span class="chip on" id="modalVideoSub">CSE</span>
+            <span class="chip acc" id="modalVideoCfg">E3 Config</span>
+            <span
+              style="margin-left: auto; color: var(--muted); font-size: 12px"
+              id="modalVideoDuration"
+            ></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-g" onclick="closePlayerModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT LECTURE MODAL -->
+    <div class="modal-overlay hidden" id="classModal">
+      <div class="modal-card" style="max-width: 480px">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-users"></i> Who can see this lecture?</h3>
+          <button class="icon-btn" onclick="closeClassModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="sub" id="classModalTitle" style="margin-bottom:10px"></div>
+          <div class="class-pick" id="classModalList"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-g" onclick="closeClassModal()">Cancel</button>
+          <button class="btn btn-p" onclick="saveClassModal()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="editModal">
+      <div class="modal-card" style="max-width: 480px">
+        <div class="modal-header">
+          <h3>
+            <i class="fa-solid fa-pen-to-square"></i> Edit Lecture Details
+          </h3>
+          <button class="icon-btn" onclick="closeEditModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editVideoTitle">Lecture Title</label>
+            <input type="text" id="editVideoTitle" required />
+          </div>
+          <div class="form-group" style="margin-top: 12px">
+            <label for="editVideoSub">Subject</label>
+            <select id="editVideoSub">
+              <option value="cse">CSE (Computer Science)</option>
+              <option value="math">Mathematics</option>
+              <option value="phy">Physics</option>
+              <option value="ict">ICT</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-g" onclick="closeEditModal()">Cancel</button>
+          <button class="btn btn-p" onclick="saveEditVideo()">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!--SERVER_USER-->
+    <script src="/static/auth.js"></script>
+    <script>
+      // --- State & Globals ---
+      const me = Auth.me();
+      UI.init((m = me));
+      UI.$("first").textContent = (me.name || "Teacher").split(" ")[0];
+      UI.$("sub").textContent = "Signed in as " + me.email;
+      if (me.role === "admin") {
+        UI.$("more").classList.remove("hidden");
+        UI.$("roleChip").textContent = "admin · teacher view";
+      }
+
+      function setActiveNav(el) {
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        if (el) el.classList.add("active");
+      }
+
+      let MAX_MIN = 10;
+      fetch("/api/pipeline/system", { credentials: "include" }).then((r) => r.json()).then((d) => { if (d && d.max_video_minutes !== undefined) MAX_MIN = d.max_video_minutes; }).catch(() => {});
+      let stagedFile = null;
+      let stagedDuration = null;
+      let currentXHR = null;
+      let allVideos = [];
+      let editingVideoId = null;
+
+      const dropArea = UI.$("dropArea");
+      const fileInput = UI.$("fileInput");
+      const stagedCard = UI.$("stagedCard");
+      const miniPlayerBox = UI.$("miniPlayerBox");
+      const miniVideo = UI.$("miniVideo");
+
+      // --- Drag & Drop handlers ---
+      ["dragenter", "dragover"].forEach((name) => {
+        dropArea.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropArea.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((name) => {
+        dropArea.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropArea.classList.remove("dragover");
+        });
+      });
+
+      dropArea.addEventListener("drop", (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) {
+          handleFileSelected(dt.files[0]);
+        }
+      });
+      dropArea.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files && fileInput.files.length) {
+          handleFileSelected(fileInput.files[0]);
+        }
+      });
+
+      // Format file size
+      function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return "0 B";
+        const k = 1024;
+        const sizes = ["B", "KB", "MB", "GB", "TB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+      }
+
+      // Format duration
+      function formatSeconds(sec) {
+        if (!sec || isNaN(sec)) return "N/A";
+        sec = Math.round(sec);
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+
+      // File selection processor
+      async function handleFileSelected(file) {
+        if (!file) return;
+        const ext = file.name.split(".").pop().toLowerCase();
+        const validExts = ["mp4", "m4v", "mov", "webm", "mkv"];
+        if (!validExts.includes(ext)) {
+          UI.toast(
+            "Please choose a valid video file (.mp4, .mkv, .webm, or .mov)",
+            true,
+          );
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024 * 1024) {
+          UI.toast("File exceeds the 2 GB maximum upload limit", true);
+          return;
+        }
+
+        stagedFile = file;
+        UI.$("pvFileName").textContent = file.name;
+        UI.$("pvFileSize").textContent = formatBytes(file.size);
+        UI.$("pvDuration").textContent = "Reading duration...";
+        stagedCard.classList.remove("hidden");
+
+        // Pre-fill lecture title if currently empty or default
+        const baseName = file.name
+          .replace(/\.[^/.]+$/, "")
+          .replace(/[_-]/g, " ");
+        if (!UI.$("upTitle").value || UI.$("upTitle").value.trim() === "") {
+          UI.$("upTitle").value = baseName;
+        }
+
+        // Probe duration using blob URL
+        try {
+          const videoUrl = URL.createObjectURL(file);
+          miniVideo.src = videoUrl;
+          miniVideo.onloadedmetadata = () => {
+            stagedDuration =
+              miniVideo.duration && isFinite(miniVideo.duration)
+                ? miniVideo.duration
+                : null;
+            if (MAX_MIN > 0 && stagedDuration && stagedDuration > MAX_MIN * 60 + 2) {
+              UI.toast("This video is " + (stagedDuration / 60).toFixed(1) + " minutes long. The limit is " + MAX_MIN + " minutes.", true);
+              resetUploadForm();
+              return;
+            }
+            UI.$("pvDuration").textContent = stagedDuration
+              ? "Duration: " + formatSeconds(stagedDuration)
+              : "Duration unavailable";
+          };
+        } catch (err) {
+          stagedDuration = null;
+          UI.$("pvDuration").textContent = "Duration unavailable";
+        }
+      }
+
+      // Mini player toggle
+      UI.$("btnPreviewToggle").onclick = () => {
+        miniPlayerBox.classList.toggle("hidden");
+      };
+
+      // Remove staged file
+      UI.$("btnRemoveFile").onclick = () => {
+        resetUploadForm();
+      };
+
+      function resetUploadForm() {
+        stagedFile = null;
+        stagedDuration = null;
+        fileInput.value = "";
+        stagedCard.classList.add("hidden");
+        miniPlayerBox.classList.add("hidden");
+        miniVideo.pause();
+        miniVideo.removeAttribute("src");
+        UI.$("uploadForm").reset();
+        UI.$("progressWrap").classList.add("hidden");
+        UI.$("progressBar").style.width = "0%";
+        UI.$("submitUploadBtn").disabled = false;
+        UI.$("cancelUploadBtn").style.display = "none";
+      }
+
+      // Upload submission handler
+      async function handleUploadSubmit(e) {
+        e.preventDefault();
+        if (!stagedFile) {
+          UI.toast("Please select or drop a video file first", true);
+          return;
+        }
+
+        const title = UI.$("upTitle").value.trim();
+        if (!title) {
+          UI.toast("Please provide a lecture title", true);
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", stagedFile);
+        formData.append("title", title);
+        formData.append("subject", UI.$("upSubject").value);
+        formData.append("level", UI.$("upLevel").value);
+        formData.append("mode", "recorded");
+        formData.append("config", UI.$("upConfig").value);
+        formData.append("language", UI.$("upLang").value);
+        if (stagedDuration && !isNaN(stagedDuration)) {
+          formData.append("duration", String(stagedDuration));
+        }
+
+        // UI state for uploading
+        UI.$("submitUploadBtn").disabled = true;
+        UI.$("cancelUploadBtn").style.display = "inline-flex";
+        UI.$("progressWrap").classList.remove("hidden");
+        UI.$("progressBar").style.width = "0%";
+        UI.$("progressPct").textContent = "0%";
+        UI.$("progressStatus").innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Uploading lecture video to server...';
+
+        const xhr = new XMLHttpRequest();
+        currentXHR = xhr;
+        xhr.open("POST", "/api/videos");
+        xhr.setRequestHeader("X-Requested-With", "fetch");
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            const pct = Math.round((evt.loaded / evt.total) * 100);
+            UI.$("progressBar").style.width = pct + "%";
+            UI.$("progressPct").textContent = pct + "%";
+            UI.$("progressStatus").innerHTML =
+              `<i class="fa-solid fa-cloud-arrow-up"></i> Uploading: ${formatBytes(evt.loaded)} of ${formatBytes(evt.total)} (${pct}%)`;
+          }
+        };
+
+        xhr.onload = () => {
+          currentXHR = null;
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const chosen = pickedClasses("upClasses");
+            if (chosen.length) {
+              try {
+                const created = JSON.parse(xhr.responseText);
+                Auth.call("PUT", `/api/videos/${created.id}/classes`, { class_ids: chosen })
+                  .then(() => loadMyVideos())
+                  .catch((e) => UI.toast("Uploaded, but sharing with classes failed: " + e, true));
+              } catch (e) {}
+            }
+            UI.$("progressBar").style.width = "100%";
+            UI.$("progressPct").textContent = "100%";
+            UI.$("progressStatus").innerHTML =
+              '<i class="fa-solid fa-circle-check" style="color:var(--ok)"></i> Upload complete & registered in library!';
+            UI.toast("Lecture video uploaded successfully!");
+            setTimeout(() => {
+              resetUploadForm();
+              loadMyVideos();
+            }, 1200);
+          } else {
+            let errDetail = "Upload failed";
+            try {
+              const res = JSON.parse(xhr.responseText);
+              errDetail = res.detail || errDetail;
+            } catch (err) {}
+            UI.toast(errDetail, true);
+            UI.$("submitUploadBtn").disabled = false;
+            UI.$("cancelUploadBtn").style.display = "none";
+            UI.$("progressStatus").innerHTML =
+              `<i class="fa-solid fa-circle-exclamation" style="color:var(--danger)"></i> ${errDetail}`;
+          }
+        };
+
+        xhr.onerror = () => {
+          currentXHR = null;
+          UI.toast("Network error during upload", true);
+          UI.$("submitUploadBtn").disabled = false;
+          UI.$("cancelUploadBtn").style.display = "none";
+        };
+
+        xhr.onabort = () => {
+          currentXHR = null;
+          UI.toast("Upload cancelled");
+          resetUploadForm();
+        };
+
+        xhr.send(formData);
+      }
+
+      function cancelUpload() {
+        if (currentXHR) {
+          currentXHR.abort();
+        }
+      }
+
+      // --- Video Library Fetch & Render ---
+      async function loadMyVideos() {
+        const tbody = UI.$("videoTableBody");
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading lecture videos...</td></tr>';
+
+        try {
+          const list = await Auth.call("GET", "/api/videos");
+          allVideos = Array.isArray(list) ? list : [];
+
+          // Update Stats
+          UI.$("statLectures").textContent = allVideos.length;
+          const totalBytes = allVideos.reduce(
+            (acc, v) => acc + (v.size_bytes || 0),
+            0,
+          );
+          UI.$("statStorage").textContent = formatBytes(totalBytes);
+          UI.$("statReady").textContent = allVideos.filter((v) => v.status === "ready").length;
+
+          filterVideos();
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty" style="color:var(--danger)"><i class="fa-solid fa-circle-exclamation"></i> Error loading library: ${err}</td></tr>`;
+        }
+      }
+
+      function filterVideos() {
+        const q = (UI.$("searchVideoInput").value || "").toLowerCase().trim();
+        const sub = UI.$("filterSubjectSelect").value;
+        const filtered = allVideos.filter((v) => {
+          const matchQ =
+            !q ||
+            (v.title && v.title.toLowerCase().includes(q)) ||
+            (v.original_filename &&
+              v.original_filename.toLowerCase().includes(q));
+          const matchSub =
+            sub === "all" || (v.subject && v.subject.toLowerCase() === sub);
+          return matchQ && matchSub;
+        });
+        renderVideos(filtered);
+      }
+
+      function renderVideos(videos) {
+        const tbody = UI.$("videoTableBody");
+        if (!videos || videos.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="empty">No uploaded lectures found. Upload your first lecture above!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = videos
+          .map((v) => {
+            const createdStr = v.created_at
+              ? new Date(v.created_at).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "Recently";
+            return `
+      <tr>
+        <td>
+          <div style="font-weight:700;font-size:13.8px;">${escapeHtml(v.title || "Untitled")}</div>
+          <small style="color:var(--muted);font-size:11.5px;">${escapeHtml(v.original_filename || "")}</small>
+          <div style="margin-top:4px">${classChip(v)}</div>
+        </td>
+        <td>
+          <span class="chip on">${escapeHtml((v.subject || "cse").toUpperCase())}</span>
+        </td>
+        <td>${formatBytes(v.size_bytes)}</td>
+        <td>${formatSeconds(v.duration_seconds)}</td>
+        <td>${statusChip(v.status)}</td>
+        <td>${createdStr}</td>
+        <td style="text-align:right;">
+          <div class="act-btns" style="justify-content:flex-end;">
+            <button class="act-btn" onclick="openPlayerModal(${v.id})" title="Watch Video" aria-label="Play"><i class="fa-solid fa-play"></i></button>
+            <a class="act-btn" href="/studio#process/${v.id}" title="Process: transcript, slides, summary (E1/E2/E3)" aria-label="Process"><i class="fa-solid fa-wand-magic-sparkles"></i></a>
+            <a class="act-btn" href="/studio#workspace/${v.id}" title="Open summary workspace" aria-label="Workspace"><i class="fa-solid fa-circle-play"></i></a>
+            <button class="act-btn" onclick="openClassModal(${v.id})" title="Who can see it (classes)" aria-label="Classes"><i class="fa-solid fa-users"></i></button>
+            <button class="act-btn" onclick="openEditModal(${v.id})" title="Edit Details" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button class="act-btn del" onclick="confirmDeleteVideo(${v.id}, '${escapeAttr(v.title)}')" title="Delete Video" aria-label="Delete"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </td>
+      </tr>
+    `;
+          })
+          .join("");
+      }
+
+      function statusChip(st) {
+        return st === "ready" ? '<span class="chip ok">Ready</span>'
+          : st === "processing" ? '<span class="chip warn">Processing…</span>'
+          : st === "failed" ? '<span class="chip" style="color:var(--danger)">Failed</span>'
+          : '<span class="chip">Not started</span>';
+      }
+      async function loadActivity() {
+        try {
+          const ms = await Auth.call("GET", "/api/meetings");
+          const mine = (Array.isArray(ms) ? ms : []).filter((m) => m.is_host);
+          UI.$("statMeetings").textContent = mine.length;
+          UI.$("meetList").innerHTML = mine.length
+            ? mine.slice(0, 5).map((m) => {
+                let actionBtn = `<a class="btn btn-g btn-sm" href="/meeting">Open</a>`;
+                if (m.status === "ended") {
+                  actionBtn = `<a class="btn btn-g btn-sm" style="color:var(--primary);font-weight:700" href="/meeting/report?meeting_id=${m.id}"><i class="fa-solid fa-file-lines"></i> Report</a><a class="btn btn-g btn-sm" href="/meeting">Manage</a>`;
+                } else if (m.status === "active") {
+                  actionBtn = `<a class="btn btn-g btn-sm" style="color:#10b981;font-weight:700" href="/meeting/room?meeting_id=${m.id}"><i class="fa-solid fa-door-open"></i> Room</a><a class="btn btn-g btn-sm" href="/meeting">Manage</a>`;
+                }
+                return `<div class="row"><div class="grow"><b>${escapeHtml(m.title)}</b><small>${escapeHtml(m.status || "")} · ${m.participant_count} participant(s)${m.waiting_count ? " · " + m.waiting_count + " waiting" : ""}</small></div><div style="display:flex;gap:6px;align-items:center;">${actionBtn}</div></div>`;
+              }).join("")
+            : '<div class="empty">No live classes yet. Create one in Live Classes.</div>';
+        } catch (e) { UI.$("meetList").innerHTML = '<div class="empty">Could not load meetings.</div>'; }
+        try {
+          const gs = await Auth.call("GET", "/api/community/groups");
+          const qs = await Auth.call("GET", "/api/learn/quizzes");
+          const rows = (Array.isArray(gs) ? gs : []).slice(0, 4).map((g) => `<div class="row"><div class="grow"><b>${escapeHtml(g.name)}</b><small>Community group · ${g.member_count} member(s)</small></div><a class="btn btn-g btn-sm" href="/community">Open</a></div>`)
+            .concat((Array.isArray(qs) ? qs : []).slice(0, 4).map((q) => `<div class="row"><div class="grow"><b>${escapeHtml(q.title)}</b><small>Quiz · ${q.question_count} questions · ${q.attempts} attempt(s)</small></div><a class="btn btn-g btn-sm" href="/learn">Open</a></div>`));
+          UI.$("commList").innerHTML = rows.length ? rows.join("") : '<div class="empty">No groups or quizzes yet.</div>';
+        } catch (e) { UI.$("commList").innerHTML = '<div class="empty">Could not load.</div>'; }
+      }
+      function escapeHtml(str) {
+        return String(str || "").replace(
+          /[&<>'"]/g,
+          (tag) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "'": "&#39;",
+              '"': "&quot;",
+            })[tag] || tag,
+        );
+      }
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/'/g, "\\'")
+          .replace(/"/g, "&quot;");
+      }
+
+      // --- Player Modal ---
+      function openPlayerModal(videoId) {
+        const v = allVideos.find((x) => x.id === videoId);
+        if (!v) return;
+        UI.$("modalVideoTitle").innerHTML =
+          `<i class="fa-solid fa-play"></i> ${escapeHtml(v.title)}`;
+        UI.$("modalVideoSub").textContent = (v.subject || "CSE").toUpperCase();
+        if (UI.$("modalVideoCfg")) UI.$("modalVideoCfg").style.display = "none";
+        UI.$("modalVideoDuration").textContent =
+          formatSeconds(v.duration_seconds) + " • " + formatBytes(v.size_bytes);
+
+        const videoEl = UI.$modalVideoEl || UI.$("modalVideoEl");
+        videoEl.src = `/api/videos/${v.id}/stream`;
+        videoEl.load();
+        UI.$("playerModal").classList.remove("hidden");
+      }
+
+      function closePlayerModal() {
+        const videoEl = UI.$("modalVideoEl");
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        UI.$("playerModal").classList.add("hidden");
+      }
+
+      // --- Edit Modal ---
+      let myClasses = [];
+      let classVideoId = null;
+      async function loadMyClasses() {
+        try {
+          const gs = await Auth.call("GET", "/api/community/groups");
+          myClasses = (Array.isArray(gs) ? gs : []).filter((g) => g.is_owner);
+        } catch (e) {
+          myClasses = [];
+        }
+        renderClassPick("upClasses", []);
+      }
+      function renderClassPick(boxId, selected) {
+        const box = UI.$(boxId);
+        if (!myClasses.length) {
+          box.innerHTML =
+            '<span class="sub">You have no class yet, so only you can see your lectures. Create a class and add students in <a href="/community" style="color:var(--primary);font-weight:700">Teacher Community</a>.</span>';
+          return;
+        }
+        const all = !selected.length;
+        box.innerHTML =
+          `<label class="cp all"><input type="checkbox" data-all="1" ${all ? "checked" : ""}> All my classes</label>` +
+          myClasses
+            .map((g) => `<label class="cp"><input type="checkbox" value="${g.id}" ${!all && selected.includes(g.id) ? "checked" : ""}> ${escapeHtml(g.name)} <small>${g.students ?? Math.max(0, (g.member_count || 0) - 1)} student(s)</small></label>`)
+            .join("");
+        const allBox = box.querySelector("[data-all]");
+        const ones = [...box.querySelectorAll("input[value]")];
+        allBox.onchange = () => { if (allBox.checked) ones.forEach((c) => (c.checked = false)); };
+        ones.forEach((c) => (c.onchange = () => {
+          if (c.checked) allBox.checked = false;
+          if (!ones.some((x) => x.checked)) allBox.checked = true;
+        }));
+      }
+      function pickedClasses(boxId) {
+        const box = UI.$(boxId);
+        const all = box.querySelector("[data-all]");
+        if (!all || all.checked) return [];
+        return [...box.querySelectorAll("input[value]:checked")].map((c) => +c.value);
+      }
+      function classChip(v) {
+        if (!myClasses.length) return '<span class="chip">Only you (no class yet)</span>';
+        if (!v.classes || !v.classes.length) return '<span class="chip on"><i class="fa-solid fa-users"></i> All my classes</span>';
+        return v.classes.map((n) => `<span class="chip on">${escapeHtml(n)}</span>`).join(" ");
+      }
+      async function openClassModal(videoId) {
+        const v = allVideos.find((x) => x.id === videoId);
+        if (!v) return;
+        classVideoId = videoId;
+        UI.$("classModalTitle").textContent = v.title || "";
+        UI.$("classModalList").innerHTML = '<span class="sub">Loading…</span>';
+        UI.$("classModal").classList.remove("hidden");
+        try {
+          const d = await Auth.call("GET", `/api/videos/${videoId}/classes`);
+          myClasses = d.classes.map((c) => ({ id: c.id, name: c.name, students: c.students, is_owner: true }));
+          renderClassPick("classModalList", d.classes.filter((c) => c.selected).map((c) => c.id));
+        } catch (e) {
+          UI.$("classModalList").innerHTML = `<span class="sub" style="color:var(--danger)">${escapeHtml(String(e))}</span>`;
+        }
+      }
+      function closeClassModal() {
+        classVideoId = null;
+        UI.$("classModal").classList.add("hidden");
+      }
+      async function saveClassModal() {
+        if (!classVideoId) return;
+        try {
+          await Auth.call("PUT", `/api/videos/${classVideoId}/classes`, { class_ids: pickedClasses("classModalList") });
+          UI.toast("Saved. Only students in the chosen classes can see this lecture.");
+          closeClassModal();
+          loadMyVideos();
+        } catch (e) {
+          UI.toast(String(e), true);
+        }
+      }
+
+      function openEditModal(videoId) {
+        const v = allVideos.find((x) => x.id === videoId);
+        if (!v) return;
+        editingVideoId = v.id;
+        UI.$("editVideoTitle").value = v.title || "";
+        UI.$("editVideoSub").value = (v.subject || "cse").toLowerCase();
+        UI.$("editModal").classList.remove("hidden");
+      }
+
+      function closeEditModal() {
+        editingVideoId = null;
+        UI.$("editModal").classList.add("hidden");
+      }
+
+      async function saveEditVideo() {
+        if (!editingVideoId) return;
+        const newTitle = UI.$("editVideoTitle").value.trim();
+        const newSub = UI.$("editVideoSub").value;
+        if (!newTitle) {
+          UI.toast("Please specify a title", true);
+          return;
+        }
+
+        try {
+          await Auth.call("PATCH", `/api/videos/${editingVideoId}`, {
+            title: newTitle,
+            subject: newSub,
+          });
+          UI.toast("Lecture details updated!");
+          closeEditModal();
+          loadMyVideos();
+        } catch (err) {
+          UI.toast("Failed to update: " + err, true);
+        }
+      }
+
+      // --- Delete Video ---
+      async function confirmDeleteVideo(videoId, title) {
+        if (
+          !confirm(
+            `Are you sure you want to delete "${title}"? This cannot be undone.`,
+          )
+        ) {
+          return;
+        }
+        try {
+          await Auth.call("DELETE", `/api/videos/${videoId}`);
+          UI.toast(`Lecture "${title}" deleted`);
+          loadMyVideos();
+        } catch (err) {
+          UI.toast("Failed to delete: " + err, true);
+        }
+      }
+
+      // Keyboard shortcuts for modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closePlayerModal();
+          closeEditModal();
+          closeClassModal();
+        }
+      });
+
+      // Initial load
+      loadMyClasses().then(loadMyVideos);
+      loadActivity();
+      setInterval(() => { if (allVideos.some((v) => v.status === "processing")) loadMyVideos(); }, 8000);
+    </script>
+  </body>
+</html>

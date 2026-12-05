@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture Studio — LectureLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/panel.js"></script>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
+<style>
+html.embed .sidebar, html.embed .topbar { display: none !important; }
+html.embed .main { margin-left: 0; min-height: 0; }
+.kfsec{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;border:1px solid var(--border);border-radius:14px;padding:10px;margin:10px 0;background:var(--card)}
+.kfimg img{width:100%;border-radius:10px;border:1px solid var(--border);cursor:pointer;display:block}
+.kfsum{font-size:14px;margin:6px 0}
+@media(max-width:760px){.kfsec{grid-template-columns:1fr}}
+html.embed #studioUploadCard { display: none; }   /* upload lives in the dashboard's Upload & Summarize */
+html.embed .content { padding: 4px 2px 30px; }
+
+.view{display:none}.view.active{display:block;animation:fadein .3s}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1180px){.cols,.cols3{grid-template-columns:1fr}}
+label.f{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=number],textarea,select.w{width:100%;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:9px 11px;font:inherit;font-size:13.5px;color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+.lst{max-height:360px;overflow:auto;margin-top:8px}
+.li{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:12px;margin-bottom:7px;cursor:pointer;background:var(--card)}
+.li:hover{border-color:var(--primary)}.li.sel{border-color:var(--primary);background:#0d948810}
+.li b{display:block;font-size:13.3px}.li small{color:var(--muted);font-size:11.5px}
+.li .grow{flex:1;min-width:0}.li .grow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border)}
+.stg:last-child{border-bottom:none}
+.stg .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--border);color:var(--muted)}
+.stg.running .ic{background:#0d948818;color:var(--primary);border-color:var(--primary)}
+.stg.done .ic{background:#16a34a18;color:var(--ok);border-color:#16a34a66}
+.stg.skipped .ic{opacity:.55}.stg.failed .ic{background:#dc262618;color:var(--danger)}
+.stg b{font-size:13px;display:block}.stg small{color:var(--muted);font-size:11.8px;display:block}
+.stg .mini{width:90px}
+.console{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:#0b2a2e;color:#b9f5e3;border-radius:12px;padding:10px 12px;max-height:200px;overflow:auto;white-space:pre-wrap;margin-top:12px}
+.seg{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:6px 6px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.seg:hover{background:var(--card2)}.seg.cur{background:#0d948816;outline:1px solid #0d948855}
+.seg .t{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums;font-size:12px;padding-top:2px}
+.scroll{max-height:420px;overflow:auto;padding-right:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--border);background:var(--card);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--text)}
+.tab.active{background:var(--grad);color:#fff;border-color:transparent}
+.seg-btns{display:inline-flex;border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.seg-btns button{border:none;background:var(--card);padding:7px 13px;font-weight:700;font-size:12.5px;color:var(--muted)}
+.seg-btns button.on{background:var(--grad);color:#fff}
+.seg-btns button:disabled{opacity:.35;cursor:not-allowed}
+video,audio{width:100%;border-radius:14px;background:#000}
+audio{background:transparent}
+.slide img{width:100%;border-radius:12px;border:1px solid var(--border);display:block;background:#fff}
+.ocr{font-size:13px;white-space:pre-wrap;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-top:8px;max-height:180px;overflow:auto}
+.kp{padding:9px 0;border-bottom:1px solid var(--border);font-size:13.8px}.kp:last-child{border-bottom:none}
+.tchip{display:inline-block;font-size:11px;font-weight:700;color:var(--primary);background:#0d948814;border:1px solid #0d948844;border-radius:99px;padding:1px 8px;margin-left:6px;cursor:pointer}
+.flag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--warn);background:#d9770614;border:1px solid #d9770644;border-radius:99px;padding:1px 7px;margin-left:6px}
+.kw{display:inline-block;margin:3px 4px 0 0;text-transform:none}
+.big{font-size:15px;line-height:1.7}
+.muted{color:var(--muted)}.small{font-size:12px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:10px}
+.strip figure{margin:0;flex:0 0 132px;font-size:11px;color:var(--muted);cursor:pointer}
+.strip img{width:132px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block}
+.strip figure.cur img{outline:3px solid var(--primary)}
+.fc{perspective:900px;cursor:pointer;min-height:120px}
+.fc .in{position:relative;min-height:120px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .side{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);display:flex;align-items:center;font-size:13.5px;overflow:auto}
+.fc .back{transform:rotateY(180deg);background:var(--card2)}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.metric div{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.metric b{display:block;font-size:19px;color:var(--primary)}.metric small{color:var(--muted);font-size:11.5px}
+.hbar{height:9px;background:var(--card2);border:1px solid var(--border);border-radius:9px;overflow:hidden;min-width:80px}
+.hbar i{display:block;height:100%;background:var(--grad)}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);font-weight:700}
+.live-dot{width:10px;height:10px;border-radius:50%;background:var(--danger);display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.empty-box{color:var(--muted);text-align:center;padding:30px 10px;font-size:13.5px}
+td.wrap{white-space:normal}
+</style>
+    <link rel="stylesheet" href="/static/compact.css" />
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">LL</div><div><b>LectureLens</b><small>Lecture Studio</small></div></div>
+  <nav class="nav" aria-label="Studio">
+    <a class="nav-item" data-v="process" href="#process"><i class="fa-solid fa-diagram-project"></i> Process a lecture</a>
+    <a class="nav-item" data-v="workspace" href="#workspace"><i class="fa-solid fa-circle-play"></i> Lecture workspace</a>
+    <a class="nav-item" data-v="live" href="#live"><i class="fa-solid fa-tower-broadcast"></i> Live lecture</a>
+    <div class="nav-label">Go to</div>
+    <a class="nav-item" id="homeLink" href="/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-item" href="/learn"><i class="fa-solid fa-graduation-cap"></i> Learn (quiz, Q&amp;A)</a>
+    <a class="nav-item" href="/meeting"><i class="fa-solid fa-video"></i> Live Classes</a>
+    <a class="nav-item" href="/community"><i class="fa-solid fa-comments"></i> Teacher Community</a>
+  </nav>
+  <div class="side-foot">
+    <div class="ava" id="uAva"></div>
+    <div style="flex:1;min-width:0"><b id="uName"></b><small id="uMail"></small></div>
+    <button class="icon-btn" style="background:none;border-color:#ffffff25;color:#fff" onclick="Auth.logout()" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="hamb" id="hamb" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div id="pageTitle">Lecture Studio</div>
+    <span class="chip on spacer" id="backendChip">checking…</span>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+  </header>
+
+  <main class="content">
+  <!-- =============================================================== PROCESS -->
+  <section class="view" id="view-process">
+    <div class="page-h"><h1>Process a lecture</h1><p>Speech-to-text, slide &amp; whiteboard detection, OCR, alignment, fusion and an incremental Bangla summary — for configurations E1 (audio only), E2 (audio + OCR) and E3 (full multimodal).</p></div>
+    <div class="cols">
+      <div>
+        <div class="card">
+          <h3><i class="fa-solid fa-film"></i> Lectures</h3>
+          <div class="sub">Your uploads and your teachers' lectures. Pick one to process.</div>
+          <div class="toolbar"><label class="field"><i class="fa-solid fa-magnifying-glass"></i><input id="vq" type="search" placeholder="Search lectures…"></label></div>
+          <div class="lst" id="vlist"><div class="empty-box">Loading…</div></div>
+        </div>
+        <div class="card mt" id="studioUploadCard">
+          <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload a new lecture</h3>
+          <div class="sub">MP4 / WEBM / MKV / MOV. It is added to your library.</div>
+          <label class="f" for="upTitle">Title</label><input type="text" id="upTitle" placeholder="e.g. Lecture 07 — CPU Scheduling">
+          <div class="cols" style="gap:10px;grid-template-columns:1fr 1fr">
+            <div><label class="f" for="upSubject">Subject</label><select class="w" id="upSubject"><option value="cse">CSE</option><option value="math">Math</option><option value="phy">Physics</option><option value="ict">ICT</option></select></div>
+            <div><label class="f" for="upFile">File</label><input type="file" id="upFile" accept="video/*,.mkv"></div>
+          </div>
+          <div class="bar hidden" id="upBar"><i style="width:0%"></i></div>
+          <div style="margin-top:12px"><button class="btn btn-p" id="upBtn"><i class="fa-solid fa-upload"></i> Upload</button> <span class="muted small" id="upMsg"></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3><i class="fa-solid fa-sliders"></i> Run the pipeline</h3>
+          <div class="sub" id="selName">No lecture selected.</div>
+          <label class="f">Configurations</label>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px">
+            <label><input type="checkbox" class="cfg" value="E1" checked> Speech only</label>
+            <label><input type="checkbox" class="cfg" value="E2" checked> Slides / board only</label>
+            <label><input type="checkbox" class="cfg" value="E3" checked> Speech + slides</label>
+          </div>
+          <div class="cols" style="gap:10px;grid-template-columns:1fr 1fr">
+            <div><label class="f" for="lvl">Summary level</label><select class="w" id="lvl"><option value="quick">Quick</option><option value="short" selected>Short</option><option value="detailed">Detailed</option></select></div>
+            <div><label class="f">Re-use</label><label style="font-size:13px"><input type="checkbox" id="reuse" checked> keep transcript / keyframes from an earlier run</label>
+              <label style="font-size:13px;display:block;margin-top:6px"><input type="checkbox" id="redoOcr"> read the slides again (OCR only, keeps the transcript)</label></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-p" id="runBtn" disabled><i class="fa-solid fa-play"></i> Start processing</button>
+            <button class="btn btn-g hidden" id="cancelBtn"><i class="fa-solid fa-stop"></i> Cancel</button>
+            <a class="btn btn-g hidden" id="openWs"><i class="fa-solid fa-circle-play"></i> Open workspace</a>
+          </div>
+          <div class="note"><i class="fa-solid fa-circle-info"></i><span>Run all three configurations once to compare them in <b>Evaluation</b>. With "re-use" on, a second run only redoes fusion and summarisation, so changing E1/E2/E3 or the level takes seconds.</span></div>
+        </div>
+        <div class="card mt">
+          <h3><i class="fa-solid fa-diagram-project"></i> Pipeline status <span class="chip spacer" id="jobChip">idle</span></h3>
+          <div class="bar"><i id="jobBar" style="width:0%"></i></div>
+          <div id="stages" style="margin-top:8px"></div>
+          <div class="small muted" id="jobMeta" style="margin-top:8px"></div>
+          <div class="console" id="jobLog">No job yet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== WORKSPACE -->
+  <section class="view" id="view-workspace">
+    <div class="page-h" style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px"><h1 id="wsTitle">Lecture workspace</h1><p id="wsSub">Transcript, slide text and the summary, synced to the video.</p></div>
+      <select id="wsPick" aria-label="Lecture" style="min-width:240px"></select>
+      <div class="seg-btns" id="condBtns"><button data-c="E1" title="E1">Speech only</button><button data-c="E2" title="E2">Slides only</button><button data-c="E3" title="E3">Speech + slides</button></div>
+    </div>
+    <div id="wsEmpty" class="card hidden"><div class="empty-box"><i class="fa-solid fa-hourglass-half"></i> This lecture has not been processed yet. <a class="btn btn-p btn-sm" href="#process" id="wsGoProcess">Process it</a></div></div>
+    <div class="cols" id="wsBody">
+      <div>
+        <div class="card" style="padding:12px">
+          <video id="player" controls preload="metadata" playsinline></video>
+          <div class="small muted" id="playerMsg" style="margin-top:6px"></div>
+        </div>
+        <div class="card mt slide" id="slideCard">
+          <h3><i class="fa-solid fa-chalkboard"></i> On screen now <span class="chip spacer" id="slideChip">—</span></h3>
+          <div id="slideBox" class="empty-box">No slides / whiteboard in this summary type (Speech only), or the video has no picture.</div>
+          <div class="strip" id="strip"></div>
+        </div>
+        <div class="card mt">
+          <h3><i class="fa-solid fa-list-ol"></i> Chapters</h3>
+          <div id="chapters" class="small muted">—</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="tabs" id="wsTabs">
+            <button class="tab active" data-t="live">Live summary</button>
+            <button class="tab" data-t="sum">Summary</button>
+            <button class="tab" data-t="tr">Transcript</button>
+            <button class="tab" data-t="miss">What did I miss?</button>
+            <button class="tab" data-t="cmp">Compare types</button>
+            <button class="tab" data-t="fc">Flashcards</button>
+            <button class="tab" data-t="exp">Export</button>
+          </div>
+          <div data-p="live">
+            <div class="small muted" id="liveWhen">—</div>
+            <div class="big" id="liveText" style="margin-top:8px">—</div>
+            <h3 style="margin-top:16px"><i class="fa-solid fa-clock-rotate-left"></i> Window by window</h3>
+            <div class="scroll" id="winList" style="max-height:260px"></div>
+          </div>
+          <div data-p="sum" class="hidden" id="sumPane"></div>
+          <div data-p="tr" class="hidden">
+            <div class="toolbar" style="margin-top:0"><label class="field"><i class="fa-solid fa-magnifying-glass"></i><input id="trq" type="search" placeholder="Search the transcript…"></label>
+              <label class="small"><input type="checkbox" id="follow" checked> follow video</label></div>
+            <div class="scroll" id="trList"></div>
+          </div>
+          <div data-p="miss" class="hidden">
+            <p class="small muted">Joined late or zoned out? Get a summary of only the part you missed.</p>
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+              <div><label class="f" for="missFrom">From (m:ss)</label><input type="text" id="missFrom" style="width:110px" value="0:00"></div>
+              <div><label class="f" for="missTo">To (m:ss)</label><input type="text" id="missTo" style="width:110px" value="5:00"></div>
+              <button class="btn btn-g btn-sm" id="missNow">last 5 min before now</button>
+              <button class="btn btn-p" id="missBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Summarise</button>
+            </div>
+            <div class="big" id="missOut" style="margin-top:14px;white-space:pre-wrap"></div>
+          </div>
+          <div data-p="cmp" class="hidden"><div class="cols3" id="cmpBox"></div></div>
+          <div data-p="fc" class="hidden"><p class="small muted">Click a card to flip it.</p><div class="fcs" id="fcBox"></div></div>
+          <div data-p="exp" class="hidden">
+            <p class="small muted">Lecture notes from the selected configuration: summary, key points with times, exam points, chapters, keywords, flashcards and slide text.</p>
+            <label class="small"><input type="checkbox" id="expTr"> include the full transcript</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="expBtns"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== LIVE -->
+  <section class="view" id="view-live">
+    <div class="page-h"><h1>Live lecture</h1><p>Your microphone — or the audio of a shared tab/screen (e.g. a Meet or YouTube class) — is transcribed piece by piece; a shared screen supplies the slides. The summary updates after every window.</p></div>
+    <div class="cols">
+      <div class="card">
+        <h3><i class="fa-solid fa-sliders"></i> Session</h3>
+        <label class="f" for="lvTitle">Title</label><input type="text" id="lvTitle" value="Live lecture">
+        <div class="cols" style="gap:10px;grid-template-columns:1fr 1fr 1fr">
+          <div><label class="f" for="lvSubject">Subject</label><select class="w" id="lvSubject"><option value="cse">CSE</option><option value="math">Math</option><option value="phy">Physics</option><option value="ict">ICT</option></select></div>
+          <div><label class="f" for="lvCfg">Configuration</label><select class="w" id="lvCfg"><option value="E1">Speech only</option><option value="E2">Slides / board only</option><option value="E3" selected>E3 — full multimodal</option></select></div>
+          <div><label class="f" for="lvLvl">Level</label><select class="w" id="lvLvl"><option value="quick">Quick</option><option value="short" selected>Short</option><option value="detailed">Detailed</option></select></div>
+        </div>
+        <div class="cols" style="gap:10px;grid-template-columns:1fr 1fr">
+          <div><label class="f" for="lvAudio">Audio from</label><select class="w" id="lvAudio"><option value="mic">Microphone</option><option value="share">Shared tab / screen audio</option></select></div>
+          <div><label class="f" for="lvEvery">Slide capture every</label><select class="w" id="lvEvery"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="0">off</option></select></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-p" id="lvStart"><i class="fa-solid fa-circle"></i> Start</button>
+          <button class="btn btn-d hidden" id="lvStop"><i class="fa-solid fa-stop"></i> Stop</button>
+          <span id="lvState" class="small muted">Not started.</span>
+        </div>
+        <div class="note"><i class="fa-solid fa-circle-info"></i><span>Chrome/Edge: to capture a class playing in another tab, choose <b>Shared tab / screen audio</b> and tick "Share tab audio" in the picker. Pieces of <span id="lvChunk">15</span> s are sent; the summary updates every <span id="lvWin">60</span> s.</span></div>
+        <video id="lvPreview" muted playsinline class="hidden" style="margin-top:12px;max-height:200px"></video>
+        <div class="metric" id="lvMetrics"></div>
+      </div>
+      <div class="card slide">
+        <h3><i class="fa-solid fa-chalkboard"></i> Slide / whiteboard now <span class="chip spacer" id="lvSlideChip">—</span></h3>
+        <div id="lvSlide" class="empty-box">Share a screen/tab to capture slides.</div>
+      </div>
+    </div>
+    <div class="cols mt">
+      <div class="card"><h3><i class="fa-solid fa-closed-captioning"></i> Running transcript</h3><div class="scroll" id="lvTr"><div class="empty-box">—</div></div></div>
+      <div class="card"><h3><i class="fa-solid fa-brain"></i> Live summary <span class="live-dot hidden spacer" id="lvDot"></span></h3>
+        <div class="big" id="lvSum">The summary appears after the first window.</div>
+        <h3 style="margin-top:14px"><i class="fa-solid fa-clock-rotate-left"></i> Windows</h3><div class="scroll" id="lvWins" style="max-height:220px"></div>
+        <div style="margin-top:12px" class="hidden" id="lvDone"><a class="btn btn-p" id="lvOpen"><i class="fa-solid fa-circle-play"></i> Open in workspace</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== EVALUATE -->
+  </main>
+</div>
+<div id="toasts"></div>
+
+<!--SERVER_USER--><script>(function(){var me=window.__ME__;if(me&&me.role==='student'&&top===window&&!/[?&]embed=1/.test(location.search)){var h=location.hash.slice(1).split('/');var m={process:'rerun',workspace:'lecture',live:'live'};location.replace('/dashboard#/'+(m[h[0]]||'rerun')+(h[0]==='workspace'&&h[1]?'/'+h[1]:''));}})();</script><script src="/static/auth.js"></script><script>
+const me = Auth.me(), { $, el, icon, toast } = UI; UI.init(me);
+$('homeLink').href = Auth.home();
+const H = { 'X-Requested-With': 'fetch' };
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const parseT = (t) => { const p = String(t || '').trim().split(':').map(Number); if (p.some(isNaN)) return NaN; return p.reduce((a, b) => a * 60 + b, 0); };
+const err = (x) => toast(typeof x === 'string' ? x : 'Something went wrong.', true);
+const SUBJ = { cse: 'CSE', math: 'Math', phy: 'Physics', ict: 'ICT' };
+const STAGE_IC = { input: 'video', audio: 'wave-square', slides: 'images', ocr: 'language', visual: 'eye', asr: 'microphone', fusion: 'circle-nodes', summary: 'brain' };
+let VIDEOS = [], SYS = null;
+
+/* ------------------------------------------------------------ routing */
+const VIEWS = ['process', 'workspace', 'live'];
+const TITLES = { process: 'Process a lecture', workspace: 'Lecture workspace', live: 'Live lecture' };
+if (location.hash.slice(1).split('/')[0] === 'system' && window.__ME__ && window.__ME__.role === 'admin') location.replace('/admin/dashboard#system-section');
+function route() {
+  const [v, id] = (location.hash.slice(1) || 'process').split('/');
+  const view = VIEWS.includes(v) ? v : 'process';
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + view));
+  document.querySelectorAll('.nav-item[data-v]').forEach(n => n.classList.toggle('active', n.dataset.v === view));
+  $('pageTitle').textContent = TITLES[view];
+  $('sidebar').classList.remove('open');
+  if (view === 'workspace') openWorkspace(id ? +id : (WS.id || (VIDEOS[0] && VIDEOS[0].id)));
+  if (view === 'process' && id) selectVideo(+id);
+}
+addEventListener('hashchange', route);
+
+/* ------------------------------------------------------------ data */
+async function loadVideos() {
+  try { VIDEOS = await Auth.call('GET', '/api/videos'); } catch (x) { VIDEOS = []; err(x); }
+  renderVideoList();
+  const opts = VIDEOS.map(v => `<option value="${v.id}">${esc(v.title)} (${esc(SUBJ[v.subject] || v.subject)})</option>`).join('');
+  $('wsPick').innerHTML = opts || '<option value="">No lectures</option>';
+}
+async function loadSystem() {
+  try {
+    SYS = await Auth.call('GET', '/api/pipeline/system');
+    $('backendChip').textContent = `ASR: ${SYS.asr.backend} · OCR: ${SYS.ocr.backend} · Summary: ${SYS.summary.backend}`;
+    $('backendChip').className = 'chip spacer ' + (SYS.asr.backend === 'unavailable' || !SYS.ffmpeg ? 'bad' : 'on');
+    $('lvChunk').textContent = SYS.chunk_sec; $('lvWin').textContent = SYS.window_sec;
+  } catch (x) { $('backendChip').textContent = 'system check failed'; }
+}
+
+/* ------------------------------------------------------------ PROCESS */
+let SEL = null, JOB = null, jobTimer = null;
+function renderVideoList() {
+  const q = $('vq').value.trim().toLowerCase();
+  const list = VIDEOS.filter(v => v.title.toLowerCase().includes(q));
+  if (!list.length) { $('vlist').innerHTML = '<div class="empty-box">No lectures yet. Upload one below.</div>'; return; }
+  $('vlist').innerHTML = list.map(v => {
+    const st = v.status, cls = st === 'ready' ? 'ok' : st === 'processing' ? 'on' : st === 'failed' ? 'bad' : '';
+    const dur = v.duration_seconds ? mmss(v.duration_seconds) + ' · ' : '';
+    return `<div class="li ${SEL && SEL.id === v.id ? 'sel' : ''}" data-id="${v.id}"><i class="fa-solid ${v.mode === 'live' ? 'fa-tower-broadcast' : 'fa-film'}" style="color:var(--primary)"></i>
+      <div class="grow"><b>${esc(v.title)}</b><small>${dur}${esc(SUBJ[v.subject] || v.subject)} · ${esc(v.mode)}</small></div><span class="chip ${cls}">${esc(st)}</span></div>`;
+  }).join('');
+}
+$('vq').oninput = renderVideoList;
+$('vlist').onclick = (e) => { const li = e.target.closest('[data-id]'); if (li) selectVideo(+li.dataset.id); };
+async function selectVideo(id) {
+  SEL = VIDEOS.find(v => v.id === id) || null;
+  renderVideoList();
+  $('selName').textContent = SEL ? `Selected: ${SEL.title}` : 'No lecture selected.';
+  $('runBtn').disabled = !SEL;
+  if (!SEL) return;
+  $('openWs').href = '#workspace/' + SEL.id;
+  try {
+    const jobs = await Auth.call('GET', `/api/pipeline/videos/${SEL.id}/jobs`);
+    if (jobs.length) { showJob(jobs[0]); if (['queued', 'running'].includes(jobs[0].status)) pollJob(jobs[0].id); }
+    else { JOB = null; renderStages(null); }
+  } catch (x) { err(x); }
+}
+function renderStages(job) {
+  const stages = job ? job.stages : [];
+  $('stages').innerHTML = stages.map(s => {
+    const ic = s.status === 'done' ? 'check' : s.status === 'running' ? 'spinner fa-spin' : s.status === 'failed' ? 'xmark' : s.status === 'skipped' ? 'forward' : (STAGE_IC[s.key] || 'circle');
+    return `<div class="stg ${s.status}"><div class="ic"><i class="fa-solid fa-${ic}"></i></div><div><b>${esc(s.label)}</b><small>${esc(s.detail || s.status)}</small></div>
+      <div class="mini">${s.status === 'running' && s.pct ? `<div class="hbar"><i style="width:${s.pct}%"></i></div>` : `<span class="pill">${esc(s.status)}</span>`}</div></div>`;
+  }).join('') || '<div class="empty-box">Select a lecture and press Start.</div>';
+}
+function showJob(job) {
+  JOB = job;
+  renderStages(job);
+  $('jobBar').style.width = (job.percent || 0) + '%';
+  const cls = { done: 'ok', failed: 'bad', running: 'on', queued: 'warn', cancelled: 'warn' }[job.status] || '';
+  $('jobChip').className = 'chip spacer ' + cls;
+  $('jobChip').textContent = job.status + (job.status === 'running' ? ' ' + job.percent + '%' : '');
+  const b = job.backends || {};
+  const t = job.timings || {};
+  $('jobMeta').innerHTML = [
+    b.asr ? `ASR <b>${esc(b.asr.backend)}</b> ${esc(b.asr.model || '')}` : '',
+    b.ocr ? `OCR <b>${esc(b.ocr.backend)}</b>` : '',
+    b.summary ? `Summary <b>${esc(b.summary.backend)}</b>` : '',
+    t.total_sec ? `total ${t.total_sec}s` : '', t.asr_rtf !== undefined ? `ASR RTF ${t.asr_rtf}` : '',
+    t.overall_rtf ? `overall RTF ${t.overall_rtf}` : '',
+    job.error ? `<span style="color:var(--danger)">${esc(job.error)}</span>` : ''].filter(Boolean).join(' · ');
+  if (job.log !== undefined) { $('jobLog').textContent = job.log || '…'; $('jobLog').scrollTop = 1e9; }
+  const active = ['queued', 'running'].includes(job.status);
+  $('cancelBtn').classList.toggle('hidden', !active);
+  $('openWs').classList.toggle('hidden', !(job.status === 'done' || active));
+  $('runBtn').disabled = active || !SEL;
+}
+function pollJob(id) {
+  clearTimeout(jobTimer);
+  const tick = async () => {
+    try {
+      const j = await Auth.call('GET', `/api/pipeline/jobs/${id}`);
+      if (!SEL || j.video_id !== SEL.id) return;
+      showJob(j);
+      if (['queued', 'running'].includes(j.status)) jobTimer = setTimeout(tick, 1500);
+      else { toast(j.status === 'done' ? 'Processing finished — summaries are ready.' : 'Job ' + j.status, j.status !== 'done'); loadVideos(); }
+    } catch (x) { jobTimer = setTimeout(tick, 4000); }
+  };
+  tick();
+}
+$('runBtn').onclick = async () => {
+  if (!SEL) return;
+  const configs = [...document.querySelectorAll('.cfg:checked')].map(c => c.value);
+  if (!configs.length) return err('Choose at least one configuration.');
+  try {
+    const j = await Auth.call('POST', `/api/pipeline/videos/${SEL.id}/process`, { configs, level: $('lvl').value, reuse: $('reuse').checked, redo_ocr: $('redoOcr').checked });
+    toast('Processing started.'); showJob(j); $('jobLog').textContent = 'Queued…'; pollJob(j.id);
+  } catch (x) { err(x); }
+};
+$('cancelBtn').onclick = async () => { if (JOB) try { await Auth.call('POST', `/api/pipeline/jobs/${JOB.id}/cancel`); toast('Cancelling…'); } catch (x) { err(x); } };
+$('upBtn').onclick = () => {
+  const f = $('upFile').files[0];
+  if (!f) return err('Choose a video file first.');
+  const fd = new FormData(); fd.append('file', f); fd.append('title', $('upTitle').value); fd.append('subject', $('upSubject').value);
+  const probe = document.createElement('video'); probe.preload = 'metadata';
+  probe.onloadedmetadata = () => { send(probe.duration); URL.revokeObjectURL(probe.src); };
+  probe.onerror = () => send(null);
+  probe.src = URL.createObjectURL(f);
+  function send(d) {
+    if (d && isFinite(d)) fd.append('duration', String(d));
+    const x = new XMLHttpRequest(); x.open('POST', '/api/videos'); x.setRequestHeader('X-Requested-With', 'fetch');
+    $('upBar').classList.remove('hidden'); $('upBtn').disabled = true;
+    x.upload.onprogress = (e) => { if (e.lengthComputable) { $('upBar').firstElementChild.style.width = (100 * e.loaded / e.total).toFixed(0) + '%'; $('upMsg').textContent = Math.round(100 * e.loaded / e.total) + '%'; } };
+    x.onload = async () => {
+      $('upBtn').disabled = false; $('upBar').classList.add('hidden');
+      let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status !== 201) { $('upMsg').textContent = ''; return err(d.detail || 'Upload failed.'); }
+      $('upMsg').textContent = 'Uploaded.'; toast('Uploaded: ' + d.title);
+      await loadVideos(); selectVideo(d.id);
+    };
+    x.onerror = () => { $('upBtn').disabled = false; err('Upload failed.'); };
+    x.send(fd);
+  }
+};
+
+/* ------------------------------------------------------------ WORKSPACE */
+const WS = { id: null, data: null, cond: 'E3', tab: 'live', timer: null, lastCur: -1 };
+const player = $('player');
+async function openWorkspace(id) {
+  if (!id) { $('wsEmpty').classList.remove('hidden'); $('wsBody').classList.add('hidden'); return; }
+  if (WS.id !== id) { WS.id = id; WS.data = null; player.removeAttribute('src'); player.load(); }
+  $('wsPick').value = String(id);
+  await refreshWorkspace(true);
+}
+async function refreshWorkspace(first) {
+  clearTimeout(WS.timer);
+  let d;
+  try { d = await Auth.call('GET', `/api/pipeline/videos/${WS.id}/workspace`); } catch (x) { err(x); return; }
+  WS.data = d;
+  const v = d.video;
+  $('wsTitle').textContent = v.title;
+  const conds = Object.keys(d.summaries).concat(Object.keys(d.snapshots)).filter((c, i, a) => a.indexOf(c) === i);
+  $('wsSub').textContent = `${SUBJ[v.subject] || v.subject} · ${v.duration_seconds ? mmss(v.duration_seconds) : '—'} · ${v.mode} · status ${v.status}` + (d.job && ['queued', 'running'].includes(d.job.status) ? ` · processing ${d.job.percent}%` : '');
+  if (!conds.includes(WS.cond)) WS.cond = conds.includes('E3') ? 'E3' : conds[0] || 'E3';
+  document.querySelectorAll('#condBtns button').forEach(b => { b.disabled = !conds.includes(b.dataset.c); b.classList.toggle('on', b.dataset.c === WS.cond); });
+  const has = d.transcript.length || conds.length;
+  $('wsEmpty').classList.toggle('hidden', !!has); $('wsBody').classList.toggle('hidden', !has);
+  $('wsGoProcess').href = '#process/' + v.id;
+  if (first && has && !player.getAttribute('src') && v.size_bytes) player.src = v.stream_url;
+  $('playerMsg').textContent = v.size_bytes ? (v.mode === 'live' ? 'Live lecture recording (audio).' : '') : 'The recording is not available yet.';
+  renderTranscript(); renderFrames(); renderSummary(); renderCompare(); renderFlashcards(); renderExport(); renderChapters(); syncToTime(true);
+  if (d.job && ['queued', 'running'].includes(d.job.status)) WS.timer = setTimeout(() => refreshWorkspace(false), 3000);
+}
+$('wsPick').onchange = () => { location.hash = '#workspace/' + $('wsPick').value; };
+$('condBtns').onclick = (e) => { const b = e.target.closest('button[data-c]'); if (!b || b.disabled) return; WS.cond = b.dataset.c; document.querySelectorAll('#condBtns button').forEach(x => x.classList.toggle('on', x === b)); renderSummary(); renderFlashcards(); renderExport(); renderChapters(); renderFrames(); syncToTime(true); };
+$('wsTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; WS.tab = b.dataset.t; document.querySelectorAll('#wsTabs .tab').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('[data-p]').forEach(p => p.classList.toggle('hidden', p.dataset.p !== WS.tab)); };
+const PROG = { sent: -1, at: 0 };
+function saveProgress(force) {
+  if (!WS.id || !(player.duration > 0)) return;
+  const p = player.ended ? 100 : Math.min(100, Math.floor((player.currentTime / player.duration) * 100));
+  if (p === PROG.sent || (!force && Date.now() - PROG.at < 10000)) return;
+  PROG.sent = p; PROG.at = Date.now();
+  if (WS.data && WS.data.video) WS.data.video.progress = p;
+  Auth.call('PATCH', '/api/videos/' + WS.id, { progress: p }).catch(() => {});
+}
+player.addEventListener('timeupdate', () => saveProgress(false));
+player.addEventListener('pause', () => saveProgress(true));
+player.addEventListener('ended', () => saveProgress(true));
+player.addEventListener('loadedmetadata', () => {
+  const prog = WS.data && WS.data.video ? WS.data.video.progress : 0;
+  PROG.sent = prog;
+  if (prog > 0 && prog < 98 && player.duration > 0 && player.currentTime < 1) player.currentTime = (player.duration * prog) / 100;
+});
+function seek(sec) { if (player.getAttribute('src')) { player.currentTime = sec; player.play().catch(() => {}); } }
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-seek]'); if (t) seek(+t.dataset.seek); });
+function renderTranscript() {
+  const q = $('trq').value.trim().toLowerCase();
+  const rows = (WS.data ? WS.data.transcript : []).filter(t => t.text && (!q || t.text.toLowerCase().includes(q)));
+  $('trList').innerHTML = rows.map((t, i) => `<div class="seg" data-i="${i}" data-seek="${(t.start_ms || 0) / 1000}" data-s="${t.start_ms || 0}" data-e="${t.end_ms || 0}"><span class="t">${mmss((t.start_ms || 0) / 1000)}</span><span>${esc(t.text)}</span></div>`).join('') || '<div class="empty-box">No transcript yet.</div>';
+}
+$('trq').oninput = renderTranscript;
+function visualCond() { return WS.cond !== 'E1' && WS.cond !== 'audio'; }
+function renderFrames() {
+  const fr = WS.data ? WS.data.frames : [];
+  $('slideCard').classList.toggle('hidden', !visualCond());
+  $('strip').innerHTML = fr.map(f => `<figure data-seek="${f.t_start_ms / 1000}" data-fid="${f.id}"><img src="${esc(f.url)}" alt="" loading="lazy"><figcaption>${mmss(f.t_start_ms / 1000)} · ${esc(f.kind)}</figcaption></figure>`).join('');
+}
+function currentFrame(t) {
+  const fr = WS.data ? WS.data.frames : []; let cur = null;
+  for (const f of fr) if (f.t_start_ms / 1000 <= t + 0.5) cur = f;
+  return cur || fr[0] || null;
+}
+function renderChapters() {
+  const s = WS.data && WS.data.summaries[WS.cond];
+  const ch = s ? s.summary.chapters || [] : [];
+  $('chapters').innerHTML = ch.length ? ch.map(c => `<div class="kp"><span class="tchip" data-seek="${c.start_seconds}">${mmss(c.start_seconds)}</span> ${esc(c.title)}</div>`).join('') : '—';
+}
+function timesOf(cites, item) { return (cites || []).map(c => item.chunk_times[c]).filter(x => x !== undefined).map(ms => `<span class="tchip" data-seek="${ms / 1000}">${mmss(ms / 1000)}</span>`).join(''); }
+function flagsOf(group, i) { const f = group && group[i] ? group[i].flags : []; return (f || []).filter(x => x !== 'ok').map(x => `<span class="flag" title="verifier">${esc(x.replace(/_/g, ' ').toLowerCase())}</span>`).join(''); }
+function keyframeBlock(s, item) {
+  const secs = s.keyframe_sections || [];
+  if (!secs.length) return '';
+  const frames = (WS.data && WS.data.frames) || [];
+  const byName = Object.fromEntries(frames.map(f => [f.name, f]));
+  const e3 = (s.condition || WS.cond) === 'E3';
+  return `<h3 style="margin-top:14px"><i class="fa-solid fa-images"></i> Keyframe by keyframe ${e3 ? '(speech + slide text)' : '(slide text only)'}</h3>` +
+    secs.map(sec => {
+      const f = byName[sec.frame];
+      return `<div class="kfsec"><div class="kfimg">${f ? `<img src="${esc(f.url)}" alt="" loading="lazy" data-seek="${sec.start_seconds}">` : '<div class="muted small">image not available</div>'}</div>
+        <div class="kftxt"><div><span class="tchip" data-seek="${sec.start_seconds}">${mmss(sec.start_seconds)}</span> <span class="small muted">to ${mmss(sec.end_seconds)} · ${esc(sec.kind || 'slide')}</span></div>
+        <div class="kfsum">${esc(sec.summary)}</div>
+        ${sec.ocr_text ? `<details class="small"><summary>Slide / board text (OCR)</summary><div style="white-space:pre-wrap">${esc(sec.ocr_text)}</div></details>` : ''}
+        ${e3 && sec.speech ? `<details class="small"><summary>What was said (ASR)</summary><div>${esc(sec.speech)}</div></details>` : ''}</div></div>`;
+    }).join('');
+}
+function renderSummary() {
+  const item = WS.data && WS.data.summaries[WS.cond];
+  if (!item) { $('sumPane').innerHTML = '<div class="empty-box">The final summary appears when processing finishes.</div>'; return; }
+  const s = item.summary;
+  $('sumPane').innerHTML = `
+    <div class="small muted">${esc(item.label)} · ${esc(item.source)} · ${item.needs_check ? item.needs_check + ' point(s) flagged by the verifier' : 'all points verified against the transcript'}</div>
+    <h2 style="font-size:18px;margin:6px 0">${esc(s.lecture_title)}</h2>
+    <div class="big">${esc(s.short_summary)}</div>
+    ${s.summary_quick && s.summary_quick.length ? `<h3 style="margin-top:14px"><i class="fa-solid fa-bolt"></i> Quick</h3><ul style="margin:4px 0 0 18px">${s.summary_quick.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${keyframeBlock(s, item)}
+    <h3 style="margin-top:14px"><i class="fa-solid fa-list-check"></i> Key points</h3>
+    ${(s.key_points || []).map((k, i) => `<div class="kp">${k.source === 'slide' ? '<i class="fa-solid fa-chalkboard" title="from the slide" style="color:var(--accent)"></i> ' : ''}${esc(k.point)}${timesOf(k.evidence_chunks, item)}${flagsOf(item.flags.key, i)}</div>`).join('') || '<div class="muted">—</div>'}
+    ${s.exam_important_points && s.exam_important_points.length ? `<h3 style="margin-top:14px"><i class="fa-solid fa-star"></i> Exam-important (said in class)</h3>${s.exam_important_points.map((k, i) => `<div class="kp">${esc(k.point)}${timesOf(k.evidence_chunks, item)}${flagsOf(item.flags.exam, i)}</div>`).join('')}` : ''}
+    ${s.keywords && s.keywords.length ? `<h3 style="margin-top:14px"><i class="fa-solid fa-tags"></i> Keywords</h3>${s.keywords.map(k => `<span class="chip kw">${esc(k)}</span>`).join('')}` : ''}
+    ${s.summary_detailed ? `<h3 style="margin-top:14px"><i class="fa-solid fa-align-left"></i> Detailed</h3><div style="white-space:pre-wrap">${esc(s.summary_detailed)}</div>` : ''}
+    ${s.unclear_points && s.unclear_points.length ? `<h3 style="margin-top:14px"><i class="fa-solid fa-circle-question"></i> Unclear (check by hand)</h3>${s.unclear_points.map(x => `<div class="kp small">${esc(x)}</div>`).join('')}` : ''}`;
+}
+function renderCompare() {
+  const sums = WS.data ? WS.data.summaries : {};
+  const keys = Object.keys(sums).sort();
+  $('cmpBox').innerHTML = keys.map(c => { const it = sums[c], s = it.summary; return `<div class="card" style="padding:14px"><h3>${esc(it.label)}</h3><div class="small muted">${(s.key_points || []).length} key points · ${it.needs_check} flagged · ${(s.chapters || []).length} chapters</div>
+    <p style="margin:8px 0" class="small"><b>${esc(s.short_summary)}</b></p>${(s.key_points || []).slice(0, 8).map(k => `<div class="kp small">${k.source === 'slide' ? '🖼 ' : ''}${esc(k.point)}</div>`).join('')}</div>`; }).join('') || '<div class="empty-box">No summaries yet.</div>';
+}
+function renderFlashcards() {
+  const it = WS.data && WS.data.summaries[WS.cond];
+  const fc = it ? it.summary.flashcards || [] : [];
+  $('fcBox').innerHTML = fc.map(f => `<div class="fc"><div class="in"><div class="side">${esc(f.front)}</div><div class="side back">${esc(f.back)}</div></div></div>`).join('') || '<div class="empty-box">No flashcards for this configuration.</div>';
+}
+$('fcBox').onclick = (e) => { const c = e.target.closest('.fc'); if (c) c.classList.toggle('flip'); };
+function renderExport() {
+  const id = WS.id, c = WS.cond, tr = $('expTr').checked ? '&transcript=true' : '';
+  $('expBtns').innerHTML = [['pdf', 'file-pdf', 'PDF'], ['docx', 'file-word', 'Word'], ['txt', 'file-lines', 'TXT'], ['md', 'file-code', 'Markdown'], ['json', 'code', 'JSON'], ['srt', 'closed-captioning', 'Subtitles (SRT)']]
+    .map(([f, ic, l]) => `<a class="btn btn-g" href="/api/pipeline/videos/${id}/export?format=${f}&condition=${encodeURIComponent(c)}${tr}"><i class="fa-solid fa-${ic}"></i> ${l}</a>`).join('');
+}
+$('expTr').onchange = renderExport;
+function syncToTime(force) {
+  if (!WS.data) return;
+  const t = player.currentTime || 0;
+  // live summary = the snapshot that existed at this point of the lecture
+  const snaps = WS.data.snapshots[WS.cond] || [];
+  let snap = null; for (const s of snaps) if (s.t_end_ms / 1000 <= t + 0.01) snap = s;
+  if (!snap && snaps.length && !player.getAttribute('src')) snap = snaps[snaps.length - 1];
+  $('liveWhen').textContent = snap ? `Summary as it stood at ${mmss(snap.t_end_ms / 1000)} (window ${snap.idx + 1} of ${snaps.length}, made in ${snap.process_ms} ms)` : (snaps.length ? `Play the lecture: the first summary is ready at ${mmss(snaps[0].t_end_ms / 1000)}.` : 'No incremental summary for this configuration yet.');
+  $('liveText').textContent = snap ? snap.rolling : '—';
+  if (force || WS.lastSnaps !== snaps.length) {
+    WS.lastSnaps = snaps.length;
+    $('winList').innerHTML = snaps.map(s => `<div class="kp small" data-win="${s.idx}"><span class="tchip" data-seek="${s.t_start_ms / 1000}">${mmss(s.t_start_ms / 1000)}–${mmss(s.t_end_ms / 1000)}</span> ${esc(s.window)}</div>`).join('');
+  }
+  document.querySelectorAll('#winList [data-win]').forEach(x => x.style.opacity = snap && +x.dataset.win <= snap.idx ? 1 : .45);
+  // transcript highlight
+  const ms = t * 1000; let curEl = null;
+  document.querySelectorAll('#trList .seg').forEach(x => { const on = +x.dataset.s <= ms && ms < +x.dataset.e; x.classList.toggle('cur', on); if (on) curEl = x; });
+  if (curEl && $('follow').checked && WS.tab === 'tr' && !player.paused) curEl.scrollIntoView({ block: 'nearest' });
+  // slide
+  if (visualCond()) {
+    const f = currentFrame(t);
+    if (f && (force || WS.lastCur !== f.id)) {
+      WS.lastCur = f.id;
+      $('slideBox').className = '';
+      $('slideBox').innerHTML = `<img src="${esc(f.url)}" alt="slide"><div class="ocr">${esc(f.ocr_text || '(no text recognised' + (f.ocr_status ? ': ' + f.ocr_status : '') + ')')}</div>`;
+      $('slideChip').textContent = `${f.kind} · ${mmss(f.t_start_ms / 1000)}` + (f.dwell_ms ? ` · on screen ${Math.round(f.dwell_ms / 1000)}s` : '');
+      document.querySelectorAll('#strip figure').forEach(x => x.classList.toggle('cur', +x.dataset.fid === f.id));
+    } else if (!f) { $('slideBox').className = 'empty-box'; $('slideBox').textContent = 'No slides / whiteboard captured.'; $('slideChip').textContent = '—'; }
+  }
+}
+player.addEventListener('timeupdate', () => syncToTime(false));
+player.addEventListener('seeked', () => syncToTime(false));
+$('missNow').onclick = () => { const t = player.currentTime || (WS.data && WS.data.video.duration_seconds) || 300; $('missFrom').value = mmss(Math.max(0, t - 300)); $('missTo').value = mmss(t); };
+$('missBtn').onclick = async () => {
+  const a = parseT($('missFrom').value), b = parseT($('missTo').value);
+  if (isNaN(a) || isNaN(b) || b <= a) return err('Enter a valid time range, e.g. 2:00 to 7:30.');
+  $('missOut').textContent = 'Summarising…';
+  try { const r = await Auth.call('GET', `/api/pipeline/videos/${WS.id}/catchup?start=${a}&end=${b}&condition=${WS.cond === 'audio' ? 'E1' : WS.cond === 'ocr' ? 'E2' : WS.cond}`); $('missOut').textContent = r.text; }
+  catch (x) { $('missOut').textContent = ''; err(x); }
+};
+
+/* ------------------------------------------------------------ LIVE */
+const LV = { sess: null, streams: [], rec: null, frameTimer: null, pollTimer: null, queue: Promise.resolve(), pending: 0, t0: 0, since: 0, stopping: false, mime: '' };
+function pickMime() { for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
+function enqueue(fn) { LV.pending++; LV.queue = LV.queue.then(fn).catch(e => console.warn(e)).finally(() => { LV.pending--; lvStatus(); }); lvStatus(); }
+function lvStatus(extra) {
+  if (!LV.sess) return;
+  const el2 = Math.round((Date.now() - LV.t0) / 1000);
+  $('lvState').textContent = `${LV.stopping ? 'finishing' : 'recording'} · ${mmss(el2)} · ${LV.pending} piece(s) waiting` + (extra ? ' · ' + extra : '');
+}
+async function post(url, fd) {
+  const r = await fetch(url, { method: 'POST', body: fd, headers: H, credentials: 'same-origin' });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw (d.detail || 'HTTP ' + r.status);
+  return d;
+}
+function recordPiece(audioStream, chunkSec) {
+  if (LV.stopping) return;
+  const parts = [], rec = new MediaRecorder(audioStream, LV.mime ? { mimeType: LV.mime } : undefined);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  rec.onstop = () => {
+    const end = Date.now(), blob = new Blob(parts, { type: (LV.mime || 'audio/webm').split(';')[0] });
+    if (blob.size < 2000) return;
+    enqueue(async () => {
+      const fd = new FormData(); fd.append('file', blob, 'piece.' + (blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm')); fd.append('client_end_ms', String(end));
+      try { await post(`/api/live/sessions/${LV.sess.id}/audio`, fd); } catch (x) { err(x); }
+    });
+  };
+  rec.start();
+  LV.rec = rec;
+  setTimeout(() => { if (rec.state !== 'inactive') { recordPiece(audioStream, chunkSec); rec.stop(); } }, chunkSec * 1000);
+}
+function captureFrame(videoEl) {
+  if (!LV.sess || LV.stopping || !videoEl.videoWidth || LV.framePending) return;
+  const w = Math.min(1280, videoEl.videoWidth), h = Math.round(videoEl.videoHeight * w / videoEl.videoWidth);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(videoEl, 0, 0, w, h);
+  const t = Date.now() - LV.t0;
+  LV.framePending = true;
+  c.toBlob(async (b) => {
+    try { if (b) { const fd = new FormData(); fd.append('file', b, 'frame.jpg'); fd.append('t_ms', String(t)); await post(`/api/live/sessions/${LV.sess.id}/frame`, fd); } }
+    catch (x) { console.warn(x); } finally { LV.framePending = false; }
+  }, 'image/jpeg', 0.85);
+}
+$('lvStart').onclick = async () => {
+  if (!window.MediaRecorder) return err('This browser cannot record audio. Use Chrome or Edge.');
+  LV.mime = pickMime();
+  const every = +$('lvEvery').value, useShare = $('lvAudio').value === 'share';
+  let audio = null, screen = null;
+  try {
+    if (useShare || every > 0) {
+      screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2 }, audio: useShare });
+      LV.streams.push(screen);
+    }
+    if (useShare) {
+      if (!screen.getAudioTracks().length) { LV.streams.forEach(s => s.getTracks().forEach(t => t.stop())); LV.streams = []; return err('No audio was shared. Pick a tab and tick "Share tab audio".'); }
+      audio = new MediaStream(screen.getAudioTracks());
+    } else {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      LV.streams.push(mic); audio = mic;
+    }
+  } catch (x) { LV.streams.forEach(s => s.getTracks().forEach(t => t.stop())); LV.streams = []; return err('Permission was not given for the microphone / screen.'); }
+  try {
+    LV.sess = await Auth.call('POST', '/api/live/sessions', { title: $('lvTitle').value, subject: $('lvSubject').value, config: $('lvCfg').value, level: $('lvLvl').value });
+  } catch (x) { LV.streams.forEach(s => s.getTracks().forEach(t => t.stop())); LV.streams = []; return err(x); }
+  LV.t0 = Date.now(); LV.since = 0; LV.stopping = false;
+  $('lvTr').innerHTML = ''; $('lvSum').textContent = 'The summary appears after the first window.'; $('lvWins').innerHTML = ''; $('lvDone').classList.add('hidden');
+  $('lvStart').classList.add('hidden'); $('lvStop').classList.remove('hidden'); $('lvDot').classList.remove('hidden');
+  recordPiece(audio, LV.sess.chunk_sec || 15);
+  if (screen && every > 0 && LV.sess.config !== 'E1') {
+    const v = $('lvPreview'); v.srcObject = new MediaStream(screen.getVideoTracks()); v.classList.remove('hidden'); v.play().catch(() => {});
+    LV.frameTimer = setInterval(() => captureFrame(v), every * 1000);
+    setTimeout(() => captureFrame(v), 1200);
+  }
+  LV.streams.forEach(s => s.getTracks().forEach(t => t.onended = () => { if (!LV.stopping) lvStop(); }));
+  lvPoll();
+  toast('Live session started.');
+};
+async function lvStop() {
+  if (!LV.sess || LV.stopping) return;
+  LV.stopping = true;
+  clearInterval(LV.frameTimer);
+  if (LV.rec && LV.rec.state !== 'inactive') LV.rec.stop();
+  setTimeout(async () => {
+    await LV.queue;
+    LV.streams.forEach(s => s.getTracks().forEach(t => t.stop())); LV.streams = [];
+    $('lvPreview').classList.add('hidden');
+    try { await Auth.call('POST', `/api/live/sessions/${LV.sess.id}/stop`); } catch (x) { err(x); }
+    lvStatus('writing the final summary…');
+  }, 900);
+}
+$('lvStop').onclick = lvStop;
+async function lvPoll() {
+  clearTimeout(LV.pollTimer);
+  if (!LV.sess) return;
+  try {
+    const s = await Auth.call('GET', `/api/live/sessions/${LV.sess.id}/state?since=${LV.since}`);
+    if (s.transcript.length) {
+      if (!LV.since) $('lvTr').innerHTML = '';
+      s.transcript.forEach(c => { const d = document.createElement('div'); d.className = 'seg'; d.innerHTML = `<span class="t">${mmss(c.start_ms / 1000)}</span><span>${esc(c.text || '(' + c.status + ')')}</span>`; $('lvTr').appendChild(d); });
+      LV.since = s.transcript[s.transcript.length - 1].idx + 1; $('lvTr').scrollTop = 1e9;
+    }
+    if (s.slide) {
+      $('lvSlide').className = ''; $('lvSlide').innerHTML = `<img src="${esc(s.slide.url)}" alt="slide"><div class="ocr">${esc(s.slide.ocr_text || '(no text recognised ' + (s.slide.ocr_status || '') + ')')}</div>`;
+      $('lvSlideChip').textContent = `${s.slide.kind} · ${mmss(s.slide.t_ms / 1000)}`;
+    }
+    if (s.running_summary) $('lvSum').textContent = s.running_summary;
+    $('lvWins').innerHTML = s.windows.map(w => `<div class="kp small"><span class="tchip">${mmss(w.t_start_ms / 1000)}–${mmss(w.t_end_ms / 1000)}</span> ${esc(w.text)} <span class="pill">${w.process_ms} ms${w.lag_ms != null ? ' · lag ' + (w.lag_ms / 1000).toFixed(1) + ' s' : ''}</span></div>`).join('');
+    const L = s.latency;
+    $('lvMetrics').innerHTML = `<div><b>${mmss(s.audio_ms / 1000)}</b><small>audio transcribed</small></div><div><b>${L.asr_ms_avg ?? '—'}</b><small>ms ASR per piece</small></div><div><b>${L.asr_rtf ?? '—'}</b><small>ASR real-time factor</small></div><div><b>${L.lag_ms_avg != null ? (L.lag_ms_avg / 1000).toFixed(1) + ' s' : '—'}</b><small>avg summary lag</small></div>`;
+    lvStatus();
+    if (s.status === 'active' || s.status === 'finishing') LV.pollTimer = setTimeout(lvPoll, 2000);
+    else {
+      $('lvDot').classList.add('hidden'); $('lvStart').classList.remove('hidden'); $('lvStop').classList.add('hidden');
+      $('lvState').textContent = s.status === 'ended' ? 'Ended. Saved to your library.' : 'Failed: ' + (s.error || '');
+      $('lvOpen').href = '#workspace/' + s.video_id; $('lvDone').classList.remove('hidden');
+      LV.sess = null; loadVideos();
+    }
+  } catch (x) { LV.pollTimer = setTimeout(lvPoll, 4000); }
+}
+
+/* ------------------------------------------------------------ EVALUATE */
+/* ------------------------------------------------------------ start */
+(async () => {
+  await Promise.all([loadVideos(), loadSystem()]);
+  const q = new URLSearchParams(location.search);
+  if (q.get('video') && !location.hash) location.hash = '#workspace/' + q.get('video');
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+/* LectureLens compact layout: tighter spacing for the dashboards (student, teacher, admin, studio).
+   Loaded after each page's own styles, so it only changes sizes and spacing, never colours or features. */
+
+@media (min-width: 901px) {
+  .sidebar { width: 224px; }
+  .main { margin-left: 224px; }
+}
+
+/* sidebar */
+.brand { padding: 14px 14px 10px; gap: 9px; }
+.brand .logo { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
+.brand b { font-size: 15.5px; }
+.nav { padding: 4px 10px 10px; }
+.nav-label { margin: 10px 8px 4px; padding-top: 4px; padding-bottom: 2px; }
+.nav-item { padding: 7px 10px; gap: 9px; font-size: 13px; border-radius: 9px; margin-bottom: 1px; }
+.nav-item i { font-size: 13px; }
+.live-chip { margin: 8px 10px; padding: 7px 10px; }
+.side-foot { padding: 10px 12px; }
+.side-foot .ava, .side-foot > .ava { width: 30px; height: 30px; font-size: 12px; }
+
+/* top bar + page */
+.topbar { padding: 8px 18px; gap: 10px; }
+.icon-btn { width: 33px; height: 33px; border-radius: 9px; }
+.hamb { width: 33px; height: 33px; }
+.content { padding: 16px 18px 40px; }
+.page-h { margin-bottom: 12px; }
+.page-h h1 { font-size: 20px; }
+
+/* cards, grids, stats */
+.card { padding: 14px 15px; border-radius: 13px; }
+.card h3 { font-size: 14.5px; }
+.grid { gap: 12px; }
+.mt { margin-top: 12px; }
+.two, .dash-grid { gap: 12px; margin-top: 12px; }
+.stats { gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.stat { padding: 11px 13px; border-radius: 13px; gap: 11px; }
+.stat .ic { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+.stat b { font-size: 18px; }
+.qa-grid { gap: 10px; }
+.qa { padding: 11px 12px; }
+.row { padding: 9px 0; }
+.note { padding: 9px 11px; margin-top: 10px; }
+
+/* buttons, inputs, tabs, chips */
+.btn { padding: 8px 13px; font-size: 12.8px; border-radius: 10px; }
+.btn-sm { padding: 5.5px 10px; font-size: 11.8px; border-radius: 8px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="search"], input[type="datetime-local"], select, textarea {
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.field { padding: 7px 11px; border-radius: 10px; }
+.field input { padding: 0; }
+.tabs { padding: 4px; gap: 4px; border-radius: 10px; }
+.tabs button { padding: 6px 12px; font-size: 12.5px; }
+.chip { padding: 3.5px 9px; font-size: 11px; }
+th { padding: 7px 10px; }
+td { padding: 8px 10px; }
+
+/* upload / pipeline pieces of the student dashboard */
+.drop { padding: 30px 18px; }
+.stage { padding: 7px 6px; }
+.lect-card .bd { padding: 11px 12px; }
+.fcard { padding: 14px; }
+
+/* teacher page */
+.dropzone { padding: 22px 16px; }
+.form-grid { gap: 10px; }
+@media (min-width: 1100px) { .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.form-group select { padding: 8px 10px; }
+
+@media (max-width: 900px) {
+  .content { padding: 14px 12px 40px; }
+  .topbar { padding: 8px 12px; }
+}
+
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  #pageTitle { flex: 1 1 auto; font-size: 15px; }
+  .topbar .btn { white-space: nowrap; }
+}
