@@ -1,0 +1,61 @@
+﻿lecture,frame_name,frame_path,extracted_text,text_blocks,number_of_text_regions,average_confidence,ocr_engine,model,status
+L1,clean01.png,/content/drive/MyDrive/FrameExtraction/Predictions_Clean/L1/clean01.png,"CH2
+C-CH3
+CH2
+-C-OOH+H2O
+CH3
+-C-OOH
+OH
+250ml
+HSC
+জৈব যৌগ
+ওজোনীকরণ(Ozonolysis)
+HO-⬡-CH-CHCHO
+CH2
+HO-⬡-C-CHO
+RS
+DEMY
+SION
+BacBon","[{""text"": ""CH2""}, {""text"": ""C-CH3""}, {""text"": ""CH2""}, {""text"": ""-C-OOH+H2O""}, {""text"": ""CH3""}, {""text"": ""-C-OOH""}, {""text"": ""OH""}, {""text"": ""250ml""}, {""text"": ""HSC""}, {""text"": ""জৈব যৌগ""}, {""text"": ""ওজোনীকরণ(Ozonolysis)""}, {""text"": ""HO-⬡-CH-CHCHO""}, {""text"": ""CH2""}, {""text"": ""HO-⬡-C-CHO""}, {""text"": ""RS""}, {""text"": ""DEMY""}, {""text"": ""SION""}, {""text"": ""BacBon""}]",18,,Gemini API,gemini-3.8-flash,success
+L1,clean02.png,/content/drive/MyDrive/FrameExtraction/Predictions_Clean/L1/clean02.png,"HSC CHEMISTRY
+ওজনীকরণ(Ozonolysis)
+QRS ACADEMY
+SSC • HSC • ADMISSION
+Beaker 100mL 100 80 60 40 20
+HSC MCQ
+HSC WRITTEN
+MEDICAL
+VARIETY
+ENGINEERING
+BacBon","[{""text"": ""HSC\nCHEMISTRY""}, {""text"": ""ওজনীকরণ(Ozonolysis)""}, {""text"": ""QRS\nACADEMY\nSSC • HSC • ADMISSION""}, {""text"": ""Beaker\n100mL\n100\n80\n60\n40\n20""}, {""text"": ""HSC MCQ""}, {""text"": ""HSC WRITTEN""}, {""text"": ""MEDICAL""}, {""text"": ""VARIETY""}, {""text"": ""ENGINEERING""}, {""text"": ""BacBon""}]",10,,Gemini API,gemini-3.8-flash,success
+L1,clean03.png,/content/drive/MyDrive/FrameExtraction/Predictions_Clean/L1/clean03.png,"HSC CHEMISTRY
+ওজোনীকরণ(Ozonolysis)
+QRS ACADEMY
+- SSC • HSC • ADMISSION -
+ওজোনীকরণ
+অ্যালকিনের ওজোনীকরণ
+(কার্বনিল যৌগ )
+অ্যালকাইনের ওজোনীকরণ
+(ডাই কিটোন)
+BacBon","[{""text"": ""HSC CHEMISTRY""}, {""text"": ""ওজোনীকরণ(Ozonolysis)""}, {""text"": ""QRS ACADEMY""}, {""text"": ""- SSC • HSC • ADMISSION -""}, {""text"": ""ওজোনীকরণ""}, {""text"": ""অ্যালকিনের ওজোনীকরণ""}, {""text"": ""(কার্বনিল যৌগ )""}, {""text"": ""অ্যালকাইনের ওজোনীকরণ""}, {""text"": ""(ডাই কিটোন)""}, {""text"": ""BacBon""}]",10,,Gemini API,gemini-3.8-flash,success
+L1,clean04.png,/content/drive/MyDrive/FrameExtraction/Predictions_Clean/L1/clean04.png,"HSC
+CHEMISTRY
+
+ওজোনীকরণ(Ozonolysis)
+
+QRS
+ACADEMY
+SSC • HSC • ADM
+
+অ্যালকিনের ওজোনীকরণ :
+
+অ্যালকিন + O3 ──> অ্যালকিন ওজোনাইড ──H2O/Zn──> কার্বনিল
+
+বিক্রিয়ার কৌশল :
+
+1. O অণু পাই বন্ধনে আক্রমণ করে।
+2. Zn+H2O দ্বারা আর্দ্রবিশ্লেষণ করলে ZnO এবং কার্বনিল পাওয়া যাবে।
+
+প্রপ-1-ইন কে ওজোনীকরণের পর Zn ধাতুর উপস্থিতিতে আর্দ্রবিশ্লেষণ করলে কি পাওয়া য
+
+BacBon","[{""text"": ""HSC\nCHEMISTRY""}, {""text"": ""ওজোনীকরণ(Ozonolysis)""}, {""text"": ""QRS\nACADEMY\nSSC • HSC • ADM""}, {""text"": ""অ্যালকিনের ওজোনীকরণ :""}, {""text"": ""H2O/Zn""}, {""text"": ""অ্যালকিন + O3 ──> অ্যালকিন ওজোনাইড ────────> কার্বনিল""}, {""text"": ""বিক্রিয়ার কৌশল :""}, {""text"": ""1. O অণু পাই বন্ধনে আক্রমণ করে।""}, {""text"": ""2. Zn+H2O দ্বারা আর্দ্রবিশ্লেষণ করলে ZnO এবং কার্বনিল পাওয়া যাবে।""}, {""text"": ""প্রপ-1-ইন কে ওজোনীকরণের পর Zn ধাতুর উপস্থিতিতে আর্দ্রবিশ্লেষণ করলে কি পাওয়া য""}, {""text"": ""BacBon""}]",11,,Gemini API,gemini-3.8-flash,success

@@ -1,0 +1,6 @@
+Video_ID,Frame_ID,Timestamp,Frame_Filename,t,t_start,unknown_pct
+L3,C01,0:00:07,clean01.png,7.0,0.0,0.0
+L3,C02,0:00:13,clean02.png,13.0,8.0,0.0
+L3,C03,0:00:25,clean03.png,25.0,14.0,0.0
+L3,C04,0:00:51,clean04.png,51.0,26.0,0.0
+L3,C05,0:01:07,clean05.png,67.0,52.0,0.0
