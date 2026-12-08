@@ -1,3 +1,7 @@
+# CSE3200 Deliverables & Corpus (latest)
+- Added `docs/LectureLens_CSE3200_Report.docx`, `docs/LectureLens_CSE3200_Presentation.pptx`, and system architecture / UI figures under `docs/figures/`.
+- Added experimental OCR predictions, transcripts, and clean keyframes under `drive_data/`.
+
 # v5 (latest)
 Merge tool for Drive results, glossary ASR fix, OCR cleanup, exam-star extraction, API-free OCR engines (Qwen2.5-VL / EasyOCR), worker ASR default fixed. See docs/V5_MERGE_AND_MODELS.md.
 
