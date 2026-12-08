@@ -267,3 +267,9 @@ Code: `app/pipeline/` (media, keyframes, asr, ocr, align, summarize, evaluation,
 `app/routers/pipeline.py`, `app/models_pipeline.py`, `app/frontend/studio.html`, `gpu_worker/`.
 Tests: `tests/test_pipeline.py` (needs FFmpeg + OpenCV for the media tests).
 More: `docs/MODEL_TRAINING_AND_INTEGRATION.md`.
+
+## Documentation, Figures & Experimental Corpus
+
+- **Report & Slides:** `docs/LectureLens_CSE3200_Report.docx` and `docs/LectureLens_CSE3200_Presentation.pptx`.
+- **Architecture & Workflow Diagrams:** `docs/figures/` (overall system architecture, ASR/OCR/fusion pipelines, ER diagram, GPU worker connection, and UI screenshots).
+- **Experimental Corpus:** `drive_data/` (lecture transcripts, OCR predictions, and `Predictions_Clean/` keyframes).
