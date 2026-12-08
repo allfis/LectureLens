@@ -1,3 +1,5 @@
+"""Shared lightweight utility helpers for the LectureLens backend."""
+
 from datetime import datetime, timezone
 
 
