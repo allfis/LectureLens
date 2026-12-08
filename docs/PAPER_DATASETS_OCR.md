@@ -32,3 +32,8 @@ EasyOCR/Tesseract on handwriting. Your own EasyOCR output on the whiteboard conf
 - Not recommended: EasyOCR / Tesseract for handwritten boards.
 I could not run these engines on your frames from here; check on 5 of your own frames with the "read the slides again"
 option before relying on it.
+
+## Local Corpus Layout
+- `drive_data/all_transcripts.csv` — collected Bangla/Banglish lecture transcripts across L1–L17.
+- `drive_data/L1_gemini_ocr_v2.csv` and `drive_data/predictions_all.csv` — OCR and summary prediction outputs.
+- `drive_data/Predictions_Clean/` — hand-curated clean keyframes (`L1`–`L17`) and per-lecture prediction CSVs.
